@@ -4,6 +4,8 @@ Breaking changes to the public APIs of `core` (and later `net` and `backend`) ar
 
 ## Unreleased
 
+- Sign in with Apple: `AppleSignIn` (`IosAppleSignIn` with Apple's button) replaces `thirdPartySignIn` in `BackendConnection` and `Ceremonies`; on iOS other providers show only when the backend lists `apple`. The API generator skips redirect-only operations. Needs backend-boilerplate#9.
+
 - Settings no longer links to the web's organization settings (roles, API keys, audit log); they live only on the web. `BackendSettings` lost its web opener.
 
 - Store compliance: `Product` takes `Legal` (privacy policy and terms, from `legal.*` in `product.properties`), shown in About and sign-up; About's privacy text matches connected builds; `RequireFeature` no longer takes a navigator and shows a neutral notice; `Ceremonies` and `BackendConnection` take `thirdPartySignIn`, false on iOS until Sign in with Apple.

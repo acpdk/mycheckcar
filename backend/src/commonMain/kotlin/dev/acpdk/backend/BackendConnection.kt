@@ -1,5 +1,6 @@
 package dev.acpdk.backend
 
+import dev.acpdk.backend.platform.AppleSignIn
 import dev.acpdk.backend.platform.AuthBrowser
 import dev.acpdk.backend.platform.DeviceAttestation
 import dev.acpdk.backend.platform.Passkeys
@@ -18,5 +19,5 @@ public class BackendConnection(
     public val sharing: Sharing,
     public val attestation: DeviceAttestation? = null,
     public val push: PushPlatform? = null,
-    public val thirdPartySignIn: Boolean = true,
+    public val apple: AppleSignIn? = null,
 )

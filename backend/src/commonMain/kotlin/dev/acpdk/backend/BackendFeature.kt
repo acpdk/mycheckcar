@@ -216,7 +216,7 @@ public class BackendFeature private constructor(
             val account = Account(connection.engine, connection.origin, userAgent, store, connection.attestation)
             return BackendFeature(
                 account,
-                Ceremonies(account, store, connection.passkeys, connection.browser, connection.linksHost, connection.thirdPartySignIn),
+                Ceremonies(account, store, connection.passkeys, connection.browser, connection.linksHost, connection.apple),
                 Organizations(account.api, preferences, connection.secrets),
                 Billing(account.api),
                 connection.push?.let { Push(account.api, it) },

@@ -16,7 +16,8 @@ Go through it before every submission that changes features, permissions or data
 ## App Store
 
 - [ ] Web-only paid features: the review notes name the guideline 3.1.3 exception the product uses (enterprise services for products sold to organizations), or the iOS app keeps paid features out ([PLAN §7.8](../../PLAN.md)).
-- [ ] Sign in with Apple: the iOS build hides third-party providers (`thirdPartySignIn = false`) until the backend supports Sign in with Apple, because guideline 4.8 requires an equivalent option next to Google sign-in.
+- [ ] Sign in with Apple: the backend lists `apple` whenever it lists another provider, and the bundle id has the Sign in with Apple capability. Without `apple`, the iOS app hides the other providers (guideline 4.8).
+- [ ] Account deletion revokes Apple's tokens (the backend does it during erasure); check it once with a test account.
 - [ ] Push and App Attest capabilities are enabled for the bundle id; the entitlements use the production environment in Release.
 - [ ] `ITSAppUsesNonExemptEncryption` is `false` (the app only uses the system's HTTPS).
 - [ ] iPad: either provide iPad screenshots and check the layouts, or limit `TARGETED_DEVICE_FAMILY` to iPhone.

@@ -50,7 +50,7 @@ In the same page, link a Google Cloud project for Play Integrity and put its num
 
 ### Apple Developer
 
-1. Register the bundle id (`app.id`) with the capabilities **Associated Domains**, **Push Notifications** and **App Attest**.
+1. Register the bundle id (`app.id`) with the capabilities **Associated Domains**, **Push Notifications**, **App Attest** and **Sign in with Apple**.
 2. Put the team id in `ios.team.id` and run `scripts/ios-config.sh`.
 3. Create an APNs key (`.p8`) for the backend's `PUSH_APNS_*` settings.
 4. Create the app in App Store Connect with the same bundle id.
@@ -74,7 +74,7 @@ None of these run on an emulator, a simulator or CI. Check them on one Android p
 |---|---|
 | Sign-in | Password, magic link from the email app (opens the app), sign-up confirmation link, password reset link |
 | Passkeys | Create a passkey in Settings, sign out, sign in with it |
-| Providers | Google sign-in returns to the app (on iOS only with Sign in with Apple available, see the review checklist) |
+| Providers | Sign in with Apple (native sheet on iOS, web on Android) and Google return to the app; on iOS Google shows only next to Apple |
 | Invitations | An invitation link opens the app and joins the organization |
 | Attestation | With the backend's limits lowered, a flood of sign-ins is answered without Turnstile (Play Integrity, App Attest) |
 | Push | Request an export, allow notifications from the banner, close the app; the notification arrives and opens Export your data |

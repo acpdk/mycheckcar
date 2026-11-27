@@ -3,6 +3,7 @@ package com.example.app
 import androidx.compose.ui.window.ComposeUIViewController
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import dev.acpdk.backend.BackendConnection
+import dev.acpdk.backend.platform.IosAppleSignIn
 import dev.acpdk.backend.platform.IosAttestation
 import dev.acpdk.backend.platform.IosAuthBrowser
 import dev.acpdk.backend.platform.IosPasskeys
@@ -57,7 +58,7 @@ private fun iosGraph(): AppGraph {
                 IosSharing(),
                 IosAttestation(),
                 push,
-                thirdPartySignIn = false,
+                apple = IosAppleSignIn(),
             )
         }
     return AppGraph(

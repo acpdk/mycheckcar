@@ -9,6 +9,7 @@ import dev.acpdk.backend.api.ResetInput
 import dev.acpdk.backend.api.Signup
 import dev.acpdk.backend.api.TokenInput
 import dev.acpdk.backend.api.Verify
+import dev.acpdk.backend.platform.AppleSignIn
 import dev.acpdk.backend.platform.AuthBrowser
 import dev.acpdk.backend.platform.Passkeys
 import dev.acpdk.core.links.Link
@@ -26,7 +27,7 @@ public class Ceremonies(
     private val passkeys: Passkeys,
     private val browser: AuthBrowser,
     private val linksHost: String,
-    private val thirdPartySignIn: Boolean = true,
+    public val apple: AppleSignIn? = null,
 ) {
     private val api get() = account.api
     public val passkeysAvailable: Boolean get() = passkeys.available
@@ -68,16 +69,30 @@ public class Ceremonies(
     }
 
     public suspend fun providers(): List<String> {
-        if (!thirdPartySignIn) return emptyList()
         val listed = runCatching { api.getAuthProviders().jsonObject[PROVIDERS]?.jsonArray }.getOrNull()
-        return listed?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+        val names = listed?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+        return if (apple != null && APPLE !in names) emptyList() else names
     }
 
     public suspend fun signInWith(provider: String) {
+        val native = apple?.takeIf { provider == APPLE }
+        if (native != null) return signInWithApple(native)
         val reply = api.postAuthOidcByProviderStart(provider)
         val url = reply.required(URL).let { (it as? JsonPrimitive)?.contentOrNull.orEmpty() }
         reply.text(BINDING)?.let { store.saveBinding(OIDC, it) }
         browser.open(url, linksHost, "$CALLBACK$provider")?.let(Link::parse)?.let { finish(it) }
+    }
+
+    private suspend fun signInWithApple(apple: AppleSignIn) {
+        val reply = api.postAuthOidcByProviderStart(APPLE)
+        val url = Link.parse(reply.required(URL).let { (it as? JsonPrimitive)?.contentOrNull.orEmpty() })
+        val state = url?.query?.get(STATE)
+        val nonce = url?.query?.get(NONCE)
+        if (state == null || nonce == null) throw Problem(Problem.MALFORMED, 0, "No state or nonce in the sign-in URL")
+        reply.text(BINDING)?.let { store.saveBinding(OIDC, it) }
+        val credential = apple.authorize(nonce)
+        val finish = Finish(credential.code, credential.name, true, state)
+        account.bound(OIDC) { account.accept(api.postAuthOidcByProviderFinish(APPLE, finish)) }
     }
 
     public fun accepts(link: Link): Boolean =
@@ -103,7 +118,7 @@ public class Ceremonies(
         val code = link.query["code"]
         val state = link.query["state"]
         if (code == null || state == null) throw Problem(PROVIDER_REFUSED, 0, link.query["error"] ?: "Sign-in was cancelled")
-        account.bound(OIDC) { account.accept(api.postAuthOidcByProviderFinish(provider, Finish(code, state))) }
+        account.bound(OIDC) { account.accept(api.postAuthOidcByProviderFinish(provider, Finish(code = code, state = state))) }
     }
 
     private fun publicKey(start: JsonObject): String {
@@ -127,6 +142,9 @@ public class Ceremonies(
         private const val URL = "url"
         private const val TOKEN = "token"
         private const val CALLBACK = "/auth/callback/"
+        private const val APPLE = "apple"
+        private const val STATE = "state"
+        private const val NONCE = "nonce"
         private val EMAIL_LINKS = setOf("/verify-email", "/magic-link", "/reset-password")
     }
 }

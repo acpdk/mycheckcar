@@ -126,11 +126,16 @@ private class ApiGenerator(document: Map<String, Any?>, private val packageName:
             appendLine("public class Api(private val transport: ApiTransport) {")
             paths.toSortedMap().forEach { (path, item) ->
                 (item as Map<String, Any?>).toSortedMap().forEach { (method, operation) ->
-                    if (method in METHODS) append(operation(path, method, operation as Map<String, Any?>))
+                    if (method in METHODS && !redirectOnly(operation as Map<String, Any?>)) append(operation(path, method, operation))
                 }
             }
             appendLine("}")
         }
+
+    private fun redirectOnly(operation: Map<String, Any?>): Boolean {
+        val codes = (operation["responses"] as Map<String, Any?>?).orEmpty().keys
+        return codes.none { it.startsWith("2") } && codes.any { it.startsWith("3") }
+    }
 
     private fun operation(path: String, method: String, operation: Map<String, Any?>): String {
         val where = "${method.uppercase()} $path"

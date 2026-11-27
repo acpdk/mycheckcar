@@ -2,6 +2,8 @@ package dev.acpdk.backend.auth
 
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,12 +59,21 @@ internal fun SignInForm(account: Account, ceremonies: Ceremonies, open: (SignedO
             val passkey = { other.run { ceremonies.signInWithPasskey() } }
             DkButton(messages.passkeySignIn, passkey, kind = BtnKind.Secondary, block = true, loading = other.busy)
         }
-        providers.forEach { provider ->
-            val start = { other.run { ceremonies.signInWith(provider) } }
-            DkButton(messages.continueWith(provider), start, kind = BtnKind.Secondary, block = true)
-        }
+        providers.forEach { provider -> ProviderButton(provider, ceremonies) { other.run { ceremonies.signInWith(provider) } } }
         DkButton(messages.magicLink, { open(SignedOutScreen.MagicLink) }, kind = BtnKind.Ghost, block = true)
         DkButton(messages.forgotPassword, { open(SignedOutScreen.ForgotPassword) }, kind = BtnKind.Ghost, block = true)
         DkButton(messages.noAccount, { open(SignedOutScreen.SignUp) }, kind = BtnKind.Ghost, block = true)
     }
 }
+
+@Composable
+private fun ProviderButton(provider: String, ceremonies: Ceremonies, start: () -> Unit) {
+    val apple = ceremonies.apple.takeIf { provider == APPLE }
+    if (apple != null) {
+        apple.Button(start, Modifier.fillMaxWidth())
+    } else {
+        DkButton(backendMessages().continueWith(provider), start, kind = BtnKind.Secondary, block = true)
+    }
+}
+
+private const val APPLE = "apple"

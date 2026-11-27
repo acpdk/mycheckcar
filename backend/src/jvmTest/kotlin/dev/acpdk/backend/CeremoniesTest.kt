@@ -1,5 +1,9 @@
 package dev.acpdk.backend
 
+import dev.acpdk.backend.platform.AppleSignIn
+import dev.acpdk.backend.platform.AppleCredential
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.Composable
 import dev.acpdk.backend.session.Account
 import dev.acpdk.backend.session.AccountState
 import dev.acpdk.backend.session.Ceremonies
@@ -219,13 +223,47 @@ class CeremoniesTest {
             assertFailsWith<Problem> { ceremonies.signInWith("google") }
         }
 
+    private class FakeApple : AppleSignIn {
+        var nonce: String? = null
+
+        override suspend fun authorize(nonce: String): AppleCredential {
+            this.nonce = nonce
+            return AppleCredential("apple-code", "Ada Lovelace")
+        }
+
+        @Composable
+        override fun Button(onClick: () -> Unit, modifier: Modifier) = Unit
+    }
+
     @Test
-    fun thirdPartyProvidersStayHiddenWhereTheyAreNotAllowed() =
+    fun onApplePlatformsOtherProvidersNeedAppleNextToThem() =
         runTest {
+            val apple = Ceremonies(account, store, passkeys, browser, "app.example.com", FakeApple())
             backend.handler = { json("""{"providers":["google"]}""") }
-            val hidden = Ceremonies(account, store, passkeys, browser, "app.example.com", thirdPartySignIn = false)
-            assertTrue(hidden.providers().isEmpty())
-            assertTrue(backend.requests.isEmpty())
+            assertTrue(apple.providers().isEmpty())
             assertEquals(listOf("google"), ceremonies.providers())
+            backend.handler = { json("""{"providers":["google","apple"]}""") }
+            assertEquals(listOf("google", "apple"), apple.providers())
+        }
+
+    @Test
+    fun appleSignsInNativelyWithTheNonceAndStateFromStart() =
+        runTest {
+            val fake = FakeApple()
+            val apple = Ceremonies(account, store, passkeys, browser, "app.example.com", fake)
+            backend.handler = { request ->
+                if (request.url.encodedPath == "/api/v1/auth/oidc/apple/start") {
+                    json("""{"url":"https://appleid.apple.com/auth/authorize?state=s-1&nonce=n-1","binding":"b-apple"}""")
+                } else {
+                    json(sessionThenMe("/api/v1/auth/oidc/apple/finish", request))
+                }
+            }
+            apple.signInWith("apple")
+            assertEquals("n-1", fake.nonce)
+            assertNull(browser.opened)
+            val finish = backend.requests.first { it.url.encodedPath.endsWith("/finish") }
+            assertEquals("b-apple", finish.headers["x-client-binding"])
+            assertEquals("""{"code":"apple-code","name":"Ada Lovelace","native":true,"state":"s-1"}""", body(finish))
+            assertIs<AccountState.SignedIn>(account.state.value)
         }
 }
