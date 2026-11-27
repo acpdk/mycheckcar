@@ -80,6 +80,23 @@ class AppTest {
             waitForText("Use the email and password of your account.")
         }
 
+    @Test
+    fun signUpEndsWaitingForTheEmail() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
+            waitForText("Create an account")
+            onAllNodesWithText("Create an account").onFirst().performClick()
+            waitForText("Create account")
+            val fields = onAllNodes(hasSetTextAction())
+            fields[0].performTextInput("Ada")
+            fields[1].performTextInput("ada@example.com")
+            fields[2].performTextInput("quiet violet harbor lamp")
+            onNodeWithText("Create account").performClick()
+            waitForText("Check your email")
+            onNodeWithText("Back to sign in").performClick()
+            waitForText("Use the email and password of your account.")
+        }
+
     private companion object {
         const val TIMEOUT = 15_000L
         const val POLL = 50L

@@ -30,6 +30,43 @@ internal interface BackendMessages {
     val signOutOthersTitle: String
     val signOutOthersBody: String
     val signedOut: String
+    val name: String
+    val signUpTitle: String
+    val signUpIntro: String
+    val createAccount: String
+    val noAccount: String
+    val forgotPassword: String
+    val forgotTitle: String
+    val forgotIntro: String
+    val sendLink: String
+    val magicLink: String
+    val magicTitle: String
+    val magicIntro: String
+    val checkEmailTitle: String
+    val checkEmailBack: String
+    val resetTitle: String
+    val resetIntro: String
+    val newPassword: String
+    val savePassword: String
+    val emailConfirmed: String
+    val passwordChanged: String
+    val linkInvalid: String
+    val providerRefused: String
+    val passkeySignIn: String
+    val stepUpTitle: String
+    val stepUpIntro: String
+    val confirm: String
+    val security: String
+    val passkeys: String
+    val addPasskey: String
+    val noPasskeys: String
+    val removePasskey: String
+    val passkeyAdded: String
+    val passkeyName: String
+
+    fun checkEmailText(email: String): String
+
+    fun continueWith(provider: String): String
 
     fun tooManyAttempts(seconds: Long): String
 

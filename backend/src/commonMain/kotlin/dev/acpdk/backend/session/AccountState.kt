@@ -11,5 +11,7 @@ public sealed interface AccountState {
 
     public data object Unreachable : AccountState
 
+    public data class ResetPassword(val token: String) : AccountState
+
     public data class SignedIn(val me: Me) : AccountState
 }

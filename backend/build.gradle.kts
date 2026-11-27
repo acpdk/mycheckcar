@@ -18,7 +18,13 @@ kotlin {
             kotlin.srcDir(generateApi)
             dependencies {
                 api(projects.net)
+                implementation(libs.navigationevent.compose)
             }
+        }
+        androidMain.dependencies {
+            implementation(libs.credentials)
+            implementation(libs.credentials.play.services)
+            implementation(libs.browser)
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))

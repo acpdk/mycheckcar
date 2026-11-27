@@ -33,6 +33,7 @@ public class Http(
     private val userAgent: String,
     private val headers: suspend () -> Map<String, String> = { emptyMap() },
     private val onProblem: suspend (Problem) -> Unit = {},
+    private val recover: suspend (Problem) -> Boolean = { false },
 ) : ApiTransport {
     private val client =
         HttpClient(engine) {
@@ -45,6 +46,21 @@ public class Http(
         }
 
     override suspend fun <T> send(
+        method: String,
+        path: String,
+        pathParameters: Map<String, String>,
+        query: Map<String, String?>,
+        body: JsonElement?,
+        response: DeserializationStrategy<T>,
+    ): T =
+        try {
+            attempt(method, path, pathParameters, query, body, response)
+        } catch (problem: Problem) {
+            if (problem.status == 0 || !recover(problem)) throw problem
+            attempt(method, path, pathParameters, query, body, response)
+        }
+
+    private suspend fun <T> attempt(
         method: String,
         path: String,
         pathParameters: Map<String, String>,

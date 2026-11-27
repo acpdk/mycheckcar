@@ -1,5 +1,6 @@
 package dev.acpdk.backend.i18n
 
+import dev.acpdk.backend.session.Ceremonies
 import dev.acpdk.net.Problem
 
 internal fun BackendMessages.describe(problem: Throwable, rejected: String): String =
@@ -10,6 +11,8 @@ internal fun BackendMessages.describe(problem: Throwable, rejected: String): Str
         problem.isType("rate-limited") -> tooManyAttempts(problem.retryAfterSeconds ?: DEFAULT_RETRY)
         problem.isType("challenge-required") -> challenge
         problem.isType("conflict") -> notVerified
+        problem.type == Ceremonies.PROVIDER_REFUSED -> providerRefused
+        problem.isType("invalid-request") -> problem.detail ?: failed(problem.requestId)
         else -> failed(problem.requestId)
     }
 

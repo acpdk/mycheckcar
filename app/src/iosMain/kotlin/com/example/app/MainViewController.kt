@@ -1,8 +1,10 @@
 package com.example.app
 
-import androidx.compose.runtime.remember
 import androidx.compose.ui.window.ComposeUIViewController
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
+import dev.acpdk.backend.BackendConnection
+import dev.acpdk.backend.platform.IosAuthBrowser
+import dev.acpdk.backend.platform.IosPasskeys
 import dev.acpdk.core.AppInfo
 import dev.acpdk.core.storage.KeychainSecretStore
 import dev.acpdk.core.storage.Preferences
@@ -16,24 +18,37 @@ import platform.Foundation.NSUserDomainMask
 import platform.UIKit.UIDevice
 import platform.UIKit.UIViewController
 
-public fun mainViewController(): UIViewController = ComposeUIViewController { App(remember { iosGraph() }) }
+private val graph: AppGraph by lazy { iosGraph() }
+
+public fun mainViewController(): UIViewController = ComposeUIViewController { App(graph) }
+
+public fun openLink(uri: String): Boolean = graph.openLink(uri)
 
 private fun iosGraph(): AppGraph {
     val bundle = NSBundle.mainBundle
     val id = bundle.bundleIdentifier.orEmpty()
     val device = UIDevice.currentDevice
-    val origin = (bundle.objectForInfoDictionaryKey(BACKEND_ORIGIN) as? String)?.takeIf { it.isNotBlank() }
+    val origin = info(bundle, BACKEND_ORIGIN)
+    val connection =
+        origin?.let {
+            BackendConnection(
+                it,
+                info(bundle, LINKS_HOST).orEmpty(),
+                Darwin.create(),
+                KeychainSecretStore(id),
+                IosPasskeys(),
+                IosAuthBrowser(),
+            )
+        }
     return AppGraph(
         NativeSqliteDriver(AppDatabase.Schema, DATABASE),
         Preferences.at(supportDirectory() + "/" + PREFERENCES),
-        AppInfo(
-            id,
-            bundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "",
-            "${device.systemName} ${device.systemVersion}; ${device.model}",
-        ),
-        origin?.let { Connection(it, Darwin.create(), KeychainSecretStore(id)) },
+        AppInfo(id, info(bundle, "CFBundleShortVersionString").orEmpty(), "${device.systemName} ${device.systemVersion}; ${device.model}"),
+        connection,
     )
 }
+
+private fun info(bundle: NSBundle, key: String): String? = (bundle.objectForInfoDictionaryKey(key) as? String)?.takeIf { it.isNotBlank() }
 
 @OptIn(ExperimentalForeignApi::class)
 private fun supportDirectory(): String {
@@ -45,3 +60,4 @@ private fun supportDirectory(): String {
 private const val DATABASE = "app.db"
 private const val PREFERENCES = "app.preferences_pb"
 private const val BACKEND_ORIGIN = "BackendOrigin"
+private const val LINKS_HOST = "AppLinksHost"

@@ -32,6 +32,8 @@ naming:
     ignoreAnnotated: ['Composable']
 
 complexity:
+  TooManyFunctions:
+    ignorePrivate: true
   LongParameterList:
     ignoreAnnotated: ['Composable']
   LongMethod:

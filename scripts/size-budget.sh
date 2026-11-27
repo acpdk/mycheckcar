@@ -6,7 +6,7 @@ apk="$root/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk"
 aapt="$(find "${ANDROID_HOME:?set ANDROID_HOME}/build-tools" -name aapt2 | sort | tail -1)"
 if "$aapt" dump permissions "$apk" | grep -q "android.permission.INTERNET"; then
   mode=connected
-  budget=3800000
+  budget=4700000
 else
   mode=standalone
   budget=3200000

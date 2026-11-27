@@ -5,7 +5,9 @@ import SwiftUI
 struct NotesApp: SwiftUI.App {
     var body: some Scene {
         WindowGroup {
-            ComposeView().ignoresSafeArea()
+            ComposeView()
+                .ignoresSafeArea()
+                .onOpenURL { url in _ = MainViewControllerKt.openLink(uri: url.absoluteString) }
         }
     }
 }

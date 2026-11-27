@@ -79,6 +79,38 @@ class HttpTest {
         }
 
     @Test
+    fun recoveredProblemsAreRetriedOnce() =
+        runTest {
+            var calls = 0
+            val engine =
+                MockEngine {
+                    calls++
+                    if (calls == 1) {
+                        respond("""{"type":"/problems/step-up-required","title":"x","status":403}""", HttpStatusCode.Forbidden)
+                    } else {
+                        respond("{}", HttpStatusCode.OK)
+                    }
+                }
+            val http = Http(engine, "https://api.example.com", "Test/1", recover = { it.isType("step-up-required") })
+            http.send("POST", "/x", emptyMap(), emptyMap(), null, JsonObject.serializer())
+            assertEquals(2, calls)
+        }
+
+    @Test
+    fun problemsAreRetriedAtMostOnce() =
+        runTest {
+            var calls = 0
+            val engine =
+                MockEngine {
+                    calls++
+                    respond("""{"type":"/problems/step-up-required","title":"x","status":403}""", HttpStatusCode.Forbidden)
+                }
+            val http = Http(engine, "https://api.example.com", "Test/1", recover = { true })
+            assertFailsWith<Problem> { http.send("POST", "/x", emptyMap(), emptyMap(), null, JsonObject.serializer()) }
+            assertEquals(2, calls)
+        }
+
+    @Test
     fun connectionFailuresBecomeNetworkProblems() =
         runTest {
             val http = Http(MockEngine { throw IOException("offline") }, "https://api.example.com", "Test/1")

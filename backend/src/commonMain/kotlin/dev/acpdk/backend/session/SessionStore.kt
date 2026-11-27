@@ -31,6 +31,16 @@ public class SessionStore(private val secrets: SecretStore, private val preferen
         }
     }
 
+    public suspend fun binding(ceremony: String): String? = secrets.read("$BINDING$ceremony")
+
+    public suspend fun saveBinding(ceremony: String, value: String) {
+        secrets.write("$BINDING$ceremony", value)
+    }
+
+    public suspend fun forgetBinding(ceremony: String) {
+        secrets.delete("$BINDING$ceremony")
+    }
+
     public suspend fun snapshot(): Me? =
         preferences.value(SNAPSHOT).first().takeIf { it.isNotEmpty() }?.let { stored ->
             runCatching { JSON.decodeFromString(Me.serializer(), stored) }.getOrNull()
@@ -51,6 +61,7 @@ public class SessionStore(private val secrets: SecretStore, private val preferen
 
     private companion object {
         const val TOKEN = "session"
+        const val BINDING = "binding."
         val SNAPSHOT = PreferenceKey("backend.me", "", { it }, { it })
         val JSON = Json { ignoreUnknownKeys = true }
     }

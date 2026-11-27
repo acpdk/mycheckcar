@@ -17,7 +17,12 @@ class LiveBackendTest {
     private val password = System.getenv("E2E_PASSWORD").orEmpty()
 
     private fun device(name: String, secrets: MemorySecrets) =
-        Account(OkHttp.create(), requireNotNull(origin), "Notes/0.1.0 ($name)", SessionStore(secrets, temporaryPreferences()))
+        Account(
+            OkHttp.create(),
+            requireNotNull(origin),
+            "Notes/0.1.0 ($name)",
+            SessionStore(secrets, temporaryPreferences()),
+        )
 
     @Test
     fun signInListDevicesAndLoseTheSessionWhenAnotherDeviceRevokesIt() =

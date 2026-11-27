@@ -1,5 +1,7 @@
 package dev.acpdk.backend
 
+import dev.acpdk.backend.platform.AuthBrowser
+import dev.acpdk.backend.platform.Passkeys
 import dev.acpdk.core.storage.Preferences
 import dev.acpdk.core.storage.SecretStore
 import io.ktor.client.engine.mock.MockEngine
@@ -25,6 +27,32 @@ class MemorySecrets : SecretStore {
         values.remove(name)
     }
 }
+
+class FakePasskeys : Passkeys {
+    var received: String? = null
+    override val available = true
+
+    override suspend fun create(options: String): String {
+        received = options
+        return CREDENTIAL
+    }
+
+    override suspend fun get(options: String): String {
+        received = options
+        return CREDENTIAL
+    }
+}
+
+class FakeBrowser(private val callback: (String) -> String?) : AuthBrowser {
+    var opened: String? = null
+
+    override suspend fun open(url: String, callbackHost: String, callbackPath: String): String? {
+        opened = "$url $callbackHost$callbackPath"
+        return callback(url)
+    }
+}
+
+const val CREDENTIAL = """{"id":"c1","rawId":"c1","type":"public-key","response":{}}"""
 
 fun temporaryPreferences(): Preferences = Preferences.at(Files.createTempDirectory("backend").resolve("test.preferences_pb").toString())
 

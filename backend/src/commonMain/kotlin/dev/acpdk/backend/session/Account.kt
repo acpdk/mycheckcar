@@ -3,6 +3,7 @@ package dev.acpdk.backend.session
 import dev.acpdk.backend.api.Api
 import dev.acpdk.backend.api.CodeInput
 import dev.acpdk.backend.api.Credentials
+import dev.acpdk.backend.api.PasswordInput
 import dev.acpdk.core.GateState
 import dev.acpdk.net.Http
 import dev.acpdk.net.Problem
@@ -10,10 +11,9 @@ import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
-import kotlinx.serialization.json.contentOrNull
 
 public class Account(
     engine: HttpClientEngine,
@@ -23,9 +23,14 @@ public class Account(
 ) {
     private val current = MutableStateFlow<AccountState>(AccountState.Checking)
     private val gate = MutableStateFlow(GateState.Checking)
+    private val notices = MutableStateFlow<Notice?>(null)
+    private val binding = Mutex()
+    private var sendBinding: String? = null
     public val state: StateFlow<AccountState> = current.asStateFlow()
     public val gateState: StateFlow<GateState> = gate.asStateFlow()
-    public val api: Api = Api(Http(engine, origin, userAgent, headers = ::headers, onProblem = ::onProblem))
+    public val notice: StateFlow<Notice?> = notices.asStateFlow()
+    public val stepUp: StepUp = StepUp()
+    public val api: Api = Api(Http(engine, origin, userAgent, headers = ::headers, onProblem = ::onProblem, recover = ::recover))
 
     public suspend fun start() {
         if (store.token() == null) {
@@ -66,22 +71,36 @@ public class Account(
         forget()
     }
 
-    private suspend fun accept(reply: JsonObject) {
-        val token = (reply[SESSION_TOKEN] as? JsonPrimitive)?.contentOrNull ?: throw Problem(Problem.MALFORMED, 0, "No session token")
-        store.saveToken(token)
-        if ((reply[MFA] as? JsonPrimitive)?.booleanOrNull == true) {
-            set(AccountState.SecondFactor)
-        } else {
-            refresh()
+    internal suspend fun report(action: suspend () -> Unit) {
+        try {
+            action()
+        } catch (problem: Problem) {
+            notices.value = Notice.Failed(problem)
         }
     }
 
-    private suspend fun forget() {
+    internal suspend fun <T> bound(ceremony: String, call: suspend () -> T): T =
+        binding.withLock {
+            sendBinding = store.binding(ceremony)
+            try {
+                call().also { store.forgetBinding(ceremony) }
+            } finally {
+                sendBinding = null
+            }
+        }
+
+    internal suspend fun accept(reply: JsonObject) {
+        val token = reply.text(SESSION_TOKEN) ?: throw Problem(Problem.MALFORMED, 0, "No session token")
+        store.saveToken(token)
+        if (reply.flag(MFA)) set(AccountState.SecondFactor) else refresh()
+    }
+
+    internal suspend fun forget() {
         store.clear()
         set(AccountState.SignedOut)
     }
 
-    private fun set(value: AccountState) {
+    internal fun set(value: AccountState) {
         current.value = value
         gate.value =
             when (value) {
@@ -95,20 +114,33 @@ public class Account(
         buildMap {
             put(TRANSPORT, BEARER)
             store.token()?.let { put(AUTHORIZATION, "Bearer $it") }
+            sendBinding?.let { put(CLIENT_BINDING, it) }
         }
 
     private suspend fun onProblem(problem: Problem) {
         if (problem.isType(UNAUTHENTICATED) && current.value is AccountState.SignedIn) forget()
     }
 
+    private suspend fun recover(problem: Problem): Boolean {
+        val password = if (problem.isType(STEP_UP_REQUIRED)) stepUp.ask() else null
+        password?.let { api.postAuthReauthenticate(PasswordInput(it)) }
+        return password != null
+    }
+
+    public fun notify(value: Notice?) {
+        notices.value = value
+    }
+
     private companion object {
-        const val TRANSPORT = "x-session-transport"
-        const val BEARER = "bearer"
-        const val AUTHORIZATION = "Authorization"
-        const val SESSION_TOKEN = "session_token"
-        const val MFA = "mfa_required"
-        const val MFA_REQUIRED = "mfa-required"
-        const val UNAUTHENTICATED = "unauthenticated"
-        const val TOTP_LENGTH = 6
+        private const val TRANSPORT = "x-session-transport"
+        private const val BEARER = "bearer"
+        private const val AUTHORIZATION = "Authorization"
+        private const val CLIENT_BINDING = "x-client-binding"
+        private const val SESSION_TOKEN = "session_token"
+        private const val MFA = "mfa_required"
+        private const val MFA_REQUIRED = "mfa-required"
+        private const val UNAUTHENTICATED = "unauthenticated"
+        private const val STEP_UP_REQUIRED = "step-up-required"
+        private const val TOTP_LENGTH = 6
     }
 }

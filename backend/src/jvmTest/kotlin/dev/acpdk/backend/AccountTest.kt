@@ -21,7 +21,8 @@ class AccountTest {
     private val preferences = temporaryPreferences()
     private val store = SessionStore(secrets, preferences)
 
-    private fun account() = Account(backend.engine, "https://app.example.com", "Notes/1.0 (Test)", store)
+    private fun account() =
+        Account(backend.engine, "https://app.example.com", "Notes/1.0 (Test)", store)
 
     @Test
     fun startsSignedOutWithoutAToken() =

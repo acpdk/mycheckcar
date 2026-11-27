@@ -120,7 +120,7 @@ No image loading library, no date library (`kotlinx-datetime` only if a feature 
 
 ### 4.2 Platform support
 
-Android 9 (API 28) and later: Credential Manager passkeys, Keystore with hardware backing and Play Integrity. iOS 17 and later: passkeys, App Attest, StoreKit 2 and the XCTest accessibility audit. Older systems cannot install the app. The floor is raised by one version each year.
+Android 9 (API 28) and later: Credential Manager passkeys, Keystore with hardware backing and Play Integrity. iOS 17.4 and later: passkeys, App Attest, StoreKit 2, the XCTest accessibility audit, and `ASWebAuthenticationSession` with an `https` callback (17.4), which lets OIDC return through the same Universal Link as the web. Older systems cannot install the app. The floor is raised by one version each year.
 
 ---
 
@@ -554,6 +554,8 @@ Exit: sign in with a password against the local backend on both platforms; revok
 
 Exit: every sign-in method of the frontend works in the app; email links open the app when installed and the web app otherwise.
 
+**Status (2026-11-27).** Implemented: [acpdk/backend-boilerplate#5](https://github.com/acpdk/backend-boilerplate/pull/5) (ceremony bindings in `x-client-binding` for native clients, Android passkey origins; 155 backend tests green) and [acpdk/frontend-boilerplate#2](https://github.com/acpdk/frontend-boilerplate/pull/2) (`apple-app-site-association` and `assetlinks.json` from build variables). In the app: incoming links (`Link`, `Links`, `Feature.handle`), App Links with `autoVerify` and iOS associated domains for `/verify-email`, `/reset-password`, `/magic-link`, `/accept-invitation` and `/auth/callback/*`; sign-up and email confirmation, magic links, forgot and reset password, the step-up page with one automatic retry (`Http` gained `recover`, `Feature` gained `Overlay`), passkey sign-in and a Passkeys page in Settings (Credential Manager, `ASAuthorizationController`), and OIDC through Custom Tabs and `ASWebAuthenticationSession`. Session code split into `Account` (session) and `Ceremonies` (everything that leads to one). Verified on Linux: 12 ceremony tests against a mock backend, a sign-up UI flow, and `LiveCeremoniesTest` against the real backend with #5 (sign-up confirmed from the app, magic link, forgot and reset password, sign-in with the new password). Not verifiable here: passkeys and OIDC on devices (the platform adapters compile for Android and iOS but need an emulator, a simulator and a configured Google client), and App Links verification, which needs the deployed `assetlinks.json`. Deferred: Sign in with Apple, which needs backend work (a client secret signed with the team key, rotated before six months, and the `form_post` response mode); until then an iOS app that shows Google sign-in must offer an equivalent option to pass App Review (guideline 4.8), so products that enable Google on iOS should wait for it. Release APK with the backend: 4.28 MB; `credentials-play-services-auth` adds about 0.8 MB because Android 9–13 need Google Play services for passkeys, and the connected budget is now 4.7 MB.
+
 ### Phase 4 — Account and organizations
 
 - Profile, security, security log, organization switcher, general settings, members, invitations and accepting them from a link.
@@ -607,7 +609,7 @@ Exit: a new app goes from `git clone` to a TestFlight and Play internal build fo
 | Code updates | Store releases only; no over-the-air code |
 | Administration screens | Roles, API keys and audit log stay in the web app |
 | Locales | `en`, `es` |
-| Minimum systems | Android 9 (API 28), iOS 17 |
+| Minimum systems | Android 9 (API 28), iOS 17.4 |
 
 ---
 

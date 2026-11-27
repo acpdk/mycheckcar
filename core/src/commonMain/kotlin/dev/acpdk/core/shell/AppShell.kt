@@ -35,6 +35,7 @@ import dev.acpdk.core.i18n.Language
 import dev.acpdk.core.i18n.LanguageChoice
 import dev.acpdk.core.i18n.LocalLanguage
 import dev.acpdk.core.i18n.kitStrings
+import dev.acpdk.core.links.Links
 import dev.acpdk.core.navigation.AboutRoute
 import dev.acpdk.core.navigation.ControllerNavigator
 import dev.acpdk.core.navigation.SettingsRoute
@@ -48,7 +49,7 @@ import dev.acpdk.kit.rememberToastState
 import kotlinx.coroutines.launch
 
 @Composable
-public fun AppShell(product: Product, preferences: Preferences, info: AppInfo) {
+public fun AppShell(product: Product, preferences: Preferences, info: AppInfo, links: Links) {
     val theme by preferences.value(ShellPreferences.theme).collectAsState(Tema.Sistema)
     val choice by preferences.value(ShellPreferences.language).collectAsState(LanguageChoice.System)
     val toast = rememberToastState()
@@ -61,7 +62,7 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo) {
     ) {
         DkTheme(tema = theme, strings = kitStrings()) {
             Box(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
-                Gated(product) {
+                Gated(product, links) {
                     Main(
                         product,
                         info,
@@ -71,6 +72,7 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo) {
                         onLanguage = { scope.launch { preferences.set(ShellPreferences.language, it) } },
                     )
                 }
+                product.features.forEach { it.Overlay() }
                 ToastHost(toast, Modifier.align(Alignment.BottomStart).navigationBarsPadding())
             }
         }
@@ -78,10 +80,11 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo) {
 }
 
 @Composable
-private fun Gated(product: Product, open: @Composable () -> Unit) {
+private fun Gated(product: Product, links: Links, open: @Composable () -> Unit) {
     val gates = remember(product) { product.features.mapNotNull { it.gate } }
     val states = gates.map { it.state.collectAsState().value }
     LaunchedEffect(product) { product.features.forEach { launch { it.start() } } }
+    LaunchedEffect(product, links) { links.incoming.collect { link -> product.features.firstOrNull { it.handle(link) } } }
     val closed = gates.getOrNull(states.indexOfFirst { it == GateState.Closed })
     when {
         states.any { it == GateState.Checking } -> Box(Modifier.fillMaxSize(), Alignment.Center) { Loading() }

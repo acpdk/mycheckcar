@@ -4,6 +4,8 @@ Breaking changes to the public APIs of `core` (and later `net` and `backend`) ar
 
 ## Unreleased
 
+- Phase 3: incoming links, sign-up, magic links, password reset, step-up, passkeys and OIDC. Breaking: `AppShell` takes `Links`; `AppGraph` takes a `BackendConnection` (moved to `:backend`) instead of `Connection`; `Account` lost the ceremonies, now in `Ceremonies`; `Feature` gained `handle(link)` and `Overlay()` with defaults; minimum iOS is 17.4.
+
 - Phase 2: `SecretStore`, `:net` and `:backend` (bearer session, sign-in gate, devices). Breaking: `AppInfo` takes `device`; `Product` takes a `DkBrand`; `Feature` gained `gate` and `start()` with defaults; `Load` gained `Failed`.
 
 - Phase 1: `:dk` kit copy, `:core` shell, settings, i18n and preferences, `:app` notes example, Android and iOS entry points.

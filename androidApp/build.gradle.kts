@@ -18,6 +18,8 @@ android {
         versionCode = product.getProperty("app.version.code").toInt()
         versionName = product.getProperty("app.version.name")
         resValue("string", "app_name", product.getProperty("app.name"))
+        resValue("string", "app_links_host", product.getProperty("app.links.host"))
+        manifestPlaceholders["appLinksHost"] = product.getProperty("app.links.host")
     }
     buildTypes {
         debug {
