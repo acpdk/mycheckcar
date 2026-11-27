@@ -12,7 +12,7 @@ import dev.acpdk.kit.Page
 import dev.acpdk.kit.infoRow
 
 @Composable
-internal fun PlanPage(billing: Billing, navigator: Navigator, manage: () -> Unit) {
+internal fun PlanPage(billing: Billing, navigator: Navigator, manage: (() -> Unit)?) {
     val messages = backendMessages()
     val plan by billing.plan.collectAsState()
     Page(messages.plan, navigator::back) {
@@ -40,7 +40,7 @@ internal fun PlanPage(billing: Billing, navigator: Navigator, manage: () -> Unit
                 entitlements.limits.entries.sortedBy { it.key }.forEach { (name, value) -> infoRow(name, small = value.toString()) }
             }
         }
-        DkButton(messages.managePlan, manage, block = true)
+        if (manage != null) DkButton(messages.managePlan, manage, block = true)
     }
 }
 

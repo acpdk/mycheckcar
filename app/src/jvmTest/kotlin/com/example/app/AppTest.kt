@@ -15,6 +15,7 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.ComposeUiTest
 import kotlin.test.Test
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class AppTest {
@@ -137,6 +138,18 @@ class AppTest {
             waitForText("Pro")
             waitForText("Renews on 2026-12-31")
             waitForText("seats")
+            assertTrue(onAllNodesWithText("Manage plan").fetchSemanticsNodes().isEmpty())
+        }
+
+    @Test
+    fun planLinksToWebBillingOnlyWhereTheStorefrontAllowsIt() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph(connection = mockBackend(webBilling = true))) } }
+            signIn()
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Plan")
+            onNodeWithText("Plan").performScrollTo().performClick()
+            waitForText("Manage plan")
         }
 
     @Test

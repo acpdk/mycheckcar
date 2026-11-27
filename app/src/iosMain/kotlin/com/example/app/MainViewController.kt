@@ -38,7 +38,17 @@ public fun openNotification(kind: String): Boolean {
     return link != null && openLink(link)
 }
 
+public fun storefront(countryCode: String) {
+    currentStorefront = countryCode
+}
+
 private val push = IosPush()
+private var currentStorefront: String? = null
+
+private fun webBilling(): Boolean {
+    val allowed = info(NSBundle.mainBundle, WEB_BILLING).orEmpty().split(',').map(String::trim).filter(String::isNotEmpty)
+    return currentStorefront in allowed
+}
 
 private fun iosGraph(): AppGraph {
     val bundle = NSBundle.mainBundle
@@ -57,6 +67,7 @@ private fun iosGraph(): AppGraph {
                 IosSharing(),
                 IosAttestation(),
                 push,
+                ::webBilling,
             )
         }
     return AppGraph(
@@ -80,3 +91,4 @@ private const val DATABASE = "app.db"
 private const val PREFERENCES = "app.preferences_pb"
 private const val BACKEND_ORIGIN = "BackendOrigin"
 private const val LINKS_HOST = "AppLinksHost"
+private const val WEB_BILLING = "WebBillingStorefronts"

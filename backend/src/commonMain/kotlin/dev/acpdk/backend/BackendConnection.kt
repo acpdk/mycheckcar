@@ -18,4 +18,5 @@ public class BackendConnection(
     public val sharing: Sharing,
     public val attestation: DeviceAttestation? = null,
     public val push: PushPlatform? = null,
+    public val webBilling: () -> Boolean = { false },
 )

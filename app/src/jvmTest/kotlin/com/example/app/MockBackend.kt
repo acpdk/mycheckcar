@@ -11,7 +11,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 
-fun mockBackend(secrets: MemorySecrets = MemorySecrets()): BackendConnection {
+fun mockBackend(secrets: MemorySecrets = MemorySecrets(), webBilling: Boolean = false): BackendConnection {
     val json = headersOf(HttpHeaders.ContentType, "application/json")
     val erasure = MockErasure()
     val engine =
@@ -26,7 +26,16 @@ fun mockBackend(secrets: MemorySecrets = MemorySecrets()): BackendConnection {
                 else -> respond("", HttpStatusCode.NotFound)
             }
         }
-    return BackendConnection("https://app.example.com", "app.example.com", engine, secrets, NoPasskeys, NoBrowser, Shared)
+    return BackendConnection(
+        "https://app.example.com",
+        "app.example.com",
+        engine,
+        secrets,
+        NoPasskeys,
+        NoBrowser,
+        Shared,
+        webBilling = { webBilling },
+    )
 }
 
 private const val ME =

@@ -353,7 +353,9 @@ A missing message is a compiler error. Plurals and formatting use the platform's
 
 ### 7.8 Purchases (phase 7)
 
-- Until phase 7, `:backend` shows the current plan and its entitlements and gates features with `RequireFeature`; "Manage plan" opens the web app where the storefront's rules allow it, decided per storefront by the product.
+- Apple and Google require their own billing for digital goods sold in the app and forbid steering to other payment methods (buttons, links or text on how to buy elsewhere), except where a court or a regulator opened it: in the United States (Epic v. Apple and Epic v. Google) and, with entitlements and lower fees, in the EU and a few other countries. The app is therefore a consumption-only app by default: it shows the plan, its features and limits, and gates features with `RequireFeature`, but never says how or where to buy.
+- "Manage plan" (a link to web billing) appears only where the storefront allows it. iOS: `ios.web.billing.storefronts` in `product.properties` lists App Store storefronts (ISO 3166 alpha-3, e.g. `USA`, where no entitlement is needed); the app reads the current one with StoreKit's `Storefront`. EU storefronts need the StoreKit External Purchase Link entitlement and its disclosure sheet, which the app does not implement. Android: never for now; Google's US external links program requires the Play Billing Library's external content link APIs and transaction reporting, which belong to phase 7.
+- Organizations that buy on the web (B2B) see what they paid for in the app; nothing in the app sends a person to buy.
 - Phase 7 adds StoreKit 2 and Play Billing. Purchases carry the organization binding (`appAccountToken` on iOS, `obfuscatedAccountId` on Android) issued by the backend, which verifies the transaction with Apple or Google and maps the product to the same entitlements as Paddle.
 
 ---
@@ -583,9 +585,10 @@ Exit: an export-ready event reaches both platforms and opens the export.
 
 **Status (2026-11-28).** Backend PR E is [acpdk/backend-boilerplate#7](https://github.com/acpdk/backend-boilerplate/pull/7): a `push` module with one device per session (encrypted token, removed with the session or the account), `kernel::Notification` for any module, delivery jobs to APNs (token auth, HTTP/2) and FCM HTTP v1 with only the kind and id, and `privacy.export_ready` when an export is ready. In the app: `PushPlatform` (`AndroidPush` with Firebase Cloud Messaging configured from `product.properties` without the Google Services plugin, `IosPush` with APNs through the `AppDelegate`), `Push` registers the token when the app starts signed in with permission and when the token changes; permission is asked at the point of need (a "Notify me" banner after requesting an export); Android shows the text in the "Account updates" channel and iOS from `Localizable.strings`; a tap opens the export through an internal link, and `Feature.route` keeps the page until the gate opens. Verified on Linux: backend unit and integration tests (registration, removal on sign-out, a ready export enqueues a delivery without personal data), app unit tests (registration only with permission, attestation retry) and a UI flow (a notification link opens the exports after signing in). Not verifiable here: delivery to real devices, which needs an APNs key, a Firebase project and devices. Release APK with the backend: 4.70 MB; `firebase-messaging` and Play Integrity add about 0.42 MB, and the connected budget is now 5.2 MB. FCM uses the Firebase installation ID (`register()` and `onRegistered`), since `firebase-messaging` 25.1 deprecates registration tokens.
 
-### Phase 7 — In-app purchases
+### Phase 7 — In-app purchases (parked)
 
-- Backend PR G; StoreKit 2 and Play Billing purchase, restore and manage flows bound to the organization.
+- Backend PR G; StoreKit 2 and Play Billing purchase, restore and manage flows bound to the organization; Play's external content links where a product wants them.
+- Parked on 2026-11-28: products built on this base sell mostly to organizations on the web, and store billing costs 15–30 % of each sale. A product that sells to individuals inside the app picks it up.
 
 Exit: a sandbox purchase on each store grants the same entitlement as a Paddle subscription and revocation removes it.
 

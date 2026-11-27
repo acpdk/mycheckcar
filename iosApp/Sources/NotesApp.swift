@@ -1,4 +1,5 @@
 import Shared
+import StoreKit
 import SwiftUI
 import UserNotifications
 
@@ -21,6 +22,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        Task {
+            if let storefront = await Storefront.current {
+                MainViewControllerKt.storefront(countryCode: storefront.countryCode)
+            }
+            for await storefront in Storefront.updates {
+                MainViewControllerKt.storefront(countryCode: storefront.countryCode)
+            }
+        }
         return true
     }
 

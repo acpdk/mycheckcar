@@ -4,6 +4,8 @@ Breaking changes to the public APIs of `core` (and later `net` and `backend`) ar
 
 ## Unreleased
 
+- Purchases: the Plan page no longer links to web billing unless the storefront allows it. `BackendConnection` takes `webBilling`; iOS reads it from `ios.web.billing.storefronts` and StoreKit's `Storefront`. Phase 7 is parked.
+
 - Phase 6 and attestation: push notifications and device attestation. `BackendConnection` takes optional `attestation` and `push`; `Account` takes an optional `DeviceAttestation`; `Feature` gained `route(link)` with a default; `androidGraph` takes the Google Cloud project number and `Firebase` settings; `product.properties` gained `google.cloud.project.number` and `firebase.*`.
 
 - Phase 5: privacy choices, data exports, account deletion, plans and `RequireFeature`. Breaking: `BackendConnection` takes a `Sharing`; `BackendFeature.create` takes the privacy policy version; the `BackendFeature` constructor is private. `core` gained `Sharing` (`AndroidSharing`, `IosSharing`).

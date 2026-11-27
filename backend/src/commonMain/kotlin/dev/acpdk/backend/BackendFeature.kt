@@ -167,9 +167,10 @@ public class BackendFeature private constructor(
         }
         composable<PlanRoute> {
             val uri = LocalUriHandler.current
-            PlanPage(billing, navigator) {
+            val manage: () -> Unit = {
                 organizations.active.value?.let { org -> runCatching { uri.openUri("${web.origin}/o/${org.id}/settings/billing") } }
             }
+            PlanPage(billing, navigator, manage.takeIf { web.webBilling() })
         }
     }
 
@@ -227,7 +228,7 @@ public class BackendFeature private constructor(
                 Organizations(account.api, preferences, connection.secrets),
                 Billing(account.api),
                 connection.push?.let { Push(account.api, it) },
-                Site(connection.origin, connection.linksHost, privacyPolicyVersion, connection.sharing),
+                Site(connection.origin, connection.linksHost, privacyPolicyVersion, connection.sharing, connection.webBilling),
             )
         }
 
@@ -236,4 +237,10 @@ public class BackendFeature private constructor(
     }
 }
 
-internal class Site(val origin: String, val linksHost: String, val privacyPolicyVersion: String, val sharing: Sharing)
+internal class Site(
+    val origin: String,
+    val linksHost: String,
+    val privacyPolicyVersion: String,
+    val sharing: Sharing,
+    val webBilling: () -> Boolean,
+)
