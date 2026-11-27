@@ -40,6 +40,7 @@ import dev.acpdk.core.i18n.kitStrings
 import dev.acpdk.core.links.Links
 import dev.acpdk.core.navigation.AboutRoute
 import dev.acpdk.core.navigation.ControllerNavigator
+import dev.acpdk.core.navigation.LicencesRoute
 import dev.acpdk.core.navigation.Route
 import dev.acpdk.core.navigation.SettingsRoute
 import dev.acpdk.core.storage.Preferences
@@ -139,6 +140,7 @@ private fun Main(
                 SettingsScreen(product, navigator, theme, choice, onTheme, onLanguage)
             }
             composable<AboutRoute> { AboutScreen(product, info, navigator) }
+            composable<LicencesRoute> { LicencesScreen(product.licences, navigator) }
         }
     }
 }

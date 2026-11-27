@@ -2,7 +2,7 @@ appId: com.example.app
 ---
 - launchApp:
     clearState: true
-- runFlow: ../sign-in.yaml
+- runFlow: sign-in.yaml
 - assertVisible: "No notes yet"
 - tapOn: "New note"
 - tapOn: "Title"

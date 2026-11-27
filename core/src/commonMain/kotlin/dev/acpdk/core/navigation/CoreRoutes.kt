@@ -7,3 +7,6 @@ internal data object SettingsRoute : Route
 
 @Serializable
 internal data object AboutRoute : Route
+
+@Serializable
+internal data object LicencesRoute : Route

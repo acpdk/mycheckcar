@@ -538,9 +538,9 @@ Exit: a standalone app installs from Play internal testing and TestFlight, with 
 **Status (2026-11-27).** Implemented and verified on Linux: `./gradlew check` (detekt with `NoComments`, 19 tests including two UI flows on the JVM), reference screenshots in light/dark and English/Spanish (`verifyRoborazziJvm`), release APK 2.87 MB with no permissions besides an AndroidX signature permission (budget 3.2 MB), iOS sources compiled to klibs by cross-compilation, Gradle dependency verification with SHA-256. Still open for this phase:
 
 - Run on a real Android device or emulator and on iOS: the iOS framework link, the Xcode build and the Maestro flows need macOS or an emulator, which the first CI run on GitHub covers (`ios` job) except Maestro.
-- Maestro in CI with an emulator job; Macrobenchmark and Baseline Profiles; accessibility checks in the screenshot tests.
+- Maestro in CI: done later; every push runs the standalone flows (`e2e/standalone`) on an Android emulator and an iOS simulator, and `e2e/backend` runs against a deployed backend. Still open: Macrobenchmark and Baseline Profiles; accessibility checks in the screenshot tests.
 - Store uploads (internal testing, TestFlight) once signing keys exist in protected environments.
-- Licences page generated from the dependency graph (the About page lists the fonts for now).
+- Licences page generated from the dependency graph: done later with `./gradlew licences` (every Android and iOS dependency with its licence from the POM, shown from About).
 - `SecretStore` moved to phase 2, where the session token is its first use.
 - Kit gaps fixed in [acpdk/diseno-base#3](https://github.com/acpdk/diseno-base/pull/3) (localizable kit strings, `DkBrand`, `AboutPage` for any brand, system reduced motion) and adopted here; merged, and `dk/dk.lock` points at `main`.
 

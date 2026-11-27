@@ -32,7 +32,8 @@ Requirements: JDK 21, the Android SDK (platform 37), and for iOS a Mac with Xcod
 ./gradlew :app:recordRoborazziJvm        # rewrite the reference screenshots in app/screenshots
 ./gradlew :app:verifyRoborazziJvm        # compare screens with the references
 scripts/ios-config.sh && xcodegen --spec iosApp/project.yml && open iosApp/App.xcodeproj
-maestro test e2e/flows -e E2E_EMAIL=… -e E2E_PASSWORD=…   # end-to-end flows on a running emulator or simulator
+maestro test e2e/standalone                                  # flows without a backend (debug build with -Pbackend.origin.debug=)
+maestro test e2e/backend -e E2E_EMAIL=… -e E2E_PASSWORD=…   # flows against a running backend
 ```
 
 | Script | Does |
@@ -44,6 +45,8 @@ maestro test e2e/flows -e E2E_EMAIL=… -e E2E_PASSWORD=…   # end-to-end flows
 | `scripts/size-budget.sh` | Fails if the release APK is over its budget (standalone or connected) |
 | `scripts/rename.sh <package> <name> [letters]` | Turns the example into a new app, once |
 | `./gradlew brand` | Regenerates the app icons, launch colors and store images from `product.properties` |
+| `./gradlew licences` | Rewrites `Licences.kt` (shown in About) from the POMs of every Android and iOS dependency; CI fails if it is out of date |
+| `scripts/maestro-install.sh` | Installs the pinned Maestro CLI after checking its SHA-256 |
 
 On Linux the iOS sources compile to klibs (`kotlin.native.enableKlibsCrossCompilation`), so `iosMain` type errors show up everywhere; linking the framework and running iOS tests need macOS.
 

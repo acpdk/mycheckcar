@@ -4,6 +4,8 @@ Breaking changes to the public APIs of `core` (and later `net` and `backend`) ar
 
 ## Unreleased
 
+- Licences and end-to-end flows: `Product` takes `licences` (generated `Licences.kt`, `./gradlew licences`), listed from About; Maestro flows split into `e2e/standalone` (CI on an emulator and a simulator) and `e2e/backend`; `-Pbackend.origin.debug=` builds a standalone debug app.
+
 - Sign in with Apple: `AppleSignIn` (`IosAppleSignIn` with Apple's button) replaces `thirdPartySignIn` in `BackendConnection` and `Ceremonies`; on iOS other providers show only when the backend lists `apple`. The API generator skips redirect-only operations. Needs backend-boilerplate#9.
 
 - Settings no longer links to the web's organization settings (roles, API keys, audit log); they live only on the web. `BackendSettings` lost its web opener.

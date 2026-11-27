@@ -70,3 +70,13 @@ tasks.register<JavaExec>("brand") {
     mainClass.set("com.example.app.brand.BrandAssetsKt")
     args(rootProject.layout.projectDirectory.asFile.absolutePath)
 }
+
+tasks.register<LicencesTask>("licences") {
+    group = "product"
+    description = "Writes the open-source licences of every Android and iOS dependency into the app"
+    this.configurations.add(provider { project(":androidApp").configurations.getByName("releaseRuntimeClasspath") })
+    this.configurations.add(provider { project.configurations.getByName("iosArm64CompileKlibraries") })
+    val appPackage = "com.example.app"
+    packageName.set(appPackage)
+    output.set(layout.projectDirectory.file("src/commonMain/kotlin/${appPackage.replace('.', '/')}/Licences.kt"))
+}

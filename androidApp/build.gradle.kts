@@ -41,7 +41,7 @@ android {
     }
     buildTypes {
         debug {
-            resValue("string", "backend_origin", product.getProperty("backend.origin.debug"))
+            resValue("string", "backend_origin", providers.gradleProperty("backend.origin.debug").getOrElse(product.getProperty("backend.origin.debug")))
         }
         release {
             resValue("string", "backend_origin", product.getProperty("backend.origin"))

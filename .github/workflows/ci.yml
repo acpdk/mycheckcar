@@ -30,6 +30,7 @@ jobs:
       - run: scripts/dk-check.sh
       - run: scripts/api-check.sh
       - run: ./gradlew check verifyRoborazziJvm :androidApp:assembleRelease
+      - run: ./gradlew licences && git diff --exit-code -- app/src/commonMain
       - run: scripts/size-budget.sh
 
   ios:
@@ -48,6 +49,55 @@ jobs:
       - run: brew install xcodegen
       - run: scripts/ios-config.sh && xcodegen --spec iosApp/project.yml
       - run: xcodebuild -project iosApp/App.xcodeproj -scheme App -sdk iphonesimulator -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
+
+  e2e-android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
+      - run: ./gradlew :androidApp:assembleDebug -Pbackend.origin.debug=
+      - run: scripts/maestro-install.sh
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          script: adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk && "$HOME/.maestro/bin/maestro" test e2e/standalone
+
+  e2e-ios:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@77dd5b2ce225ea11469928ac317850245a74ae78
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
+      - run: brew install xcodegen
+      - run: scripts/ios-config.sh && xcodegen --spec iosApp/project.yml
+      - run: xcodebuild -project iosApp/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build/ios ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO BACKEND_ORIGIN= build
+      - run: scripts/maestro-install.sh
+      - name: Boot a simulator and run the standalone flows
+        run: |
+          device="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,ds in json.load(sys.stdin)["devices"].items() if "iOS" in r for d in ds if d["name"].startswith("iPhone")))')"
+          xcrun simctl boot "$device"
+          xcrun simctl install "$device" build/ios/Build/Products/Debug-iphonesimulator/App.app
+          "$HOME/.maestro/bin/maestro" --device "$device" test e2e/standalone
 
   supply-chain:
     runs-on: ubuntu-24.04

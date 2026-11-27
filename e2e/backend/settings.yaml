@@ -2,11 +2,12 @@ appId: com.example.app
 ---
 - launchApp:
     clearState: true
-- runFlow: ../sign-in.yaml
+- runFlow: sign-in.yaml
 - tapOn: "Settings"
 - tapOn: "Dark"
 - tapOn: "Same as the device"
 - tapOn: "Español"
 - assertVisible: "Apariencia"
 - tapOn: "Acerca de"
-- assertVisible: "Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría."
+- assertVisible: "Tu cuenta se guarda en nuestros servidores, cifrada en tránsito y en reposo. Sin publicidad ni rastreo."
+- assertVisible: "Política de privacidad"

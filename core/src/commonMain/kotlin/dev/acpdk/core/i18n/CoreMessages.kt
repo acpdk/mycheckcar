@@ -13,4 +13,5 @@ public interface CoreMessages {
     public val privacyPolicy: String
     public val terms: String
     public val privacyAccount: String
+    public val openSourceLicences: String
 }

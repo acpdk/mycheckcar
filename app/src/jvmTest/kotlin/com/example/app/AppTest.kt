@@ -67,6 +67,8 @@ class AppTest {
             waitForText("Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.")
             waitForText("Política de privacidad")
             waitForText("Condiciones de uso")
+            onNodeWithText("Licencias de código abierto").performScrollTo().performClick()
+            waitForText("io.ktor:ktor-client-core")
         }
 
     @Test
