@@ -7,7 +7,7 @@ Go through it before every submission that changes features, permissions or data
 - [ ] A reviewer account on the production backend with sample data, its email and password in the review notes (App Store Connect → App Review Information; Play Console → App access).
 - [ ] The privacy forms ([data safety](data-safety.md), [app privacy](app-privacy.md)) match what the build sends.
 - [ ] Account deletion works in the app and the deletion URL is set in Play Console.
-- [ ] No price, offer, "upgrade" wording, text, button or link says how or where to buy ([PLAN §7.8](../../PLAN.md)); `ios.web.billing.storefronts` lists only storefronts where links are allowed.
+- [ ] No billing in the app: no price, offer, subscription status, renewal date, invoice, "upgrade" wording, or button, link or text that leads to billing ([PLAN §7.8](../../PLAN.md)). The Plan page shows only the plan name, features and limits.
 - [ ] The privacy policy and the terms open from About and from sign-up (`legal.privacy.url`, `legal.terms.url`), and the store listings use the same URLs.
 - [ ] The privacy text in About is true for this build (the connected build says the account lives on your servers).
 - [ ] Notifications are asked only after the person asks for something that needs them.

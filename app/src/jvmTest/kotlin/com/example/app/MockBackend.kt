@@ -11,7 +11,7 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 
-fun mockBackend(secrets: MemorySecrets = MemorySecrets(), webBilling: Boolean = false): BackendConnection {
+fun mockBackend(secrets: MemorySecrets = MemorySecrets()): BackendConnection {
     val json = headersOf(HttpHeaders.ContentType, "application/json")
     val erasure = MockErasure()
     val engine =
@@ -34,7 +34,6 @@ fun mockBackend(secrets: MemorySecrets = MemorySecrets(), webBilling: Boolean = 
         NoPasskeys,
         NoBrowser,
         Shared,
-        webBilling = { webBilling },
     )
 }
 

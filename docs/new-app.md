@@ -39,7 +39,6 @@ Fill `product.properties`:
 | `privacy.policy.version` | The version of the privacy policy the person accepts |
 | `legal.privacy.url`, `legal.terms.url` | Public pages of the privacy policy and terms; both stores require them inside the app (About and sign-up) |
 | `ios.team.id` | Apple Developer team id |
-| `ios.web.billing.storefronts` | Leave empty unless you may link to web billing ([PLAN §7.8](../PLAN.md)) |
 | `google.cloud.project.number`, `firebase.*` | Play Integrity and push on Android ([connecting the backend](connecting-the-backend.md)) |
 
 A standalone app (no backend) follows [connecting the backend § Standalone apps](connecting-the-backend.md#standalone-apps).

@@ -6,8 +6,6 @@
     <string>$(APP_LINKS_HOST)</string>
     <key>BackendOrigin</key>
     <string>$(BACKEND_ORIGIN)</string>
-    <key>WebBillingStorefronts</key>
-    <string>$(WEB_BILLING_STOREFRONTS)</string>
     <key>CFBundleDevelopmentRegion</key>
     <string>en</string>
     <key>CFBundleLocalizations</key>

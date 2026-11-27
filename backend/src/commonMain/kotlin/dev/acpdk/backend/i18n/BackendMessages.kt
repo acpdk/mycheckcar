@@ -138,7 +138,6 @@ internal interface BackendMessages {
     val free: String
     val features: String
     val limits: String
-    val managePlan: String
     val upgradeNeeded: String
     val legalBefore: String
     val legalTerms: String
@@ -156,13 +155,9 @@ internal interface BackendMessages {
 
     fun deleteScheduled(date: String): String
 
-    fun renews(date: String): String
-
     val purposes: Map<String, String>
 
     val exportStatuses: Map<String, String>
-
-    val subscriptionStatuses: Map<String, String>
 
     fun expires(date: String): String
 

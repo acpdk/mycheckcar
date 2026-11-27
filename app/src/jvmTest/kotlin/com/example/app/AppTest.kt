@@ -139,21 +139,11 @@ class AppTest {
             waitForText("Plan")
             onNodeWithText("Plan").performScrollTo().performClick()
             waitForText("Pro")
-            waitForText("Renews on 2026-12-31")
             waitForText("seats")
-            assertTrue(onAllNodesWithText("Manage plan").fetchSemanticsNodes().isEmpty())
+            assertTrue(onAllNodesWithText("Active").fetchSemanticsNodes().isEmpty())
+            assertTrue(onAllNodesWithText("Renews on", substring = true).fetchSemanticsNodes().isEmpty())
         }
 
-    @Test
-    fun planLinksToWebBillingOnlyWhereTheStorefrontAllowsIt() =
-        runComposeUiTest {
-            setContent { Resumed { App(testGraph(connection = mockBackend(webBilling = true))) } }
-            signIn()
-            onNodeWithContentDescription("Settings").performClick()
-            waitForText("Plan")
-            onNodeWithText("Plan").performScrollTo().performClick()
-            waitForText("Manage plan")
-        }
 
     @Test
     fun aNotificationLinkOpensTheExportsAfterSigningIn() =

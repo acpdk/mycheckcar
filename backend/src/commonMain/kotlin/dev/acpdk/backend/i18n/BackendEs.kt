@@ -143,7 +143,6 @@ internal object BackendEs : BackendMessages {
     override val free = "Gratis"
     override val features = "Funciones"
     override val limits = "Límites"
-    override val managePlan = "Gestionar plan"
     override val upgradeNeeded = "No está incluido en el plan de tu organización."
     override val notificationChannel = "Avisos de la cuenta"
     override val notifications = mapOf("privacy.export_ready" to "Tu copia de datos está lista para descargar.")
@@ -161,13 +160,9 @@ internal object BackendEs : BackendMessages {
 
     override fun deleteScheduled(date: String) = "Tu cuenta se eliminará el $date."
 
-    override fun renews(date: String) = "Se renueva el $date"
-
     override val purposes = PURPOSES
 
     override val exportStatuses = EXPORTS
-
-    override val subscriptionStatuses = SUBSCRIPTIONS
 
     override fun expires(date: String) = "Caduca el $date"
 
@@ -208,6 +203,3 @@ private val PURPOSES =
     )
 
 private val EXPORTS = mapOf("pending" to "Preparándose", "ready" to "Lista", "expired" to "Caducada", "failed" to "Fallida")
-
-private val SUBSCRIPTIONS =
-    mapOf("active" to "Activa", "trialing" to "Prueba", "past_due" to "Pago pendiente", "paused" to "En pausa", "canceled" to "Cancelada")

@@ -142,7 +142,6 @@ internal object BackendEn : BackendMessages {
     override val free = "Free"
     override val features = "Features"
     override val limits = "Limits"
-    override val managePlan = "Manage plan"
     override val upgradeNeeded = "This is not included in your organization's plan."
     override val legalBefore = "By creating an account you accept the "
     override val legalTerms = "terms of use"
@@ -160,13 +159,9 @@ internal object BackendEn : BackendMessages {
 
     override fun deleteScheduled(date: String) = "Your account will be deleted on $date."
 
-    override fun renews(date: String) = "Renews on $date"
-
     override val purposes = PURPOSES
 
     override val exportStatuses = EXPORTS
-
-    override val subscriptionStatuses = SUBSCRIPTIONS
 
     override fun expires(date: String) = "Expires $date"
 
@@ -211,6 +206,3 @@ private val PURPOSES =
     )
 
 private val EXPORTS = mapOf("pending" to "Preparing", "ready" to "Ready", "expired" to "Expired", "failed" to "Failed")
-
-private val SUBSCRIPTIONS =
-    mapOf("active" to "Active", "trialing" to "Trial", "past_due" to "Payment due", "paused" to "Paused", "canceled" to "Cancelled")
