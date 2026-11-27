@@ -2,7 +2,7 @@
 
 Native mobile foundation for Android and iOS, built with Kotlin Multiplatform and Compose Multiplatform. It is the base for custom apps: many will run on their own, with no server at all, and the rest connect to [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) by default, with the same flows as [`frontend-boilerplate`](https://github.com/acpdk/frontend-boilerplate). The interface is the **DK design system** ([`diseno-base`](https://github.com/acpdk/diseno-base)): its tokens, fonts, icons and editorial register, unmodified.
 
-Status: design proposed. Research pass: 2026-11-27, against backend `PLAN.md` (2026-11-25), frontend `PLAN.md` §1–19 and web `PLAN.md`.
+Status: design proposed. Research pass: 2026-11-27, against backend `PLAN.md` (2026-11-25), frontend `PLAN.md` §1–19, web `PLAN.md` and `diseno-base` `75dc85b`.
 
 ---
 
@@ -29,7 +29,7 @@ Non-goals: WebView or hybrid shells, JavaScript runtimes, a dependency injection
 These rules apply to every line in the repository. They mirror the backend, frontend and website.
 
 1. English only: identifiers, message keys, docs, commit messages. User-facing text lives in message catalogs, never in composables.
-2. No comments in code. Names, types and small functions carry the meaning. Rationale lives in this plan and in commit messages. A detekt rule in `build-logic` (`NoComments`) fails the build on any comment outside generated sources.
+2. No comments in code. Names, types and small functions carry the meaning. Rationale lives in this plan and in commit messages. A detekt rule in `build-logic` (`NoComments`) fails the build on any comment outside generated sources and the DK kit copy (`core/ui/dk/`), which is upstream code kept unchanged.
 3. Minimal code: no abstraction without two real uses or an external boundary (backend, Keystore, Keychain, StoreKit, Play Billing, push services). No wrappers around libraries that only rename them.
 4. Generate instead of write: API types, DK tokens and icons, the environment object, the privacy manifest and the app icons are generated. Hand-written code covers only behavior.
 5. Parse at the boundary: data enters through the typed API client, deep-link parsers, form submission or the local database, and is trusted afterwards. Newtypes (`UserId`, `OrgId`, `Email`) are `value class`es built only there.
@@ -69,7 +69,8 @@ These rules apply to every line in the repository. They mirror the backend, fron
 | `GET /me` returns user, organizations, role and entitlements in one call | One call at startup; its last answer is kept on the device so the first screen renders without the network |
 | The backend does not read `Idempotency-Key`; the frontend retries only refused requests | Same rule: no automatic retry of a request the backend may have applied |
 | Locales `en` and `es`; locale stored on the account | Same locales; the account locale wins when signed in, the per-app system language otherwise |
-| DK: `tokens.json`, Hanken Grotesk and IBM Plex Mono, icon set, rules in `docs/DESIGN.md` and `docs/UI.md` | `design/` is an exact copy pinned in `dk.lock`; Kotlin tokens and icons are generated from it (§10) |
+| `diseno-base` ships the DK kit for Compose Multiplatform (`compose/…/dev/acpdk/kit`: `DkTokens.kt` generated from `tokens.json`, `DkTheme`, `DkKit`, `DkComponents`, `DkSettings`, `DkIcons`) and the fonts as TTF; rules in `docs/DESIGN.md` and `docs/UI.md` | The app copies that kit unchanged into `core/ui/dk/`, pinned in `dk.lock`, like the website's `src/dk/`. Nothing is redrawn or regenerated here (§10) |
+| DK rules: no bottom tab bar, pages instead of modals (only five modals), Settings in a fixed order, one accent action per view, 44/48 touch targets | The shell uses the DK `Bar`, a drawer with `NavItem`s and `Page`s; Settings follows the fixed order (§5.5) |
 | Supply chain: 14/60-day release age, frozen lockfiles, Actions pinned by SHA, `zizmor`, SBOM and provenance | Same rules with Gradle dependency verification and Renovate (§8.5) |
 | Account erasure and data exports exist in `modules/privacy` | In-app account deletion (required by both stores) and export requests come for free |
 
@@ -82,7 +83,7 @@ Exact versions are pinned at scaffold time in `gradle/libs.versions.toml` and ve
 | Concern | Choice |
 |---|---|
 | Language | Kotlin (latest stable, K2 compiler) on Android and iOS; Swift only for the iOS entry point and entitlements |
-| UI | Compose Multiplatform, one UI for both platforms, drawn with the DK components in `core/ui` |
+| UI | Compose Multiplatform, one UI for both platforms, drawn only with the DK kit from `diseno-base` (`dev.acpdk.kit`), which maps its tokens to Material 3 roles |
 | Architecture components | `androidx.lifecycle` ViewModel and `androidx.navigation` for Compose Multiplatform, with type-safe `@Serializable` routes |
 | Concurrency | `kotlinx.coroutines`, structured scopes only |
 | Serialization | `kotlinx.serialization` (code generated at compile time, no reflection) |
@@ -105,7 +106,7 @@ Exact versions are pinned at scaffold time in `gradle/libs.versions.toml` and ve
 | Build | Gradle with the Kotlin DSL, version catalog, convention plugins in `build-logic/`, configuration cache, build cache |
 | Dependency updates | Renovate, 14-day minimum release age, weekly grouped PRs, no automerge for runtime libraries |
 
-Runtime libraries of the standalone build are exactly: Compose Multiplatform, `androidx.lifecycle`, `androidx.navigation`, `androidx.datastore`, `kotlinx.coroutines`, `kotlinx.serialization`. `:net` adds Ktor; `:backend` adds nothing else. SQLDelight is added by an app that needs a database (the example feature does). A new runtime library needs a justification in its PR.
+Runtime libraries of the standalone build are exactly: Compose Multiplatform with the three libraries the DK kit needs (`material3`, `components-resources`, `ui-backhandler`, at the versions `diseno-base` pins), `androidx.lifecycle`, `androidx.navigation`, `androidx.datastore`, `kotlinx.coroutines`, `kotlinx.serialization`. `:net` adds Ktor; `:backend` adds nothing else. SQLDelight is added by an app that needs a database (the example feature does). A new runtime library needs a justification in its PR.
 
 No image loading library, no date library (`kotlinx-datetime` only if a feature needs time zones; platform formatters through `expect`/`actual` otherwise), no logging library, no result library, no Firebase SDK in the standalone build.
 
@@ -148,15 +149,15 @@ The Android manifest merger adds `INTERNET` only when `:net` is in the graph, so
 ```
 app-boilerplate/
 ├── build-logic/                    convention plugins: kmp-library, compose, quality, no-comments rule
-├── design/                         exact copy of DK tokens, fonts, icons; dk.lock; never edited by hand
 ├── core/src/
 │   ├── commonMain/kotlin/core/
 │   │   ├── platform/               expect declarations: SecretStore, Haptics, Share, Biometrics, AppInfo
 │   │   ├── storage/                Preferences, SecretStore
 │   │   ├── i18n/                   Messages interface, En, Es, Locale, formatters
-│   │   ├── ui/                     DK theme, generated tokens and icons, components
+│   │   ├── ui/dk/                  exact copy of the diseno-base Compose kit and fonts, dk.lock; never edited
+│   │   ├── ui/                     app-level pieces built only from the kit: ProblemBanner, Gate, QrCode
 │   │   ├── navigation/             Destination, DeepLink, Navigator
-│   │   ├── shell/                  AppShell, tab bar, Settings, About, Licenses
+│   │   ├── shell/                  AppShell (Bar, drawer, Fab), Settings, About, Licenses
 │   │   ├── Feature.kt
 │   │   └── Product.kt
 │   ├── androidMain/  iosMain/      actual implementations
@@ -192,7 +193,7 @@ The only extension point, deliberately small, like the backend `Module` trait an
 ```kotlin
 public interface Feature {
     public val destinations: List<Destination>
-    public val tabs: List<Tab>
+    public val navigation: List<NavEntry>
     public val settings: List<SettingsSection>
     public val deepLinks: List<DeepLinkRoute>
     public val gate: Gate?
@@ -200,7 +201,7 @@ public interface Feature {
 }
 ```
 
-`core` builds the navigation graph, tab bar, Settings page and deep-link router from the features it is given. A `Gate` decides what the user sees before the tabs (for `:backend`, sign-in); the first gate that refuses wins. `start` runs once after launch, off the main thread.
+`core` builds the navigation graph, the drawer, the Settings page and the deep-link router from the features it is given. A `Gate` decides what the user sees before the app's views (for `:backend`, sign-in); the first gate that refuses wins. `start` runs once after launch, off the main thread.
 
 ### 5.4 Product contract
 
@@ -226,7 +227,18 @@ The compiler finds every leftover reference. `docs/connecting-the-backend.md` li
 
 ### 5.5 Shell
 
-Without any feature, the app still has: the DK bar with wordmark, a tab bar (bottom navigation) built from feature tabs, and Settings with Appearance (light, system, dark), Language, About (version, legal links from `product.properties`) and open-source Licenses (generated at build time). `:backend` adds Profile, Security, Organization, Privacy and Sign out to the same Settings page, in the kit's order, like the frontend.
+Following `docs/UI.md`, there is never a bottom tab bar. The shell is the DK `Bar` (seal and wordmark, then actions in the fixed order, Settings last), a `ModalNavigationDrawer` with one `NavItem` per feature view when there is more than one, a `Fab` for the view's primary action on narrow screens, and `Page`s with Back for everything else. Back closes only the top layer: sheets and menus first, then the last page.
+
+Settings is one page in the DK fixed order, and each feature fills its slot:
+
+| Order | Group | Standalone | Added by `:backend` |
+|---|---|---|---|
+| 1 | The app's own groups | From `:app` features | Account (profile), Organization (switcher, general, members, invitations) |
+| 2 | Appearance | Theme (Light · System · Dark), Language | — |
+| 3 | Security | Auto-lock when the app lock is on | Password, two-step verification, passkeys, security log |
+| 4 | Devices | — | `DevicesPage` with the backend sessions, revoke one or all others |
+| 5 | Your data | The app's exports | Consents, data export, account deletion (last, with confirmation) |
+| 6 | About | `AboutPage`: version, application id, privacy sentence, licences, legal links | Sign out |
 
 ### 5.6 Upgrade model
 
@@ -246,7 +258,7 @@ Launch ─▶ platform entry (MainActivity / @main)
              ├─ Preferences, SecretStore  read lazily
              ├─ features.start()          off main thread
              └─ AppShell
-                 ├─ gates                 :backend → cached /me snapshot → tabs, or sign-in
+                 ├─ gates                 :backend → cached /me snapshot → views, or sign-in
                  └─ deep links            parsed to typed routes, unknown links ignored
 
 :backend network path
@@ -418,12 +430,16 @@ A missing message is a compiler error. Plurals and formatting use the platform's
 
 ## 10. Design: the DK System
 
-- `design/` is an exact copy of `diseno-base`: `tokens.json`, the two font families with their licence, and the icon set. `dk.lock` pins the commit. `scripts/design-sync.sh <diseno-base>` refreshes it; nothing in `design/` is edited by hand, and CI fails if it differs from the locked commit.
-- A Gradle task generates `DkTokens.kt` (colors for light and dark, type scale, spacing, radii, borders, motion) and `DkIcons.kt` (`ImageVector`s from the icon paths). No raw color, size or font appears outside generated code; detekt fails the build otherwise.
-- `core/ui` renders the kit on Compose with the frontend's component names: `Page`, `Group`, `Button`, `ConfirmButton`, `Field`, `Switch`, `Seg`, `Choose`, `Banner`, `Toast`, `Sheet` (the frontend's `Dialog`), `Empty`, `EventList`, `ProblemAlert`, `Gate`, `QrCode`, `Wordmark`, `Icon`.
-- The editorial register follows `docs/DESIGN.md` and `docs/UI.md`: the bar with wordmark and seal, one Settings page in the kit's order, every section a page with Back, toasts for confirmations ("Saved", "Copied"), dialogs only where the kit allows them.
-- Appearance: light, system or dark, stored like the kit; dynamic type up to 200 %; minimum touch target 48 dp; every interactive element has a semantic role and label.
-- App icon, splash and store images are generated from `product.properties` and the DK seal (`./gradlew brand`), like the website's `pnpm brand`.
+The design comes entirely from [`diseno-base`](https://github.com/acpdk/diseno-base), which already implements DK for Compose Multiplatform. The app adds no tokens, colors, icons or components of its own.
+
+- **Copy, never fork.** `scripts/dk-sync.sh <diseno-base>` copies `compose/shared/src/commonMain/kotlin/dev/acpdk/kit/` and `composeResources/font/` (Hanken Grotesk 400/500/650, IBM Plex Mono 500, licence) into `core/ui/dk/` and writes `dk.lock` with the commit and the SHA-256 of every file, exactly like the website's `src/dk/dk.lock`. CI fails if a file differs from the lock.
+- **One source of values.** `DkTokens.kt` is generated upstream by `scripts/tokens.py` from `tokens.json`; a token change is made in `diseno-base` and synced. No hex value, size or font appears in the app; detekt fails on raw `Color(…)`, `dp` literals outside spacing tokens, and direct Material 3 components where the kit has one.
+- **One component per function.** Screens use the kit: `Bar`, `Page`, `Group { switchRow; linkRow; actionRow; segRow; inputRow; selectRow }`, `DkList`/`RowItem`, `NavItem`, `DkButton`, `IconBtn`, `Fab`, `Field`, `DkSwitch`, `CheckRow`, `Seg`, `Badge`, `Banner`, `Empty`, `Skeleton`, `Loading`, `KeyValues`, `Table`, `AboutPage`, `DevicesPage`, and the five modals `ConfirmSheet`, `PromptSheet`, `ChooseSheet`, `MenuSheet` and `ToastHost`. When something is missing, it is added to the kit in `diseno-base` for both platforms, then synced; the app never keeps a local variant.
+- **Texts.** The kit's labels come from the caller; the app passes them from its typed `Messages`, so English and Spanish follow the DK voice: second person, sentence case, clear verbs ("Copy" → "Copied", "Delete forever").
+- **Theme.** The app is wrapped in `DkTheme(theme, touch = true, reduceMotion = system)`: light, system or dark from Settings, 44 and 48 touch targets, motion reduced when the OS asks.
+- **Patterns from `docs/UI.md`.** Pages enter from the right and Back never shows an X; reversible actions get a toast with Undo instead of a modal; destructive confirmations use a verb and the danger fill; one accent action per view; data in IBM Plex Mono with tabular figures.
+- **Verification.** Roborazzi screenshots of every screen in light and dark and in both languages, compared in CI, plus the `diseno-base` skills (`dk-pantalla`, `dk-revision`, `dk-capturas`) for building and reviewing screens.
+- **Brand.** App icon, splash and store images use the DK `Seal` and the product's letters and color from `product.properties` (`./gradlew brand`), like the website's `pnpm brand`.
 
 ---
 
@@ -451,7 +467,7 @@ Passkey, App Attest and Play Integrity ceremonies cannot run on emulators in CI;
 | `./gradlew check` | detekt, unit and component tests, screenshot verification, API dump check |
 | `./gradlew :androidApp:installDebug` | Debug build on a device or emulator, pointing at the local backend |
 | `./gradlew api` | Regenerates the client from `openapi.json` |
-| `./gradlew design` | Regenerates tokens and icons from `design/` |
+| `scripts/dk-sync.sh <diseno-base>` | Copies the DK Compose kit and fonts into `core/ui/dk/` and rewrites `dk.lock` |
 | `./gradlew brand` | Regenerates icons, splash and store images |
 | `./gradlew budgets` | Builds release variants and checks sizes |
 | `maestro test e2e/standalone` / `e2e/backend` | End-to-end flows |
@@ -504,7 +520,7 @@ Each phase ends with green CI on both platforms and a build on the internal trac
 ### Phase 1 — Foundation (standalone)
 
 - Repository, `build-logic`, quality rules including `NoComments`, dependency verification, CI on Linux and macOS.
-- `:core`: platform services, Preferences, SecretStore, i18n, DK tokens, icons and components, navigation, deep links, shell, Settings (appearance, language, about, licences), `Feature` and `Product`.
+- `:core`: platform services, Preferences, SecretStore, i18n, the DK kit synced from `diseno-base`, navigation, deep links, shell (`Bar`, drawer, pages), Settings in the DK order, `Feature` and `Product`.
 - `:app`: example `notes` feature with SQLDelight.
 - Screenshot, accessibility and standalone Maestro tests; budgets calibrated.
 
@@ -566,7 +582,8 @@ Exit: a new app goes from `git clone` to a TestFlight and Play internal build fo
 | Topic | Decision |
 |---|---|
 | Platform approach | Kotlin Multiplatform, native code on both platforms |
-| UI | Compose Multiplatform with the DK components; `UIKitView` for the rare native iOS control |
+| UI | Compose Multiplatform with the DK kit copied unchanged from `diseno-base`; `UIKitView` for the rare native iOS control |
+| Navigation shell | DK `Bar`, drawer with `NavItem`s, pages with Back; never a bottom tab bar |
 | Backend | Optional `:backend` module, included by default; standalone apps ship no network code |
 | Authentication | Opaque backend session token in `Authorization: Bearer`, stored in Keystore/Keychain; no cookies, no JWT |
 | API host | `app.example.com/api/v1`, the same host as passkeys and email links |
@@ -591,6 +608,7 @@ Exit: a new app goes from `git clone` to a TestFlight and Play internal build fo
 | Store rules on external purchase links change by country | "Manage plan" is a per-storefront product setting, off by default; phase 7 removes the dependency on links |
 | FCM needed on Android for push | Confined to `:backend/push`; standalone apps never include it |
 | Ceremonies untestable on emulators | Recorded-payload unit tests plus the release device checklist |
+| The DK kit depends on a Material 3 pre-release | The version is the one `diseno-base` pins and tests; it moves only when `diseno-base` moves, and the 14/60-day rule applies there |
 
 ---
 
@@ -599,7 +617,7 @@ Exit: a new app goes from `git clone` to a TestFlight and Play internal build fo
 - Backend: `PLAN.md`, `crates/kernel/src/http.rs` (CSRF guard), `modules/identity/src/{session,magic,oidc,service}.rs`
 - Frontend: `PLAN.md` §3, §5.4, §7, §8, §19; `src/core/api/`, `src/core/ui/`
 - Website: `PLAN.md` §2–3, `scripts/dk-sync.sh`, `scripts/brand-assets.ts`
-- Design: `diseno-base` `docs/DESIGN.md`, `docs/UI.md`, `tokens.json`
+- Design: `diseno-base` `docs/DESIGN.md`, `docs/UI.md`, `tokens/tokens.json`, `compose/README.md`, `compose/shared/src/commonMain/kotlin/dev/acpdk/kit/`
 - Kotlin Multiplatform and Compose Multiplatform documentation (kotlinlang.org, jetbrains.com)
 - Android: Credential Manager, Keystore, Play Integrity, App Links, Baseline Profiles, Play Billing
 - Apple: AuthenticationServices passkeys, Keychain Services, App Attest, Universal Links, StoreKit 2, privacy manifests
