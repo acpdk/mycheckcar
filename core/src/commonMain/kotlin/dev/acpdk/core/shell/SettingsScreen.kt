@@ -8,6 +8,7 @@ import dev.acpdk.core.i18n.LanguageChoice
 import dev.acpdk.core.i18n.coreMessages
 import dev.acpdk.core.navigation.AboutRoute
 import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.kit.DkTheme
 import dev.acpdk.kit.Group
 import dev.acpdk.kit.Page
 import dev.acpdk.kit.Tema
@@ -25,6 +26,7 @@ internal fun SettingsScreen(
     onLanguage: (LanguageChoice) -> Unit,
 ) {
     val messages = coreMessages()
+    val about = DkTheme.strings.about
     Page(messages.settings, navigator::back) {
         product.features.forEach { it.Settings(SettingsSlot.Own, navigator) }
         Group(messages.appearance) {
@@ -49,7 +51,7 @@ internal fun SettingsScreen(
             product.features.forEach { it.Settings(slot, navigator) }
         }
         Group {
-            linkRow(messages.about) { navigator.open(AboutRoute) }
+            linkRow(about) { navigator.open(AboutRoute) }
         }
     }
 }

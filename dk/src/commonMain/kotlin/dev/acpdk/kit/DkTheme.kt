@@ -63,7 +63,7 @@ data class DkType(
 )
 
 @Immutable
-private data class Dk(val colors: DkColors, val type: DkType, val touch: Boolean, val reduceMotion: Boolean)
+private data class Dk(val colors: DkColors, val type: DkType, val touch: Boolean, val reduceMotion: Boolean, val strings: DkStrings)
 
 private val LocalDk = staticCompositionLocalOf<Dk> { error("Envuelve la app en DkTheme { … }") }
 
@@ -75,6 +75,8 @@ object DkTheme {
     val touch: Boolean @Composable @ReadOnlyComposable get() = LocalDk.current.touch
     /** «Reducir movimiento»: duraciones a 0 y sin pulsación. */
     val reduceMotion: Boolean @Composable @ReadOnlyComposable get() = LocalDk.current.reduceMotion
+    /** Textos del kit en el idioma de la app (`DkStrings.Es` por defecto). */
+    val strings: DkStrings @Composable @ReadOnlyComposable get() = LocalDk.current.strings
 }
 
 /** Duración respetando «reducir movimiento». */
@@ -85,7 +87,8 @@ fun dur(ms: Int) = if (DkTheme.reduceMotion) 0 else ms
 fun DkTheme(
     tema: Tema = Tema.Sistema,
     touch: Boolean = true,
-    reduceMotion: Boolean = false,
+    reduceMotion: Boolean = systemReduceMotion(),
+    strings: DkStrings = DkStrings.Es,
     content: @Composable () -> Unit,
 ) {
     val c = when (tema) { Tema.Claro -> DkLight; Tema.Oscuro -> DkDark; Tema.Sistema -> if (isSystemInDarkTheme()) DkDark else DkLight }
@@ -104,7 +107,7 @@ fun DkTheme(
             display = TextStyle(fontFamily = sans, fontWeight = Strong, fontSize = DkFont.S2XL.sp, lineHeight = (DkFont.S2XL * DkFont.LH_TIGHT).sp, letterSpacing = DkFont.TRACK_TIGHT.em),
         )
     }
-    CompositionLocalProvider(LocalDk provides Dk(c, type, touch, reduceMotion)) {
+    CompositionLocalProvider(LocalDk provides Dk(c, type, touch, reduceMotion, strings)) {
         MaterialTheme(colorScheme = esquema(c), typography = typography, shapes = Formas, content = content)
     }
 }

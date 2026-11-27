@@ -65,6 +65,6 @@ class AppTest {
         const val TIMEOUT = 5_000L
         const val POLL = 50L
         const val FRAME = 16L
-        const val BACK = "Atrás"
+        const val BACK = "Back"
     }
 }

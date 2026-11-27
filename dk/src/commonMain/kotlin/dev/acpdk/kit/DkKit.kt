@@ -172,13 +172,18 @@ fun Seal(letters: String, modifier: Modifier = Modifier, color: Color = DkTheme.
 
 /** Logotipo (`.wm`): sello + «DK» en 400 + producto en 650. En estrecho, solo el sello. */
 @Composable
-fun Wordmark(app: DkApp, modifier: Modifier = Modifier, showText: Boolean = true, sealSize: Dp = 26.dp) = Row(
-    modifier.semantics(mergeDescendants = true) { contentDescription = "DK ${app.producto}" },
+fun Wordmark(app: DkApp, modifier: Modifier = Modifier, showText: Boolean = true, sealSize: Dp = 26.dp) =
+    Wordmark(app.brand, modifier, showText, sealSize)
+
+/** Logotipo de cualquier marca: sello + familia en 400 (si la hay) + nombre en 650. */
+@Composable
+fun Wordmark(brand: DkBrand, modifier: Modifier = Modifier, showText: Boolean = true, sealSize: Dp = 26.dp) = Row(
+    modifier.semantics(mergeDescendants = true) { contentDescription = brand.fullName },
     Arrangement.spacedBy(DkSpace.s2), Alignment.CenterVertically,
 ) {
-    Seal(app.sello, color = app.color, size = sealSize)
+    Seal(brand.letters, color = brand.color, size = sealSize)
     if (showText) Text(
-        buildAnnotatedString { append("DK "); withStyle(SpanStyle(fontWeight = Strong)) { append(app.producto) } },
+        buildAnnotatedString { brand.family?.let { append("$it ") }; withStyle(SpanStyle(fontWeight = Strong)) { append(brand.name) } },
         Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.bodyLarge.copy(fontSize = MaterialTheme.typography.headlineSmall.fontSize),
     )
 }
@@ -285,6 +290,7 @@ fun Field(
     mono: Boolean = false, password: Boolean = false, singleLine: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
 ) {
+    val strings = DkTheme.strings
     val c = DkTheme.colors
     val t = MaterialTheme.typography
     var visible by rememberSaveable { mutableStateOf(false) }
@@ -311,8 +317,8 @@ fun Field(
                         if (value.isEmpty() && placeholder != null) Text(placeholder, style = style, color = c.textFaint)
                         inner()
                     }
-                    if (password) Box(Modifier.semantics { contentDescription = if (visible) "Ocultar contraseña" else "Mostrar contraseña" }) {
-                        DkButton(if (visible) "Ocultar" else "Mostrar", { visible = !visible }, kind = BtnKind.Ghost, size = BtnSize.Sm)
+                    if (password) Box(Modifier.semantics { contentDescription = if (visible) strings.hidePassword else strings.showPassword }) {
+                        DkButton(if (visible) DkTheme.strings.hide else DkTheme.strings.show, { visible = !visible }, kind = BtnKind.Ghost, size = BtnSize.Sm)
                     }
                 }
             },
@@ -410,6 +416,7 @@ private fun Tone.colors(): Pair<Color, Color> = with(DkTheme.colors) {
 /** Insignia (`.badge`): punto de color + texto en *sentence case*. Con `onRemove`, botón para quitarla. */
 @Composable
 fun Badge(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.Ok, onRemove: (() -> Unit)? = null) {
+    val removeText = DkTheme.strings.remove(text)
     val (fondo, tinta) = tone.colors()
     Row(
         modifier.clip(Inner).background(fondo).padding(start = 8.dp, end = if (onRemove != null) 0.dp else 8.dp, top = 2.dp, bottom = 2.dp),
@@ -418,7 +425,7 @@ fun Badge(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.Ok, onR
         if (tone != Tone.Plain) Box(Modifier.size(6.dp).clip(CircleShape).background(tinta))
         Text(text, style = MaterialTheme.typography.labelMedium, color = tinta, maxLines = 1)
         if (onRemove != null) Box(
-            Modifier.size(24.dp).clip(Inner).clickable(role = Role.Button, onClick = onRemove).semantics { contentDescription = "Quitar $text" },
+            Modifier.size(24.dp).clip(Inner).clickable(role = Role.Button, onClick = onRemove).semantics { contentDescription = removeText },
             Alignment.Center,
         ) { Icon(DkIcons.X, null, Modifier.size(12.dp), tint = tinta) }
     }
@@ -431,10 +438,10 @@ fun Banner(text: String, modifier: Modifier = Modifier, tone: Tone = Tone.Plain,
     val fondo = if (tone == Tone.Plain) c.surfaceSunk else tone.colors().first
     val tinta = if (tone == Tone.Plain) c.textMuted else tone.colors().second
     val (icono, nombre) = when (tone) {
-        Tone.Ok -> DkIcons.Shield to "Correcto"
-        Tone.Warn -> DkIcons.Alert to "Aviso"
-        Tone.Danger -> DkIcons.Alert to "Error"
-        Tone.Plain -> DkIcons.Info to "Información"
+        Tone.Ok -> DkIcons.Shield to DkTheme.strings.toneOk
+        Tone.Warn -> DkIcons.Alert to DkTheme.strings.toneWarn
+        Tone.Danger -> DkIcons.Alert to DkTheme.strings.toneDanger
+        Tone.Plain -> DkIcons.Info to DkTheme.strings.toneInfo
     }
     Row(
         modifier.fillMaxWidth().clip(Control).background(fondo).semantics { liveRegion = LiveRegionMode.Polite }
@@ -603,12 +610,12 @@ fun NavItem(icon: ImageVector, label: String, current: Boolean, onClick: () -> U
 @Composable
 fun Empty(
     title: String, text: String, modifier: Modifier = Modifier, app: DkApp = DkApp.Authenticator,
-    action: String? = null, onAction: () -> Unit = {},
+    action: String? = null, onAction: () -> Unit = {}, brand: DkBrand = app.brand,
 ) = Column(
     modifier.fillMaxWidth().padding(horizontal = DkSpace.s5, vertical = DkSpace.s8),
     Arrangement.spacedBy(DkSpace.s3), Alignment.CenterHorizontally,
 ) {
-    Seal(app.sello, color = app.color, size = 40.dp)
+    Seal(brand.letters, color = brand.color, size = 40.dp)
     Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, color = DkTheme.colors.text, textAlign = TextAlign.Center)
     Text(text, Modifier.widthIn(max = 300.dp), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.textMuted, textAlign = TextAlign.Center)
     if (action != null) DkButton(action, onAction, Modifier.padding(top = DkSpace.s2))
@@ -688,7 +695,12 @@ fun BarChart(
 
 /** Barra superior (`.bar`): 56 útiles + zona de estado. Orden fijo: ☰ · marca · acciones (primaria, secundaria, órdenes, sincronizar, ajustes, bloquear). */
 @Composable
-fun Bar(app: DkApp, modifier: Modifier = Modifier, onMenu: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
+fun Bar(app: DkApp, modifier: Modifier = Modifier, onMenu: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) =
+    Bar(app.brand, modifier, onMenu, actions)
+
+/** Barra superior con cualquier marca (apps a medida). */
+@Composable
+fun Bar(brand: DkBrand, modifier: Modifier = Modifier, onMenu: (() -> Unit)? = null, actions: @Composable RowScope.() -> Unit = {}) {
     val c = DkTheme.colors
     Column(modifier.fillMaxWidth().background(c.bg).windowInsetsPadding(WindowInsets.statusBars)) {
         BoxWithConstraints {
@@ -697,8 +709,8 @@ fun Bar(app: DkApp, modifier: Modifier = Modifier, onMenu: (() -> Unit)? = null,
                 Modifier.fillMaxWidth().height(56.dp).padding(start = if (estrecho) DkSpace.s3 else DkSpace.s4, end = DkSpace.s3),
                 Arrangement.spacedBy(DkSpace.s3), Alignment.CenterVertically,
             ) {
-                if (onMenu != null) IconBtn(DkIcons.Menu, "Menú", onMenu)
-                Wordmark(app, showText = !estrecho)
+                if (onMenu != null) IconBtn(DkIcons.Menu, DkTheme.strings.menu, onMenu)
+                Wordmark(brand, showText = !estrecho)
                 Spacer(Modifier.weight(1f))
                 Row(horizontalArrangement = Arrangement.spacedBy(DkSpace.s1), verticalAlignment = Alignment.CenterVertically, content = actions)
             }
@@ -720,7 +732,7 @@ fun Page(
                 Modifier.fillMaxWidth().height(56.dp).padding(horizontal = DkSpace.s3),
                 Arrangement.spacedBy(DkSpace.s2), Alignment.CenterVertically,
             ) {
-                IconBtn(DkIcons.Back, "Atrás", onBack)
+                IconBtn(DkIcons.Back, DkTheme.strings.back, onBack)
                 Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.headlineSmall, color = c.text,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
                 actions()
@@ -771,7 +783,7 @@ fun ConfirmSheet(title: String, body: String, action: String, onConfirm: () -> U
     Sheet(onDismiss) {
         SheetHead(title, body)
         SheetFoot {
-            DkButton("Cancelar", onDismiss, kind = BtnKind.Secondary)
+            DkButton(DkTheme.strings.cancel, onDismiss, kind = BtnKind.Secondary)
             DkButton(action, { onConfirm(); onDismiss() }, kind = if (danger) BtnKind.DangerFill else BtnKind.Primary)
         }
     }
@@ -780,7 +792,7 @@ fun ConfirmSheet(title: String, body: String, action: String, onConfirm: () -> U
 @Composable
 fun PromptSheet(
     title: String, label: String, action: String, onSubmit: (String) -> Unit, onDismiss: () -> Unit,
-    value: String = "", empty: String = "Escribe algo para continuar.",
+    value: String = "", empty: String = DkTheme.strings.promptEmpty,
 ) {
     var texto by rememberSaveable { mutableStateOf(value) }
     var error by remember { mutableStateOf<String?>(null) }
@@ -788,7 +800,7 @@ fun PromptSheet(
         SheetHead(title, null)
         Field(label, texto, { texto = it; error = null }, Modifier.padding(horizontal = DkSpace.s5, vertical = DkSpace.s4), error = error)
         SheetFoot {
-            DkButton("Cancelar", onDismiss, kind = BtnKind.Secondary)
+            DkButton(DkTheme.strings.cancel, onDismiss, kind = BtnKind.Secondary)
             DkButton(action, { if (texto.isBlank()) error = empty else { onSubmit(texto); onDismiss() } })
         }
     }
@@ -813,7 +825,7 @@ fun <T> ChooseSheet(title: String, options: List<Pair<T, String>>, selected: T?,
                 }
             }
         }
-        SheetFoot { DkButton("Cancelar", onDismiss, kind = BtnKind.Secondary) }
+        SheetFoot { DkButton(DkTheme.strings.cancel, onDismiss, kind = BtnKind.Secondary) }
     }
 
 /** Opción de menú. Orden: abrir/editar → acciones → separador → mover, compartir, exportar → separador → eliminar (última, en rojo). */
@@ -874,7 +886,7 @@ fun ToastHost(state: ToastState, modifier: Modifier = Modifier) {
             Modifier.padding(start = DkSpace.s4, end = DkSpace.s2, top = DkSpace.s3, bottom = DkSpace.s3),
             Arrangement.spacedBy(DkSpace.s3), Alignment.CenterVertically,
         ) {
-            if (d.error) Icon(DkIcons.Alert, "Error", Modifier.size(18.dp), tint = c.danger)
+            if (d.error) Icon(DkIcons.Alert, DkTheme.strings.error, Modifier.size(18.dp), tint = c.danger)
             Text(d.message, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.bodyMedium, color = c.text)
             if (d.action != null) DkButton(d.action, { d.onAction(); state.current = null }, kind = BtnKind.Ghost, size = BtnSize.Sm)
         }

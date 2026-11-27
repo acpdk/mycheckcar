@@ -1,0 +1,97 @@
+package dev.acpdk.kit
+
+import androidx.compose.runtime.Immutable
+
+/** Textos del kit (etiquetas, accesibilidad, páginas estándar). Español por defecto; `DkStrings.En` para inglés.
+ *  Se pasan en `DkTheme(strings = …)`; una app con otro idioma crea su propio `DkStrings` o copia uno con `copy(…)`.
+ *  Mismas claves que `web/kit/js/strings.js`. */
+@Immutable
+data class DkStrings(
+    val back: String,
+    val menu: String,
+    val cancel: String,
+    val show: String,
+    val hide: String,
+    val showPassword: String,
+    val hidePassword: String,
+    val remove: (String) -> String,
+    val toneOk: String,
+    val toneWarn: String,
+    val toneDanger: String,
+    val toneInfo: String,
+    val error: String,
+    val loading: String,
+    val loadingText: String,
+    val expanded: String,
+    val collapsed: String,
+    val dropFiles: String,
+    val promptEmpty: String,
+    val about: String,
+    val details: String,
+    val version: String,
+    val identifier: String,
+    val licences: String,
+    val licencesHint: String,
+    val privacyVault: String,
+    val privacyLocal: String,
+    val sync: String,
+    val syncEmptyTitle: String,
+    val syncEmptyBody: String,
+    val pairDevice: String,
+    val haveCode: String,
+    val thisDevice: String,
+    val thisDeviceHint: String,
+    val pairedDevices: String,
+    val noPeers: String,
+    val noPeersHint: String,
+    val actions: String,
+    val syncNow: String,
+    val pairAnother: String,
+    val stopSync: String,
+    val stopSyncTitle: String,
+    val stopSyncBody: String,
+) {
+    companion object {
+        val Es = DkStrings(
+            back = "Atrás", menu = "Menú", cancel = "Cancelar",
+            show = "Mostrar", hide = "Ocultar", showPassword = "Mostrar contraseña", hidePassword = "Ocultar contraseña",
+            remove = { "Quitar $it" },
+            toneOk = "Correcto", toneWarn = "Aviso", toneDanger = "Error", toneInfo = "Información", error = "Error",
+            loading = "Cargando", loadingText = "Cargando…", expanded = "Desplegado", collapsed = "Plegado",
+            dropFiles = "Suelta archivos aquí", promptEmpty = "Escribe algo para continuar.",
+            about = "Acerca de", details = "Detalles", version = "Versión", identifier = "Identificador", licences = "Licencias",
+            licencesHint = "Hanken Grotesk e IBM Plex Mono, SIL OFL 1.1.",
+            privacyVault = "Tus datos se cifran en este dispositivo. No salen de aquí.",
+            privacyLocal = "Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.",
+            sync = "Sincronización", syncEmptyTitle = "Sincroniza por Wi-Fi, sin nube",
+            syncEmptyBody = "Vincula tus dispositivos con un código QR. Los datos viajan cifrados por tu red local y no pasan por ningún servidor.",
+            pairDevice = "Vincular un dispositivo", haveCode = "Tengo un código",
+            thisDevice = "Este dispositivo", thisDeviceHint = "Así lo ven tus otros dispositivos.",
+            pairedDevices = "Dispositivos vinculados", noPeers = "Aún no hay otros dispositivos", noPeersHint = "Vincula uno para empezar.",
+            actions = "Acciones", syncNow = "Sincronizar ahora", pairAnother = "Vincular otro dispositivo",
+            stopSync = "Dejar de sincronizar", stopSyncTitle = "¿Dejar de sincronizar?",
+            stopSyncBody = "Este dispositivo deja de recibir cambios. Tus datos se quedan aquí.",
+        )
+
+        val En = DkStrings(
+            back = "Back", menu = "Menu", cancel = "Cancel",
+            show = "Show", hide = "Hide", showPassword = "Show password", hidePassword = "Hide password",
+            remove = { "Remove $it" },
+            toneOk = "Success", toneWarn = "Warning", toneDanger = "Error", toneInfo = "Information", error = "Error",
+            loading = "Loading", loadingText = "Loading…", expanded = "Expanded", collapsed = "Collapsed",
+            dropFiles = "Drop files here", promptEmpty = "Type something to continue.",
+            about = "About", details = "Details", version = "Version", identifier = "Identifier", licences = "Licences",
+            licencesHint = "Hanken Grotesk and IBM Plex Mono, SIL OFL 1.1.",
+            privacyVault = "Your data is encrypted on this device. It never leaves it.",
+            privacyLocal = "Your data stays on your devices. No accounts, no cloud and no telemetry.",
+            sync = "Sync", syncEmptyTitle = "Sync over Wi-Fi, no cloud",
+            syncEmptyBody = "Link your devices with a QR code. Your data travels encrypted over your local network and never goes through a server.",
+            pairDevice = "Link a device", haveCode = "I have a code",
+            thisDevice = "This device", thisDeviceHint = "This is how your other devices see it.",
+            pairedDevices = "Linked devices", noPeers = "No other devices yet", noPeersHint = "Link one to get started.",
+            actions = "Actions", syncNow = "Sync now", pairAnother = "Link another device",
+            stopSync = "Stop syncing", stopSyncTitle = "Stop syncing?",
+            stopSyncBody = "This device stops receiving changes. Your data stays here.",
+        )
+    }
+}

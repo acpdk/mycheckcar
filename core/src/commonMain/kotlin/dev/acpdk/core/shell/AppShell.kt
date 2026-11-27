@@ -32,6 +32,7 @@ import dev.acpdk.core.Product
 import dev.acpdk.core.i18n.Language
 import dev.acpdk.core.i18n.LanguageChoice
 import dev.acpdk.core.i18n.LocalLanguage
+import dev.acpdk.core.i18n.kitStrings
 import dev.acpdk.core.navigation.AboutRoute
 import dev.acpdk.core.navigation.ControllerNavigator
 import dev.acpdk.core.navigation.SettingsRoute
@@ -53,8 +54,9 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo) {
         LocalLanguage provides Language.of(choice, Locale.current.language),
         LocalToast provides toast,
         LocalAppScope provides scope,
+        LocalBrand provides product.brand,
     ) {
-        DkTheme(tema = theme) {
+        DkTheme(tema = theme, strings = kitStrings()) {
             val controller = rememberNavController()
             val navigator = remember(controller) { ControllerNavigator(controller) }
             val shift = with(LocalDensity.current) { SHIFT.roundToPx() }

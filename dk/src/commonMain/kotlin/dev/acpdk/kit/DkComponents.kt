@@ -156,7 +156,7 @@ fun Ring(value: Float, label: String? = null, modifier: Modifier = Modifier, lar
 
 /** `spinner`: 18 (o 28) con borde `line` y arco de acento girando. */
 @Composable
-fun Spinner(modifier: Modifier = Modifier, large: Boolean = false, label: String = "Cargando") {
+fun Spinner(modifier: Modifier = Modifier, large: Boolean = false, label: String = DkTheme.strings.loading) {
     val c = DkTheme.colors
     val giro by rememberInfiniteTransition().animateFloat(0f, 360f, infiniteRepeatable(tween(800, easing = LinearEasing)))
     Canvas(modifier.size(if (large) 28.dp else 18.dp).semantics { contentDescription = label }) {
@@ -169,7 +169,7 @@ fun Spinner(modifier: Modifier = Modifier, large: Boolean = false, label: String
 
 /** `loading`: spinner + texto, centrado. Nunca más de 300 ms sin texto. */
 @Composable
-fun Loading(text: String = "Cargando…", modifier: Modifier = Modifier) = Row(
+fun Loading(text: String = DkTheme.strings.loadingText, modifier: Modifier = Modifier) = Row(
     modifier.fillMaxWidth().padding(horizontal = DkSpace.s4, vertical = DkSpace.s6).semantics(mergeDescendants = true) {},
     Arrangement.spacedBy(DkSpace.s2, Alignment.CenterHorizontally), Alignment.CenterVertically,
 ) {
@@ -183,7 +183,7 @@ fun Loading(text: String = "Cargando…", modifier: Modifier = Modifier) = Row(
 @Composable
 fun Chip(
     label: String, modifier: Modifier = Modifier, pressed: Boolean? = null, color: Color? = null, icon: ImageVector? = null,
-    onClick: (() -> Unit)? = null, onRemove: (() -> Unit)? = null, removeLabel: String = "Quitar $label",
+    onClick: (() -> Unit)? = null, onRemove: (() -> Unit)? = null, removeLabel: String = DkTheme.strings.remove(label),
 ) {
     val c = DkTheme.colors
     val on = pressed == true
@@ -414,12 +414,14 @@ fun <T> RadioGroup(options: List<RadioOption<T>>, value: T, onChange: (T) -> Uni
 fun Disclosure(title: String, modifier: Modifier = Modifier, open: Boolean = false, onToggle: ((Boolean) -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val c = DkTheme.colors
     var abierto by rememberSaveable { mutableStateOf(open) }
+    val expandedText = DkTheme.strings.expanded
+    val collapsedText = DkTheme.strings.collapsed
     val giro by animateFloatAsState(if (abierto) 180f else 0f, tween(dur(DkMotion.BASE), easing = DkMotion.ease))
     Column(modifier.fillMaxWidth().clip(Pnl).background(c.surface).border(1.dp, c.line, Pnl)) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 .toggleable(abierto, role = Role.Button) { abierto = it; onToggle?.invoke(it) }
-                .semantics { stateDescription = if (abierto) "Desplegado" else "Plegado" }.padding(horizontal = DkSpace.s4),
+                .semantics { stateDescription = if (abierto) expandedText else collapsedText }.padding(horizontal = DkSpace.s4),
             Arrangement.spacedBy(DkSpace.s3), Alignment.CenterVertically,
         ) {
             Text(title, Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium, color = c.text)
@@ -517,7 +519,7 @@ fun ToolbarSep() = Box(Modifier.padding(horizontal = DkSpace.s1).width(1.dp).hei
 /** `dropzone`: borde discontinuo; en móvil, tocarla abre el selector de archivos (`onClick`). `over` cuando se arrastra encima. */
 @Composable
 fun Dropzone(
-    modifier: Modifier = Modifier, title: String = "Suelta archivos aquí", hint: String? = null, icon: ImageVector = DkIcons.Upload,
+    modifier: Modifier = Modifier, title: String = DkTheme.strings.dropFiles, hint: String? = null, icon: ImageVector = DkIcons.Upload,
     over: Boolean = false, onClick: (() -> Unit)? = null, action: (@Composable () -> Unit)? = null,
 ) {
     val c = DkTheme.colors

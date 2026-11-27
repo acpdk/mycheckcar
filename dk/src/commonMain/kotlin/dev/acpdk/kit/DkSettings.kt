@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.em
 private val Ctl = RoundedCornerShape(DkRadius.control)
 
 /** Frases de privacidad estándar (Acerca de): con bóveda o solo datos locales. */
+/** En español; en otro idioma usa `DkTheme.strings.privacyVault` / `privacyLocal`. */
 object DkPrivacy {
     const val VAULT = "Tus datos se cifran en este dispositivo. No salen de aquí."
     const val LOCAL = "Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría."
@@ -151,25 +152,32 @@ fun <T> RowsScope.swatchRow(label: String, options: List<SwatchOption<T>>, value
 
 /** `aboutPage`: sello, «DK Producto», frase de privacidad y detalles (versión, identificador, licencias). */
 @Composable
-fun AboutPage(app: DkApp, id: String, version: String, onBack: () -> Unit, privacy: String = DkPrivacy.VAULT, extra: RowsScope.() -> Unit = {}) =
-    Page("Acerca de", onBack) {
+fun AboutPage(app: DkApp, id: String, version: String, onBack: () -> Unit, privacy: String = DkTheme.strings.privacyVault, extra: RowsScope.() -> Unit = {}) =
+    AboutPage(app.brand, "dev.acpdk.$id", version, onBack, privacy, extra)
+
+/** `aboutPage` de cualquier marca: `identifier` es el identificador completo (p. ej. `com.example.app`). */
+@Composable
+fun AboutPage(brand: DkBrand, identifier: String, version: String, onBack: () -> Unit, privacy: String = DkTheme.strings.privacyVault, extra: RowsScope.() -> Unit = {}) {
+    val t = DkTheme.strings
+    Page(t.about, onBack) {
         val c = DkTheme.colors
         Column(Modifier.fillMaxWidth().padding(vertical = DkSpace.s6), Arrangement.spacedBy(DkSpace.s3), Alignment.CenterHorizontally) {
-            Seal(app.sello, color = app.color, size = 40.dp)
+            Seal(brand.letters, color = brand.color, size = 40.dp)
             Text(
-                buildAnnotatedString { append("DK "); withStyle(SpanStyle(fontWeight = Strong)) { append(app.producto) } },
+                buildAnnotatedString { brand.family?.let { append("$it ") }; withStyle(SpanStyle(fontWeight = Strong)) { append(brand.name) } },
                 Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Normal),
                 color = c.text,
             )
             Text(privacy, Modifier.widthIn(max = 300.dp), style = MaterialTheme.typography.bodyMedium, color = c.textMuted, textAlign = TextAlign.Center)
         }
-        Group("Detalles") {
-            infoRow("Versión") { Text(version, style = DkTheme.type.mono, color = c.textMuted) }
-            infoRow("Identificador") { Text("dev.acpdk.$id", style = DkTheme.type.mono.copy(letterSpacing = 0.02.em), color = c.textMuted) }
-            infoRow("Licencias", small = "Hanken Grotesk e IBM Plex Mono, SIL OFL 1.1.")
+        Group(t.details) {
+            infoRow(t.version) { Text(version, style = DkTheme.type.mono, color = c.textMuted) }
+            infoRow(t.identifier) { Text(identifier, style = DkTheme.type.mono.copy(letterSpacing = 0.02.em), color = c.textMuted) }
+            infoRow(t.licences, small = t.licencesHint)
             extra()
         }
     }
+}
 
 data class Peer(val name: String, val last: String)
 
@@ -184,38 +192,39 @@ class DevicesState(
 @Composable
 fun DevicesPage(state: DevicesState, onBack: () -> Unit, extra: RowsScope.() -> Unit = {}) {
     var dejar by remember { mutableStateOf(false) }
-    Page("Sincronización", onBack) {
+    val t = DkTheme.strings
+    Page(t.sync, onBack) {
         val c = DkTheme.colors
         if (!state.enabled) {
             Column(Modifier.fillMaxWidth().padding(vertical = DkSpace.s8), Arrangement.spacedBy(DkSpace.s3), Alignment.CenterHorizontally) {
                 Icon(DkIcons.Devices, null, Modifier.size(32.dp), tint = c.textMuted)
-                Text("Sincroniza por Wi-Fi, sin nube", Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, color = c.text, textAlign = TextAlign.Center)
-                Text("Vincula tus dispositivos con un código QR. Los datos viajan cifrados por tu red local y no pasan por ningún servidor.",
+                Text(t.syncEmptyTitle, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall, color = c.text, textAlign = TextAlign.Center)
+                Text(t.syncEmptyBody,
                     Modifier.widthIn(max = 320.dp), style = MaterialTheme.typography.bodyMedium, color = c.textMuted, textAlign = TextAlign.Center)
                 FlowRow(Modifier.padding(top = DkSpace.s2), Arrangement.spacedBy(DkSpace.s2, Alignment.CenterHorizontally), Arrangement.spacedBy(DkSpace.s2)) {
-                    DkButton("Vincular un dispositivo", state.pair)
-                    DkButton("Tengo un código", state.code, kind = BtnKind.Secondary)
+                    DkButton(t.pairDevice, state.pair)
+                    DkButton(t.haveCode, state.code, kind = BtnKind.Secondary)
                 }
             }
         } else {
-            if (state.device != null) Group("Este dispositivo") {
-                infoRow(state.device, small = "Así lo ven tus otros dispositivos.", icon = DkIcons.Devices)
+            if (state.device != null) Group(t.thisDevice) {
+                infoRow(state.device, small = t.thisDeviceHint, icon = DkIcons.Devices)
                 extra()
             }
-            Group("Dispositivos vinculados") {
-                if (state.peers.isEmpty()) infoRow("Aún no hay otros dispositivos", small = "Vincula uno para empezar.")
+            Group(t.pairedDevices) {
+                if (state.peers.isEmpty()) infoRow(t.noPeers, small = t.noPeersHint)
                 else state.peers.forEach { infoRow(it.name, small = it.last, icon = DkIcons.Devices) }
             }
-            Group("Acciones") {
-                actionRow("Sincronizar ahora", icon = DkIcons.Sync, onClick = state.syncNow)
-                actionRow("Vincular otro dispositivo", icon = DkIcons.Qr, onClick = state.pair)
-                actionRow("Tengo un código", icon = DkIcons.Key, onClick = state.code)
-                actionRow("Dejar de sincronizar", danger = true) { dejar = true }
+            Group(t.actions) {
+                actionRow(t.syncNow, icon = DkIcons.Sync, onClick = state.syncNow)
+                actionRow(t.pairAnother, icon = DkIcons.Qr, onClick = state.pair)
+                actionRow(t.haveCode, icon = DkIcons.Key, onClick = state.code)
+                actionRow(t.stopSync, danger = true) { dejar = true }
             }
         }
     }
     if (dejar) ConfirmSheet(
-        "¿Dejar de sincronizar?", "Este dispositivo deja de recibir cambios. Tus datos se quedan aquí.",
-        "Dejar de sincronizar", state.leave, { dejar = false }, danger = true,
+        DkTheme.strings.stopSyncTitle, DkTheme.strings.stopSyncBody,
+        DkTheme.strings.stopSync, state.leave, { dejar = false }, danger = true,
     )
 }

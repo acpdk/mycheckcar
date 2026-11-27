@@ -3,13 +3,20 @@ set -eu
 
 src="${1:?usage: scripts/dk-sync.sh <path to diseno-base checkout>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
-kit="$root/dk/src/commonMain/kotlin/dev/acpdk/kit"
-fonts="$root/dk/src/commonMain/composeResources/font"
+from="$src/compose/shared/src"
+to="$root/dk/src"
 
-rm -rf "$kit" "$fonts"
-mkdir -p "$kit" "$fonts"
-cp "$src"/compose/shared/src/commonMain/kotlin/dev/acpdk/kit/*.kt "$kit/"
-cp "$src"/compose/shared/src/commonMain/composeResources/font/*.ttf "$fonts/"
+rm -rf "$to"
+for pair in commonMain:commonMain androidMain:androidMain iosMain:iosMain desktopMain:jvmMain; do
+  source="$from/${pair%%:*}/kotlin/dev/acpdk/kit"
+  target="$to/${pair##*:}/kotlin/dev/acpdk/kit"
+  if [ -d "$source" ]; then
+    mkdir -p "$target"
+    cp "$source"/*.kt "$target/"
+  fi
+done
+mkdir -p "$to/commonMain/composeResources/font"
+cp "$from"/commonMain/composeResources/font/*.ttf "$to/commonMain/composeResources/font/"
 cp "$src/web/fonts/LICENSE.txt" "$root/dk/FONTS-LICENSE.txt"
 
 commit="$(git -C "$src" rev-parse HEAD)"

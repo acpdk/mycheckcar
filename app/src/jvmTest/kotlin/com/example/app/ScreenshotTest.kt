@@ -45,11 +45,14 @@ class ScreenshotTest {
             onNodeWithText("Groceries").performClick()
             settle()
             onRoot().captureRoboImage("screenshots/$name-note.png")
-            onNodeWithContentDescription(BACK).performClick()
+            onNodeWithContentDescription(BACK[language] ?: "").performClick()
             settle()
             onNodeWithContentDescription(SETTINGS[language] ?: "").performClick()
             settle()
             onRoot().captureRoboImage("screenshots/$name-settings.png")
+            onNodeWithText(ABOUT[language] ?: "").performClick()
+            settle()
+            onRoot().captureRoboImage("screenshots/$name-about.png")
         }
 
     private fun SkikoComposeUiTest.settle() {
@@ -65,7 +68,8 @@ class ScreenshotTest {
         const val SCALE = 2f
         const val SETTLE_ROUNDS = 6
         const val SETTLE_PAUSE = 50L
-        const val BACK = "Atrás"
+        val ABOUT = mapOf(LanguageChoice.English to "About", LanguageChoice.Spanish to "Acerca de")
+        val BACK = mapOf(LanguageChoice.English to "Back", LanguageChoice.Spanish to "Atrás")
         val SETTINGS = mapOf(LanguageChoice.English to "Settings", LanguageChoice.Spanish to "Ajustes")
     }
 }

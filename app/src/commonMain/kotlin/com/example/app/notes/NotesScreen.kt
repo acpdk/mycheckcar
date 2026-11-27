@@ -13,9 +13,9 @@ import androidx.compose.ui.unit.dp
 import com.example.app.messages.productMessages
 import dev.acpdk.core.Load
 import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.core.shell.LocalBrand
 import dev.acpdk.core.shell.PrimaryAction
 import dev.acpdk.core.shell.ViewFrame
-import dev.acpdk.kit.DkApp
 import dev.acpdk.kit.DkIcons
 import dev.acpdk.kit.DkSpace
 import dev.acpdk.kit.Empty
@@ -32,7 +32,7 @@ internal fun NotesScreen(model: NotesModel, navigator: Navigator) {
             Load.Loading -> Loading(modifier = Modifier.padding(DkSpace.s5))
             is Load.Ready ->
                 if (notes.value.isEmpty()) {
-                    Empty(messages.notesEmptyTitle, messages.notesEmptyText, app = DkApp.Notes)
+                    Empty(messages.notesEmptyTitle, messages.notesEmptyText, brand = LocalBrand.current)
                 } else {
                     NoteList(notes.value, messages.noteUntitled) { navigator.open(NoteRoute(it.value)) }
                 }

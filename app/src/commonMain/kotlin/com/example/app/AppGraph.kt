@@ -7,6 +7,7 @@ import dev.acpdk.core.AppInfo
 import dev.acpdk.core.Product
 import dev.acpdk.core.storage.Preferences
 import dev.acpdk.kit.DkApp
+import dev.acpdk.kit.DkBrand
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlin.time.Clock
@@ -19,5 +20,9 @@ public class AppGraph(
     private val database = AppDatabase(driver)
     private val notes = NotesStore(database.noteQueries, Dispatchers.IO) { Clock.System.now().toEpochMilliseconds() }
 
-    public val product: Product = Product(DkApp.Notes, listOf(NotesFeature(notes)))
+    public val product: Product =
+        Product(
+            DkBrand("Notes", "No", DkApp.Notes.claro, DkApp.Notes.oscuro, family = null),
+            listOf(NotesFeature(notes)),
+        )
 }

@@ -9,13 +9,10 @@ Rules that apply here (see `docs/DESIGN.md` and `docs/UI.md` in `diseno-base`):
 - Settings is one page in the fixed order: the app's own groups, Appearance, Security, Devices, Your data, About.
 - Only the five modals of the kit; reversible actions use a toast with Undo.
 
-## Known gaps in the kit
+## Language, brand and motion
 
-These are open in `diseno-base` and will be fixed there, not here:
+The shell passes `DkStrings.En` or `DkStrings.Es` to `DkTheme` from the app language, so the kit's own labels (Back, Menu, Cancel, accessibility labels, About) follow it. The product's `DkBrand` (with `family = null`, so no "DK" prefix) feeds the bar, empty states and the kit's `AboutPage`; features read it from `LocalBrand`. `DkTheme` reads the system reduced-motion setting.
 
-| Gap | Effect today | Fix in `diseno-base` |
-|---|---|---|
-| Fixed Spanish labels inside the kit ("Atrás", "Menú", "Cancelar", accessibility labels) | An English UI reads these in Spanish | Kit strings through a composition local with English and Spanish |
-| Brand is the `DkApp` enum of DK products | A custom app picks the closest `DkApp` for its seal and color | A `DkBrand(name, letters, light, dark)` accepted by `Bar`, `Wordmark`, `Seal` and `Empty` |
-| `AboutPage` prints "DK" and `dev.acpdk.<id>`; `DevicesPage` describes Wi-Fi sync | The shell composes its own About page from `Page`, `Seal` and `Group` | Parameters for the product name, identifier and privacy sentence |
-| No reduced-motion signal from the platform | `DkTheme(reduceMotion)` stays off | A platform reader in the kit, used by the shell |
+These came from [acpdk/diseno-base#3](https://github.com/acpdk/diseno-base/pull/3). Until it is merged, `dk/dk.lock` points at that pull request's commit; after the merge, run `scripts/dk-sync.sh` against `main` so the lock names a commit on `main`.
+
+`dk-sync.sh` copies the kit's `commonMain`, `androidMain`, `iosMain` and `desktopMain` (as `jvmMain`) sources.

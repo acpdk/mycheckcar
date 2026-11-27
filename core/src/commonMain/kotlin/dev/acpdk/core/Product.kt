@@ -1,9 +1,9 @@
 package dev.acpdk.core
 
-import dev.acpdk.kit.DkApp
+import dev.acpdk.kit.DkBrand
 
 public class Product(
-    public val brand: DkApp,
+    public val brand: DkBrand,
     public val features: List<Feature>,
 ) {
     init {
