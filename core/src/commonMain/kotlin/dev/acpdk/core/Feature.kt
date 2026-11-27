@@ -7,6 +7,10 @@ import dev.acpdk.core.navigation.Navigator
 public interface Feature {
     public val views: List<View>
 
+    public val gate: Gate? get() = null
+
+    public suspend fun start(): Unit = Unit
+
     public fun NavGraphBuilder.destinations(navigator: Navigator)
 
     @Composable

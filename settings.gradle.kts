@@ -19,4 +19,4 @@ dependencyResolutionManagement {
 
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
-include(":dk", ":core", ":app", ":androidApp", ":detekt-rules")
+include(":dk", ":core", ":net", ":backend", ":app", ":androidApp", ":detekt-rules")

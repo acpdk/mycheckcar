@@ -30,6 +30,7 @@ internal fun NotesScreen(model: NotesModel, navigator: Navigator) {
     ViewFrame(NotesRoute, primary = PrimaryAction(messages.noteNew, DkIcons.Plus) { navigator.open(NoteRoute()) }) {
         when (val notes = state) {
             Load.Loading -> Loading(modifier = Modifier.padding(DkSpace.s5))
+            is Load.Failed -> throw notes.error
             is Load.Ready ->
                 if (notes.value.isEmpty()) {
                     Empty(messages.notesEmptyTitle, messages.notesEmptyText, brand = LocalBrand.current)

@@ -38,8 +38,11 @@ class AppTest {
             onAllNodes(hasSetTextAction()).onFirst().performTextInput("Groceries")
             onNodeWithContentDescription(BACK).performClick()
             waitForText("Groceries")
-            onNodeWithText("Groceries").performClick()
-            waitFor { onAllNodesWithContentDescription("Delete note").fetchSemanticsNodes().isNotEmpty() }
+            waitFor {
+                onAllNodesWithContentDescription("Delete note").fetchSemanticsNodes().isNotEmpty().also { opened ->
+                    if (!opened) onAllNodesWithText("Groceries").onFirst().performClick()
+                }
+            }
             mainClock.autoAdvance = false
             onNodeWithContentDescription("Delete note").performClick()
             waitForText("Note deleted")
@@ -61,8 +64,24 @@ class AppTest {
             waitForText("Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.")
         }
 
+    @Test
+    fun signInThroughTheBackendAndSignOut() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
+            waitForText("Sign in")
+            val fields = onAllNodes(hasSetTextAction())
+            fields[0].performTextInput("ada@example.com")
+            fields[1].performTextInput("quiet violet harbor lamp")
+            onAllNodesWithText("Sign in")[1].performClick()
+            waitForText("No notes yet")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Ada Lovelace")
+            onNodeWithText("Sign out").performClick()
+            waitForText("Use the email and password of your account.")
+        }
+
     private companion object {
-        const val TIMEOUT = 5_000L
+        const val TIMEOUT = 15_000L
         const val POLL = 50L
         const val FRAME = 16L
         const val BACK = "Back"

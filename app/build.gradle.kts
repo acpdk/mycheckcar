@@ -18,6 +18,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core)
+            implementation(projects.backend)
             implementation(libs.sqldelight.coroutines)
             implementation(libs.navigationevent.compose)
         }
@@ -34,6 +35,7 @@ kotlin {
             implementation(libs.compose.ui.test)
             implementation(compose.desktop.currentOs)
             implementation(libs.roborazzi.compose.desktop)
+            implementation(libs.ktor.client.mock)
         }
     }
 }

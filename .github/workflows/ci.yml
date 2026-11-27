@@ -28,6 +28,7 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
       - run: scripts/dk-check.sh
+      - run: scripts/api-check.sh
       - run: ./gradlew check verifyRoborazziJvm :androidApp:assembleRelease
       - run: scripts/size-budget.sh
 

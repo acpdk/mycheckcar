@@ -327,7 +327,7 @@ Retries happen only after the backend refused the request, so no effect is dupli
 
 ### 7.5 API client
 
-The client is generated from `openapi.json` into `backend/build/generated/` by a Gradle task: `kotlinx.serialization` models and one `suspend` function per operation on Ktor, grouped by tag. The first spike of phase 2 decides between `openapi-generator`'s Kotlin multiplatform output and a small generator in `build-logic/`; the deciding criteria are no reflection, `value class` ids, sealed responses and readable output. CI regenerates the client and fails if `openapi.lock` and `openapi.json` disagree.
+The client is generated from `openapi.json` into `backend/build/generated/api` by `GenerateApiTask` in `build-logic/` (decided in phase 2): `kotlinx.serialization` data classes for every schema and one `suspend` function per operation on `ApiTransport`, with no reflection and readable output. `openapi-generator` was not adopted: it brings a large Java tool and runtime support files for a contract that uses only objects, arrays, references, maps and nullable scalars. The generator fails the build on anything outside that subset (`oneOf`, `allOf`, `enum`…) instead of guessing. Operations whose success response has no schema return `JsonObject`; today that covers the sign-in responses, so the session code reads `session_token` and `mfa_required` by name. Adding response schemas to those handlers in the backend would make them typed here with no client change. Ids stay `String` until the contract marks them. CI fails if `openapi.lock` and `openapi.json` disagree (`scripts/api-check.sh`).
 
 ### 7.6 Internationalization
 
@@ -544,6 +544,8 @@ Exit: a standalone app installs from Play internal testing and TestFlight, with 
 - Backend PR A.
 
 Exit: sign in with a password against the local backend on both platforms; revoking the session from the web signs the app out.
+
+**Status (2026-11-27).** Implemented: [acpdk/backend-boilerplate#4](https://github.com/acpdk/backend-boilerplate/pull/4) (bearer sessions for native clients, 145 backend tests green); `SecretStore` on Keystore and Keychain; `:net` (`Http`, `Problem`); `:backend` with the generated client, `Account` and `SessionStore`, a sign-in `Gate` (password, then TOTP or recovery code), the `/me` snapshot for offline start, account and devices in Settings, the Devices page, and sign-out. `Feature` gained `gate` and `start()`. Verified on Linux: unit tests of `Http` and `Account` against a mock engine, a UI flow through the gate, a screenshot of the sign-in page, and `LiveBackendTest` against the real backend (password sign-in, devices list with the app's user agent, a session revoked from another device signs the app out). Release APK with the backend: 3.44 MB, with `INTERNET`; budgets are now 3.8 MB connected and 3.2 MB standalone. Still open: the same run on an Android emulator and an iOS simulator (no KVM or macOS here; the iOS sources compile to klibs), a backend-backed CI job, response caching and connectivity in `:net` (moved to phase 4, where lists first need them).
 
 ### Phase 3 — Authentication
 

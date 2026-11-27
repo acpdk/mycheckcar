@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -28,6 +29,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import dev.acpdk.core.AppInfo
+import dev.acpdk.core.GateState
 import dev.acpdk.core.Product
 import dev.acpdk.core.i18n.Language
 import dev.acpdk.core.i18n.LanguageChoice
@@ -39,6 +41,7 @@ import dev.acpdk.core.navigation.SettingsRoute
 import dev.acpdk.core.storage.Preferences
 import dev.acpdk.kit.DkMotion
 import dev.acpdk.kit.DkTheme
+import dev.acpdk.kit.Loading
 import dev.acpdk.kit.Tema
 import dev.acpdk.kit.ToastHost
 import dev.acpdk.kit.rememberToastState
@@ -57,35 +60,62 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo) {
         LocalBrand provides product.brand,
     ) {
         DkTheme(tema = theme, strings = kitStrings()) {
-            val controller = rememberNavController()
-            val navigator = remember(controller) { ControllerNavigator(controller) }
-            val shift = with(LocalDensity.current) { SHIFT.roundToPx() }
-            CompositionLocalProvider(LocalShell provides Shell(product, navigator)) {
-                Box(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
-                    NavHost(
-                        controller,
-                        startDestination = product.views.first().route,
-                        enterTransition = { enter(shift) },
-                        exitTransition = { leave(0) },
-                        popEnterTransition = { enter(0) },
-                        popExitTransition = { leave(shift) },
-                    ) {
-                        product.features.forEach { feature -> with(feature) { destinations(navigator) } }
-                        composable<SettingsRoute> {
-                            SettingsScreen(
-                                product,
-                                navigator,
-                                theme,
-                                choice,
-                                onTheme = { scope.launch { preferences.set(ShellPreferences.theme, it) } },
-                                onLanguage = { scope.launch { preferences.set(ShellPreferences.language, it) } },
-                            )
-                        }
-                        composable<AboutRoute> { AboutScreen(product.brand, info, navigator) }
-                    }
-                    ToastHost(toast, Modifier.align(Alignment.BottomStart).navigationBarsPadding())
+            Box(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
+                Gated(product) {
+                    Main(
+                        product,
+                        info,
+                        theme,
+                        choice,
+                        onTheme = { scope.launch { preferences.set(ShellPreferences.theme, it) } },
+                        onLanguage = { scope.launch { preferences.set(ShellPreferences.language, it) } },
+                    )
                 }
+                ToastHost(toast, Modifier.align(Alignment.BottomStart).navigationBarsPadding())
             }
+        }
+    }
+}
+
+@Composable
+private fun Gated(product: Product, open: @Composable () -> Unit) {
+    val gates = remember(product) { product.features.mapNotNull { it.gate } }
+    val states = gates.map { it.state.collectAsState().value }
+    LaunchedEffect(product) { product.features.forEach { launch { it.start() } } }
+    val closed = gates.getOrNull(states.indexOfFirst { it == GateState.Closed })
+    when {
+        states.any { it == GateState.Checking } -> Box(Modifier.fillMaxSize(), Alignment.Center) { Loading() }
+        closed != null -> closed.Closed()
+        else -> open()
+    }
+}
+
+@Composable
+private fun Main(
+    product: Product,
+    info: AppInfo,
+    theme: Tema,
+    choice: LanguageChoice,
+    onTheme: (Tema) -> Unit,
+    onLanguage: (LanguageChoice) -> Unit,
+) {
+    val controller = rememberNavController()
+    val navigator = remember(controller) { ControllerNavigator(controller) }
+    val shift = with(LocalDensity.current) { SHIFT.roundToPx() }
+    CompositionLocalProvider(LocalShell provides Shell(product, navigator)) {
+        NavHost(
+            controller,
+            startDestination = product.views.first().route,
+            enterTransition = { enter(shift) },
+            exitTransition = { leave(0) },
+            popEnterTransition = { enter(0) },
+            popExitTransition = { leave(shift) },
+        ) {
+            product.features.forEach { feature -> with(feature) { destinations(navigator) } }
+            composable<SettingsRoute> {
+                SettingsScreen(product, navigator, theme, choice, onTheme, onLanguage)
+            }
+            composable<AboutRoute> { AboutScreen(product.brand, info, navigator) }
         }
     }
 }

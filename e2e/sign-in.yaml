@@ -1,0 +1,9 @@
+appId: com.example.app
+---
+- tapOn: "Email"
+- inputText: ${E2E_EMAIL}
+- tapOn: "Password"
+- inputText: ${E2E_PASSWORD}
+- tapOn:
+    text: "Sign in"
+    index: 1

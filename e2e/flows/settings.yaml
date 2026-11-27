@@ -2,6 +2,7 @@ appId: com.example.app
 ---
 - launchApp:
     clearState: true
+- runFlow: ../sign-in.yaml
 - tapOn: "Settings"
 - tapOn: "Dark"
 - tapOn: "Same as the device"

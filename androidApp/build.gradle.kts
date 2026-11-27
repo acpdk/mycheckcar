@@ -20,7 +20,11 @@ android {
         resValue("string", "app_name", product.getProperty("app.name"))
     }
     buildTypes {
+        debug {
+            resValue("string", "backend_origin", product.getProperty("backend.origin.debug"))
+        }
         release {
+            resValue("string", "backend_origin", product.getProperty("backend.origin"))
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

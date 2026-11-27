@@ -9,4 +9,5 @@ PRODUCT_BUNDLE_IDENTIFIER = $(value app.id)
 APP_NAME = $(value app.name)
 MARKETING_VERSION = $(value app.version.name)
 CURRENT_PROJECT_VERSION = $(value app.version.code)
+BACKEND_ORIGIN = $(value backend.origin | sed 's#//#/$()/#')
 CONFIG

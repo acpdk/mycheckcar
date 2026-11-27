@@ -24,6 +24,16 @@ class ScreenshotTest {
     @Test
     fun spanishDark() = screens("es-dark", LanguageChoice.Spanish, Tema.Oscuro)
 
+    @Test
+    fun signIn() =
+        runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
+            val graph = testGraph(connection = mockBackend())
+            runBlocking { graph.preferences.set(ShellPreferences.language, LanguageChoice.English) }
+            setContent { Resumed { App(graph) } }
+            settle()
+            onRoot().captureRoboImage("screenshots/en-light-sign-in.png")
+        }
+
     private fun screens(name: String, language: LanguageChoice, theme: Tema) =
         runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
             val driver = memoryDriver()

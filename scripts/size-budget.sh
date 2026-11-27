@@ -1,10 +1,18 @@
 #!/bin/sh
 set -eu
 
-budget=3200000
-apk="$(cd "$(dirname "$0")/.." && pwd)/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+apk="$root/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk"
+aapt="$(find "${ANDROID_HOME:?set ANDROID_HOME}/build-tools" -name aapt2 | sort | tail -1)"
+if "$aapt" dump permissions "$apk" | grep -q "android.permission.INTERNET"; then
+  mode=connected
+  budget=3800000
+else
+  mode=standalone
+  budget=3200000
+fi
 size="$(wc -c < "$apk")"
-echo "release APK: $size bytes (budget $budget)"
+echo "release APK ($mode): $size bytes (budget $budget)"
 if [ "$size" -gt "$budget" ]; then
   echo "release APK is over budget" >&2
   exit 1

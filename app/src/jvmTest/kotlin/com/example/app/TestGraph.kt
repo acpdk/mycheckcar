@@ -8,9 +8,10 @@ import java.nio.file.Files
 
 fun memoryDriver(): JdbcSqliteDriver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { AppDatabase.Schema.create(it) }
 
-fun testGraph(driver: SqlDriver = memoryDriver()): AppGraph =
+fun testGraph(driver: SqlDriver = memoryDriver(), connection: Connection? = null): AppGraph =
     AppGraph(
         driver,
         Preferences.at(Files.createTempDirectory("app").resolve("app.preferences_pb").toString()),
-        AppInfo("com.example.app", "0.1.0"),
+        AppInfo("com.example.app", "0.1.0", "Test"),
+        connection,
     )
