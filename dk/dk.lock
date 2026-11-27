@@ -1,4 +1,4 @@
-# diseno-base 30795ee01053b709c3d04f18d9e1c12400ad7b85
+# diseno-base 859c2c6183d0e3da6db7c50e3a59012c215056e7
 48427d2026b1c0dc4cf7e8300e3139c4ee9da27b8709cde43945c39fc13561c7  FONTS-LICENSE.txt
 e7b56cd8643fd2278f2dfae21a2549f48b9e64b9eb9a850f63843eeef50193a1  src/androidMain/kotlin/dev/acpdk/kit/DkReduceMotion.android.kt
 3d0807e2480258088a632b2cdaf89525a507aa49c66f1a83da9f6c316273d881  src/commonMain/composeResources/font/hanken_grotesk_400.ttf

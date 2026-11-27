@@ -542,7 +542,7 @@ Exit: a standalone app installs from Play internal testing and TestFlight, with 
 - Store uploads (internal testing, TestFlight) once signing keys exist in protected environments.
 - Licences page generated from the dependency graph (the About page lists the fonts for now).
 - `SecretStore` moved to phase 2, where the session token is its first use.
-- Kit gaps fixed in [acpdk/diseno-base#3](https://github.com/acpdk/diseno-base/pull/3) (localizable kit strings, `DkBrand`, `AboutPage` for any brand, system reduced motion) and adopted here; `dk/dk.lock` points at the pull request until it is merged, then it is re-synced from `main`.
+- Kit gaps fixed in [acpdk/diseno-base#3](https://github.com/acpdk/diseno-base/pull/3) (localizable kit strings, `DkBrand`, `AboutPage` for any brand, system reduced motion) and adopted here; merged, and `dk/dk.lock` points at `main`.
 
 ### Phase 2 — Network and session
 
