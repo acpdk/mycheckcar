@@ -119,10 +119,47 @@ internal object BackendEs : BackendMessages {
     override val invitationWrongAccount = "Esta invitación es para otra dirección de email. Entra con esa cuenta para aceptarla."
     override val moreOnWeb = "Roles, API keys y registro de auditoría"
     override val moreOnWebHint = "Se abre en la web."
+    override val yourData = "Tus datos"
+    override val privacyChoices = "Opciones de privacidad"
+    override val privacyIntro = "Elige para qué podemos usar tus datos. Puedes cambiarlo cuando quieras."
+    override val exportData = "Exportar tus datos"
+    override val exportIntro =
+        "Consigue una copia de tus datos personales en un archivo JSON. Está lista en unos minutos y puedes descargarla durante 7 días."
+    override val exportOrganization = "Exportar los datos de la organización"
+    override val exportOrganizationIntro =
+        "Una copia legible por máquina de todo lo que guarda esta organización, para conservarla o llevarla a otro servicio."
+    override val requestExport = "Pedir una copia"
+    override val exportRequested = "Copia pedida"
+    override val noExports = "No has pedido ninguna copia."
+    override val download = "Descargar"
+    override val deleteAccount = "Eliminar cuenta"
+    override val deleteIntro =
+        "Tu cuenta y tus datos personales se eliminan tras un plazo de gracia, y puedes cancelarlo hasta entonces. Las organizaciones de las que eres propietario necesitan otro propietario o eliminarse antes."
+    override val deleteTitle = "¿Eliminar tu cuenta?"
+    override val deleteBody = "Tu cuenta se elimina al final del plazo de gracia. Puedes cancelarlo hasta entonces."
+    override val deleteInProgress = "Tu cuenta se está eliminando."
+    override val cancelDeletion = "Conservar mi cuenta"
+    override val plan = "Plan"
+    override val free = "Gratis"
+    override val features = "Funciones"
+    override val limits = "Límites"
+    override val managePlan = "Gestionar plan"
+    override val upgradeNeeded = "Esto necesita un plan superior."
+    override val seePlan = "Ver plan"
 
     override fun checkEmailText(email: String) = "Si $email tiene una cuenta, le hemos enviado un enlace. Vale 15 minutos."
 
     override fun continueWith(provider: String) = "Continuar con ${provider.replaceFirstChar { it.uppercase() }}"
+
+    override fun deleteScheduled(date: String) = "Tu cuenta se eliminará el $date."
+
+    override fun renews(date: String) = "Se renueva el $date"
+
+    override val purposes = PURPOSES
+
+    override val exportStatuses = EXPORTS
+
+    override val subscriptionStatuses = SUBSCRIPTIONS
 
     override fun expires(date: String) = "Caduca el $date"
 
@@ -154,3 +191,15 @@ private val EVENTS =
         "identity.provider_linked" to "Proveedor vinculado",
         "identity.provider_unlinked" to "Proveedor desvinculado",
     )
+
+private val PURPOSES =
+    mapOf(
+        "marketing_email" to "Emails de marketing",
+        "product_analytics" to "Analítica del producto",
+        "personalized_ads" to "Anuncios personalizados",
+    )
+
+private val EXPORTS = mapOf("pending" to "Preparándose", "ready" to "Lista", "expired" to "Caducada", "failed" to "Fallida")
+
+private val SUBSCRIPTIONS =
+    mapOf("active" to "Activa", "trialing" to "Prueba", "past_due" to "Pago pendiente", "paused" to "En pausa", "canceled" to "Cancelada")

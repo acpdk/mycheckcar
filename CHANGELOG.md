@@ -4,6 +4,8 @@ Breaking changes to the public APIs of `core` (and later `net` and `backend`) ar
 
 ## Unreleased
 
+- Phase 5: privacy choices, data exports, account deletion, plans and `RequireFeature`. Breaking: `BackendConnection` takes a `Sharing`; `BackendFeature.create` takes the privacy policy version; the `BackendFeature` constructor is private. `core` gained `Sharing` (`AndroidSharing`, `IosSharing`).
+
 - Phase 4: profile, security pages, organizations, members and invitations. `BackendFeature` takes `Organizations`, the links host and the web origin (use `BackendFeature.create`); `Notice` gained `InvitationAccepted`; `core` gained `plainClip`.
 
 - Phase 3: incoming links, sign-up, magic links, password reset, step-up, passkeys and OIDC. Breaking: `AppShell` takes `Links`; `AppGraph` takes a `BackendConnection` (moved to `:backend`) instead of `Connection`; `Account` lost the ceremonies, now in `Ceremonies`; `Feature` gained `handle(link)` and `Overlay()` with defaults; minimum iOS is 17.4.

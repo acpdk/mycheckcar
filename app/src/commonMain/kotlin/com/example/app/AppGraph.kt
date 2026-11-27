@@ -26,9 +26,11 @@ public class AppGraph(
     private val database = AppDatabase(driver)
     private val notes = NotesStore(database.noteQueries, Dispatchers.IO) { Clock.System.now().toEpochMilliseconds() }
     private val backend =
-        connection?.let { BackendFeature.create(it, preferences, info, brand.name) }
+        connection?.let { BackendFeature.create(it, preferences, info, brand.name, PRIVACY_POLICY_VERSION) }
 
     public val product: Product = Product(brand, listOfNotNull(NotesFeature(notes), backend))
 
     public fun openLink(uri: String): Boolean = links.open(uri)
 }
+
+private const val PRIVACY_POLICY_VERSION = "2026-11-25"

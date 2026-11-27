@@ -6,9 +6,11 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.ComposeUiTest
@@ -100,6 +102,51 @@ class AppTest {
             onNodeWithText("Back to sign in").performClick()
             waitForText("Use the email and password of your account.")
         }
+
+    @Test
+    fun exportYourDataAndScheduleTheDeletion() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
+            signIn()
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Your data")
+            onNodeWithText("Export your data").performScrollTo().performClick()
+            waitForText("Ready")
+            onNodeWithText("Download").performClick()
+            waitFor { Shared.files.contains("export-2026-11-27.json") }
+            onNodeWithContentDescription(BACK).performClick()
+            waitForText("Delete account")
+            onNodeWithText("Delete account").performScrollTo().performClick()
+            waitFor { onAllNodesWithText("Delete account").fetchSemanticsNodes().size > 1 }
+            onAllNodesWithText("Delete account")[1].performClick()
+            waitForText("Delete your account?")
+            onAllNodesWithText("Delete account").onLast().performClick()
+            waitForText("Your account will be deleted on 2026-12-27.")
+            onNodeWithText("Keep my account").performClick()
+            waitFor { onAllNodesWithText("Keep my account").fetchSemanticsNodes().isEmpty() }
+        }
+
+    @Test
+    fun planShowsEntitlements() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
+            signIn()
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Plan")
+            onNodeWithText("Plan").performScrollTo().performClick()
+            waitForText("Pro")
+            waitForText("Renews on 2026-12-31")
+            waitForText("seats")
+        }
+
+    private fun ComposeUiTest.signIn() {
+        waitForText("Sign in")
+        val fields = onAllNodes(hasSetTextAction())
+        fields[0].performTextInput("ada@example.com")
+        fields[1].performTextInput("quiet violet harbor lamp")
+        onAllNodesWithText("Sign in")[1].performClick()
+        waitForText("No notes yet")
+    }
 
     private companion object {
         const val TIMEOUT = 15_000L

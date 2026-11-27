@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import dev.acpdk.core.i18n.LanguageChoice
@@ -46,6 +47,34 @@ class ScreenshotTest {
             onNodeWithContentDescription("Settings").performClick()
             settle()
             onRoot().captureRoboImage("screenshots/en-light-settings-signed-in.png")
+        }
+
+    @Test
+    fun accountPagesLight() = accountPages("en-light", Tema.Claro)
+
+    @Test
+    fun accountPagesDark() = accountPages("en-dark", Tema.Oscuro)
+
+    private fun accountPages(name: String, theme: Tema) =
+        runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
+            val secrets = MemorySecrets()
+            runBlocking { secrets.write("session", "ss_test") }
+            val graph = testGraph(connection = mockBackend(secrets))
+            runBlocking {
+                graph.preferences.set(ShellPreferences.language, LanguageChoice.English)
+                graph.preferences.set(ShellPreferences.theme, theme)
+            }
+            setContent { Resumed { App(graph) } }
+            settle()
+            onNodeWithContentDescription("Settings").performClick()
+            settle()
+            PAGES.forEach { (label, file) ->
+                onNodeWithText(label).performScrollTo().performClick()
+                settle()
+                onRoot().captureRoboImage("screenshots/$name-$file.png")
+                onNodeWithContentDescription("Back").performClick()
+                settle()
+            }
         }
 
     private fun screens(name: String, language: LanguageChoice, theme: Tema) =
@@ -93,6 +122,13 @@ class ScreenshotTest {
         const val SCALE = 2f
         const val SETTLE_ROUNDS = 6
         const val SETTLE_PAUSE = 50L
+        val PAGES =
+            listOf(
+                "Plan" to "plan",
+                "Privacy choices" to "privacy-choices",
+                "Export your data" to "export",
+                "Delete account" to "delete-account",
+            )
         val ABOUT = mapOf(LanguageChoice.English to "About", LanguageChoice.Spanish to "Acerca de")
         val BACK = mapOf(LanguageChoice.English to "Back", LanguageChoice.Spanish to "Atrás")
         val SETTINGS = mapOf(LanguageChoice.English to "Settings", LanguageChoice.Spanish to "Ajustes")

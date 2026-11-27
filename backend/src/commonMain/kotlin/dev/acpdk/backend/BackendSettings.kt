@@ -9,12 +9,18 @@ import dev.acpdk.backend.account.SecurityLogRoute
 import dev.acpdk.backend.account.TwoFactorRoute
 import dev.acpdk.backend.api.Me
 import dev.acpdk.backend.api.OrgDetail
+import dev.acpdk.backend.billing.Billing
+import dev.acpdk.backend.billing.PlanRoute
 import dev.acpdk.backend.i18n.backendMessages
 import dev.acpdk.backend.orgs.InvitationsRoute
 import dev.acpdk.backend.orgs.MembersRoute
 import dev.acpdk.backend.orgs.OrgGeneralRoute
 import dev.acpdk.backend.orgs.Organizations
 import dev.acpdk.backend.orgs.OrganizationsRoute
+import dev.acpdk.backend.privacy.ConsentsRoute
+import dev.acpdk.backend.privacy.DeleteAccountRoute
+import dev.acpdk.backend.privacy.ExportsRoute
+import dev.acpdk.backend.privacy.OrgExportsRoute
 import dev.acpdk.backend.session.Account
 import dev.acpdk.core.SettingsSlot
 import dev.acpdk.core.navigation.Navigator
@@ -50,6 +56,8 @@ internal fun BackendSettings(
                     }
                     if (Organizations.MEMBERS_READ in permissions) linkRow(messages.members) { navigator.open(MembersRoute) }
                     if (Organizations.MEMBERS_INVITE in permissions) linkRow(messages.invitations) { navigator.open(InvitationsRoute) }
+                    if (Billing.BILLING_READ in permissions) linkRow(messages.plan) { navigator.open(PlanRoute) }
+                    if (org.owner) linkRow(messages.exportOrganization) { navigator.open(OrgExportsRoute) }
                     linkRow(messages.moreOnWeb, small = messages.moreOnWebHint) { openWeb("/o/${org.id}/settings") }
                 }
             }
@@ -62,6 +70,11 @@ internal fun BackendSettings(
                 linkRow(messages.securityLog) { navigator.open(SecurityLogRoute) }
             }
         SettingsSlot.Devices -> Group { linkRow(messages.devices) { navigator.open(DevicesRoute) } }
-        SettingsSlot.Data -> Unit
+        SettingsSlot.Data ->
+            Group(messages.yourData) {
+                linkRow(messages.privacyChoices) { navigator.open(ConsentsRoute) }
+                linkRow(messages.exportData) { navigator.open(ExportsRoute) }
+                linkRow(messages.deleteAccount) { navigator.open(DeleteAccountRoute) }
+            }
     }
 }

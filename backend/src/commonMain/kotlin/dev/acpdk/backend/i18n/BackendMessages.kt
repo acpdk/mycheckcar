@@ -117,10 +117,44 @@ internal interface BackendMessages {
     val invitationWrongAccount: String
     val moreOnWeb: String
     val moreOnWebHint: String
+    val yourData: String
+    val privacyChoices: String
+    val privacyIntro: String
+    val exportData: String
+    val exportIntro: String
+    val exportOrganization: String
+    val exportOrganizationIntro: String
+    val requestExport: String
+    val exportRequested: String
+    val noExports: String
+    val download: String
+    val deleteAccount: String
+    val deleteIntro: String
+    val deleteTitle: String
+    val deleteBody: String
+    val deleteInProgress: String
+    val cancelDeletion: String
+    val plan: String
+    val free: String
+    val features: String
+    val limits: String
+    val managePlan: String
+    val upgradeNeeded: String
+    val seePlan: String
 
     fun checkEmailText(email: String): String
 
     fun continueWith(provider: String): String
+
+    fun deleteScheduled(date: String): String
+
+    fun renews(date: String): String
+
+    val purposes: Map<String, String>
+
+    val exportStatuses: Map<String, String>
+
+    val subscriptionStatuses: Map<String, String>
 
     fun expires(date: String): String
 

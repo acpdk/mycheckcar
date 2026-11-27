@@ -24,6 +24,9 @@ import dev.acpdk.backend.account.TwoFactorPage
 import dev.acpdk.backend.account.TwoFactorRoute
 import dev.acpdk.backend.api.OrgDetail
 import dev.acpdk.backend.auth.AccountGate
+import dev.acpdk.backend.billing.Billing
+import dev.acpdk.backend.billing.PlanPage
+import dev.acpdk.backend.billing.PlanRoute
 import dev.acpdk.backend.auth.StepUpPage
 import dev.acpdk.backend.i18n.BackendMessages
 import dev.acpdk.backend.i18n.backendMessages
@@ -40,6 +43,15 @@ import dev.acpdk.backend.orgs.Organizations
 import dev.acpdk.backend.orgs.OrganizationsPage
 import dev.acpdk.backend.orgs.OrganizationsRoute
 import dev.acpdk.backend.orgs.Team
+import dev.acpdk.backend.privacy.ConsentsPage
+import dev.acpdk.backend.privacy.ConsentsRoute
+import dev.acpdk.backend.privacy.DeleteAccountPage
+import dev.acpdk.backend.privacy.DeleteAccountRoute
+import dev.acpdk.backend.privacy.ExportsPage
+import dev.acpdk.backend.privacy.ExportSource
+import dev.acpdk.backend.privacy.ExportsRoute
+import dev.acpdk.backend.privacy.OrgExportsRoute
+import dev.acpdk.backend.privacy.erasure
 import dev.acpdk.backend.session.Account
 import dev.acpdk.backend.session.AccountState
 import dev.acpdk.backend.session.Ceremonies
@@ -53,6 +65,7 @@ import dev.acpdk.core.SettingsSlot
 import dev.acpdk.core.View
 import dev.acpdk.core.links.Link
 import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.core.platform.Sharing
 import dev.acpdk.core.shell.LocalToast
 import dev.acpdk.core.storage.Preferences
 import dev.acpdk.net.Problem
@@ -62,12 +75,12 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
-public class BackendFeature(
+public class BackendFeature private constructor(
     public val account: Account,
     public val ceremonies: Ceremonies,
     public val organizations: Organizations,
-    private val linksHost: String,
-    private val webOrigin: String,
+    public val billing: Billing,
+    private val web: Site,
 ) : Feature {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     override val views: List<View> = emptyList()
@@ -75,6 +88,7 @@ public class BackendFeature(
     public val organization: StateFlow<OrgDetail?> get() = organizations.active
 
     override suspend fun start() {
+        scope.launch { organizations.active.collect { org -> billing.load(org) } }
         scope.launch {
             account.state.collect { state ->
                 when (state) {
@@ -88,7 +102,7 @@ public class BackendFeature(
     }
 
     override fun handle(link: Link): Boolean {
-        val invitation = link.fragment[TOKEN].takeIf { link.host == linksHost && link.path == INVITATION }
+        val invitation = link.fragment[TOKEN].takeIf { link.host == web.linksHost && link.path == INVITATION }
         val ceremony = invitation == null && ceremonies.accepts(link)
         when {
             invitation != null -> scope.launch { join(invitation) }
@@ -128,6 +142,29 @@ public class BackendFeature(
             InvitationsPage(viewModel { RemoteModel { organizations.api.getOrgsByOrgIdInvitations(orgId) } }, organizations, navigator)
         }
         composable<InviteRoute> { InvitePage(organizations, navigator) }
+        composable<ConsentsRoute> {
+            val api = account.api
+            ConsentsPage(viewModel { RemoteModel { api.getPrivacyConsents() } }, api, web.privacyPolicyVersion, navigator)
+        }
+        composable<ExportsRoute> { Exports(ExportSource.Personal(account.api), navigator) }
+        composable<OrgExportsRoute> {
+            Exports(ExportSource.Organization(organizations.api, organizations.active.value?.id.orEmpty()), navigator)
+        }
+        composable<DeleteAccountRoute> {
+            val api = account.api
+            DeleteAccountPage(viewModel { RemoteModel { erasure(api) } }, api, navigator)
+        }
+        composable<PlanRoute> {
+            val uri = LocalUriHandler.current
+            PlanPage(billing, navigator) {
+                organizations.active.value?.let { org -> runCatching { uri.openUri("${web.origin}/o/${org.id}/settings/billing") } }
+            }
+        }
+    }
+
+    @Composable
+    private fun Exports(source: ExportSource, navigator: Navigator) {
+        ExportsPage(viewModel { RemoteModel { source.list() } }, source, web.sharing, navigator)
     }
 
     @Composable
@@ -156,14 +193,20 @@ public class BackendFeature(
         val me = (state as? AccountState.SignedIn)?.me ?: return
         val org by organizations.active.collectAsState()
         val uri = LocalUriHandler.current
-        BackendSettings(slot, me, org, navigator, account) { path -> runCatching { uri.openUri("$webOrigin$path") } }
+        BackendSettings(slot, me, org, navigator, account) { path -> runCatching { uri.openUri("${web.origin}$path") } }
     }
 
     public companion object {
         private const val INVITATION = "/accept-invitation"
         private const val TOKEN = "token"
 
-        public fun create(connection: BackendConnection, preferences: Preferences, info: AppInfo, appName: String): BackendFeature {
+        public fun create(
+            connection: BackendConnection,
+            preferences: Preferences,
+            info: AppInfo,
+            appName: String,
+            privacyPolicyVersion: String,
+        ): BackendFeature {
             val userAgent = "$appName/${info.version} (${info.device})"
             val store = SessionStore(connection.secrets, preferences)
             val account = Account(connection.engine, connection.origin, userAgent, store)
@@ -171,8 +214,8 @@ public class BackendFeature(
                 account,
                 Ceremonies(account, store, connection.passkeys, connection.browser, connection.linksHost),
                 Organizations(account.api, preferences, connection.secrets),
-                connection.linksHost,
-                connection.origin,
+                Billing(account.api),
+                Site(connection.origin, connection.linksHost, privacyPolicyVersion, connection.sharing),
             )
         }
 
@@ -180,3 +223,5 @@ public class BackendFeature(
             if (problem.isType("forbidden")) messages.invitationWrongAccount else messages.describe(problem, messages.linkInvalid)
     }
 }
+
+internal class Site(val origin: String, val linksHost: String, val privacyPolicyVersion: String, val sharing: Sharing)

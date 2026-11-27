@@ -6,6 +6,7 @@ import dev.acpdk.backend.BackendConnection
 import dev.acpdk.backend.platform.IosAuthBrowser
 import dev.acpdk.backend.platform.IosPasskeys
 import dev.acpdk.core.AppInfo
+import dev.acpdk.core.platform.IosSharing
 import dev.acpdk.core.storage.KeychainSecretStore
 import dev.acpdk.core.storage.Preferences
 import io.ktor.client.engine.darwin.Darwin
@@ -38,6 +39,7 @@ private fun iosGraph(): AppGraph {
                 KeychainSecretStore(id),
                 IosPasskeys(),
                 IosAuthBrowser(),
+                IosSharing(),
             )
         }
     return AppGraph(

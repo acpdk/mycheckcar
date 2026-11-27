@@ -2,7 +2,12 @@ package dev.acpdk.backend
 
 import dev.acpdk.backend.api.CodeInput
 import dev.acpdk.backend.api.Invite
+import dev.acpdk.backend.api.Update
+import dev.acpdk.backend.billing.Billing
+import dev.acpdk.backend.billing.Plan
 import dev.acpdk.backend.orgs.Organizations
+import dev.acpdk.backend.privacy.ExportSource
+import dev.acpdk.backend.privacy.erasure
 import dev.acpdk.backend.session.Account
 import dev.acpdk.backend.session.AccountState
 import dev.acpdk.backend.session.Ceremonies
@@ -22,6 +27,7 @@ import javax.crypto.spec.SecretKeySpec
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
@@ -88,6 +94,45 @@ class LiveOrganizationsTest {
             val members = owner.account.api.getOrgsByOrgIdMembers(team.id)
             assertEquals(setOf("owner-$stamp@example.com", "guest-$stamp@example.com"), members.map { it.email }.toSet())
             assertEquals(member.id, members.first { it.email.startsWith("guest") }.roleId)
+        }
+
+    private suspend fun readyExport(device: Device): String {
+        repeat(ATTEMPTS) {
+            device.account.api.getPrivacyExports().firstOrNull { it.status == "ready" }?.let { return it.id }
+            withContext(Dispatchers.IO) { Thread.sleep(POLL) }
+        }
+        error("The export never became ready")
+    }
+
+    @Test
+    fun choosePrivacyExportDataAndScheduleThenCancelTheDeletion() =
+        runTest(timeout = TIMEOUT) {
+            if (origin == null || mailLog == null) return@runTest
+            val device = device()
+            register(device, "privacy-${System.currentTimeMillis()}@example.com")
+            val api = device.account.api
+            val consents = api.putPrivacyConsents(Update(true, "2026-11-25", "product_analytics"))
+            assertTrue(consents.first { it.purpose == "product_analytics" }.granted)
+
+            api.postPrivacyExports()
+            val export = readyExport(device)
+            assertTrue(api.getPrivacyExportsById(export).toString().contains("privacy-"))
+
+            assertNull(erasure(api))
+            api.postPrivacyErasure()
+            assertEquals("scheduled", erasure(api)?.status)
+            api.deletePrivacyErasure()
+            assertNull(erasure(api))
+
+            device.organizations.load()
+            val personal = requireNotNull(device.organizations.active.value)
+            val source = ExportSource.Organization(api, personal.id)
+            source.request()
+            assertEquals(1, source.list().size)
+            val billing = Billing(api)
+            billing.load(device.organizations.active.value)
+            val plan = billing.plan.value
+            assertTrue(plan is Plan.Known || plan == Plan.Hidden, "Unexpected plan $plan")
         }
 
     @Test

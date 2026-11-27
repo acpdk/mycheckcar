@@ -2,7 +2,7 @@
 
 Native Android and iOS foundation for custom apps, built with Kotlin Multiplatform and Compose Multiplatform and designed with the DK system from [`diseno-base`](https://github.com/acpdk/diseno-base). The example app connects to [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) by default; removing two dependencies makes it a standalone app with no network code ([docs/connecting-the-backend.md](docs/connecting-the-backend.md)). Design and roadmap: [PLAN.md](PLAN.md).
 
-It ships the app shell (DK bar, drawer, pages with Back, Settings in the DK order, About), typed messages in English and Spanish, preferences, secrets in Keystore and Keychain, a complete offline example feature (`notes`, with SQLDelight), and the backend connection: password, passkey, magic link and provider sign-in, sign-up with email confirmation, password reset, two-step verification, step-up, profile, security log, devices and passkeys, organizations with members and invitations, with email links opening the app. A standalone build has no network permission; no build has third-party SDKs.
+It ships the app shell (DK bar, drawer, pages with Back, Settings in the DK order, About), typed messages in English and Spanish, preferences, secrets in Keystore and Keychain, a complete offline example feature (`notes`, with SQLDelight), and the backend connection: password, passkey, magic link and provider sign-in, sign-up with email confirmation, password reset, two-step verification, step-up, profile, security log, devices and passkeys, organizations with members and invitations, privacy choices, data exports, account deletion and plan entitlements, with email links opening the app. A standalone build has no network permission; no build has third-party SDKs.
 
 ## Layout
 
@@ -11,7 +11,7 @@ It ships the app shell (DK bar, drawer, pages with Back, Settings in the DK orde
 | `dk/` | Exact copy of the DK Compose kit and fonts, pinned in `dk/dk.lock`. Never edit it: run `scripts/dk-sync.sh <diseno-base>` |
 | `core/` | Product, feature and gate contracts, shell, settings, i18n, preferences, `SecretStore`, navigation, incoming links |
 | `net/` | `Http` (Ktor: OkHttp on Android, Darwin on iOS) and `Problem` (RFC 9457 and network failures). Declares `INTERNET` |
-| `backend/` | Client generated from `openapi.json`, session (`Account`, `SessionStore`), ceremonies (`Ceremonies`), sign-in gate, account, devices and passkeys; platform adapters for passkeys and the OIDC browser |
+| `backend/` | Client generated from `openapi.json`, session (`Account`, `SessionStore`), ceremonies (`Ceremonies`), sign-in gate, account, devices and passkeys, organizations, privacy and billing; platform adapters for passkeys and the OIDC browser |
 | `app/` | Product code: `AppGraph`, messages, features. Upstream never touches it |
 | `androidApp/` | Android entry point, manifest, release configuration |
 | `iosApp/` | iOS entry point (SwiftUI hosting Compose), `Info.plist`, privacy manifest, XcodeGen spec |
