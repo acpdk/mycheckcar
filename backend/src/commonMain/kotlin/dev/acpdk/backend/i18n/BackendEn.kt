@@ -14,7 +14,7 @@ internal object BackendEn : BackendMessages {
     override val wrongCredentials = "The email or password is not correct."
     override val wrongCode = "That code is not valid."
     override val notVerified = "Confirm your email address first. We have sent you a link."
-    override val challenge = "Signing in needs an extra check this app cannot do yet. Try again later or sign in on the web."
+    override val challenge = "We could not confirm this device. Try again later or continue on the web."
     override val offline = "No connection. Check your network and try again."
     override val unreachableTitle = "Can't reach the server"
     override val unreachableText = "Your session is still saved. Try again when you are online."
@@ -145,6 +145,10 @@ internal object BackendEn : BackendMessages {
     override val managePlan = "Manage plan"
     override val upgradeNeeded = "This needs a higher plan."
     override val seePlan = "See plan"
+    override val notificationChannel = "Account updates"
+    override val notifications = mapOf("privacy.export_ready" to "Your data export is ready to download.")
+    override val notifyWhenReady = "Get a notification when your copy is ready."
+    override val notifyMe = "Notify me"
 
     override fun checkEmailText(email: String) = "If $email has an account, we have sent a link to it. It works for 15 minutes."
 

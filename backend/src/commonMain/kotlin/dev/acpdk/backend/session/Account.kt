@@ -4,6 +4,7 @@ import dev.acpdk.backend.api.Api
 import dev.acpdk.backend.api.CodeInput
 import dev.acpdk.backend.api.Credentials
 import dev.acpdk.backend.api.PasswordInput
+import dev.acpdk.backend.platform.DeviceAttestation
 import dev.acpdk.core.GateState
 import dev.acpdk.net.Http
 import dev.acpdk.net.Problem
@@ -14,18 +15,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonObject
 
 public class Account(
     engine: HttpClientEngine,
     origin: String,
     userAgent: String,
     private val store: SessionStore,
+    private val attestation: DeviceAttestation? = null,
 ) {
     private val current = MutableStateFlow<AccountState>(AccountState.Checking)
     private val gate = MutableStateFlow(GateState.Checking)
     private val notices = MutableStateFlow<Notice?>(null)
     private val binding = Mutex()
     private var sendBinding: String? = null
+    private var proof: String? = null
     public val state: StateFlow<AccountState> = current.asStateFlow()
     public val gateState: StateFlow<GateState> = gate.asStateFlow()
     public val notice: StateFlow<Notice?> = notices.asStateFlow()
@@ -115,16 +119,33 @@ public class Account(
             put(TRANSPORT, BEARER)
             store.token()?.let { put(AUTHORIZATION, "Bearer $it") }
             sendBinding?.let { put(CLIENT_BINDING, it) }
+            proof?.let { put(DEVICE_ATTESTATION, it) }
+            proof = null
         }
 
     private suspend fun onProblem(problem: Problem) {
         if (problem.isType(UNAUTHENTICATED) && current.value is AccountState.SignedIn) forget()
     }
 
-    private suspend fun recover(problem: Problem): Boolean {
-        val password = if (problem.isType(STEP_UP_REQUIRED)) stepUp.ask() else null
-        password?.let { api.postAuthReauthenticate(PasswordInput(it)) }
-        return password != null
+    private suspend fun recover(problem: Problem): Boolean =
+        when {
+            problem.isType(STEP_UP_REQUIRED) -> reauthenticate()
+            problem.isType(CHALLENGE_REQUIRED) -> attest()
+            else -> false
+        }
+
+    private suspend fun reauthenticate(): Boolean {
+        val password = stepUp.ask() ?: return false
+        api.postAuthReauthenticate(PasswordInput(password))
+        return true
+    }
+
+    private suspend fun attest(): Boolean {
+        val device = attestation ?: return false
+        val challenge = runCatching { api.postAuthDeviceChallenge().jsonObject.text(CHALLENGE) }.getOrNull()
+        val answer = challenge?.let { device.prove(it) }
+        proof = answer?.let { "${device.platform} $challenge $it" }
+        return proof != null
     }
 
     public fun notify(value: Notice?) {
@@ -141,6 +162,9 @@ public class Account(
         private const val MFA_REQUIRED = "mfa-required"
         private const val UNAUTHENTICATED = "unauthenticated"
         private const val STEP_UP_REQUIRED = "step-up-required"
+        private const val CHALLENGE_REQUIRED = "challenge-required"
+        private const val DEVICE_ATTESTATION = "x-device-attestation"
+        private const val CHALLENGE = "challenge"
         private const val TOTP_LENGTH = 6
     }
 }

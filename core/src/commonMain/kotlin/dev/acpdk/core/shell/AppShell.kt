@@ -15,8 +15,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -38,6 +40,7 @@ import dev.acpdk.core.i18n.kitStrings
 import dev.acpdk.core.links.Links
 import dev.acpdk.core.navigation.AboutRoute
 import dev.acpdk.core.navigation.ControllerNavigator
+import dev.acpdk.core.navigation.Route
 import dev.acpdk.core.navigation.SettingsRoute
 import dev.acpdk.core.storage.Preferences
 import dev.acpdk.kit.DkMotion
@@ -62,9 +65,11 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo, l
     ) {
         DkTheme(tema = theme, strings = kitStrings()) {
             Box(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
-                Gated(product, links) {
+                val pending = remember { mutableStateOf<Route?>(null) }
+                Gated(product, links, pending) {
                     Main(
                         product,
+                        pending,
                         info,
                         theme,
                         choice,
@@ -80,11 +85,17 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo, l
 }
 
 @Composable
-private fun Gated(product: Product, links: Links, open: @Composable () -> Unit) {
+private fun Gated(product: Product, links: Links, pending: MutableState<Route?>, open: @Composable () -> Unit) {
     val gates = remember(product) { product.features.mapNotNull { it.gate } }
     val states = gates.map { it.state.collectAsState().value }
     LaunchedEffect(product) { product.features.forEach { launch { it.start() } } }
-    LaunchedEffect(product, links) { links.incoming.collect { link -> product.features.firstOrNull { it.handle(link) } } }
+    LaunchedEffect(product, links) {
+        links.incoming.collect { link ->
+            if (product.features.none { it.handle(link) }) {
+                product.features.firstNotNullOfOrNull { it.route(link) }?.let { pending.value = it }
+            }
+        }
+    }
     val closed = gates.getOrNull(states.indexOfFirst { it == GateState.Closed })
     when {
         states.any { it == GateState.Checking } -> Box(Modifier.fillMaxSize(), Alignment.Center) { Loading() }
@@ -96,6 +107,7 @@ private fun Gated(product: Product, links: Links, open: @Composable () -> Unit) 
 @Composable
 private fun Main(
     product: Product,
+    pending: MutableState<Route?>,
     info: AppInfo,
     theme: Tema,
     choice: LanguageChoice,
@@ -104,6 +116,13 @@ private fun Main(
 ) {
     val controller = rememberNavController()
     val navigator = remember(controller) { ControllerNavigator(controller) }
+    val route = pending.value
+    LaunchedEffect(route) {
+        if (route != null) {
+            navigator.open(route)
+            pending.value = null
+        }
+    }
     val shift = with(LocalDensity.current) { SHIFT.roundToPx() }
     CompositionLocalProvider(LocalShell provides Shell(product, navigator)) {
         NavHost(

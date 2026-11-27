@@ -52,6 +52,7 @@ import dev.acpdk.backend.privacy.ExportSource
 import dev.acpdk.backend.privacy.ExportsRoute
 import dev.acpdk.backend.privacy.OrgExportsRoute
 import dev.acpdk.backend.privacy.erasure
+import dev.acpdk.backend.push.Push
 import dev.acpdk.backend.session.Account
 import dev.acpdk.backend.session.AccountState
 import dev.acpdk.backend.session.Ceremonies
@@ -65,6 +66,7 @@ import dev.acpdk.core.SettingsSlot
 import dev.acpdk.core.View
 import dev.acpdk.core.links.Link
 import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.core.navigation.Route
 import dev.acpdk.core.platform.Sharing
 import dev.acpdk.core.shell.LocalToast
 import dev.acpdk.core.storage.Preferences
@@ -80,6 +82,7 @@ public class BackendFeature private constructor(
     public val ceremonies: Ceremonies,
     public val organizations: Organizations,
     public val billing: Billing,
+    public val push: Push?,
     private val web: Site,
 ) : Feature {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -89,10 +92,14 @@ public class BackendFeature private constructor(
 
     override suspend fun start() {
         scope.launch { organizations.active.collect { org -> billing.load(org) } }
+        push?.let { push -> scope.launch { push.refreshed.collect { token -> if (signedIn()) push.register(token) } } }
         scope.launch {
             account.state.collect { state ->
                 when (state) {
-                    is AccountState.SignedIn -> if (organizations.active.value == null) account.report { joinOrganizations() }
+                    is AccountState.SignedIn -> {
+                        if (organizations.active.value == null) account.report { joinOrganizations() }
+                        push?.sync()
+                    }
                     AccountState.SignedOut -> organizations.clear()
                     else -> Unit
                 }
@@ -110,6 +117,10 @@ public class BackendFeature private constructor(
         }
         return invitation != null || ceremony
     }
+
+    override fun route(link: Link): Route? = ExportsRoute.takeIf { link.host == web.linksHost && link.path == Push.PRIVACY_PATH }
+
+    private fun signedIn() = account.state.value is AccountState.SignedIn
 
     private suspend fun join(invitation: String) {
         organizations.keepInvitation(invitation)
@@ -164,7 +175,7 @@ public class BackendFeature private constructor(
 
     @Composable
     private fun Exports(source: ExportSource, navigator: Navigator) {
-        ExportsPage(viewModel { RemoteModel { source.list() } }, source, web.sharing, navigator)
+        ExportsPage(viewModel { RemoteModel { source.list() } }, source, web.sharing, push, navigator)
     }
 
     @Composable
@@ -209,12 +220,13 @@ public class BackendFeature private constructor(
         ): BackendFeature {
             val userAgent = "$appName/${info.version} (${info.device})"
             val store = SessionStore(connection.secrets, preferences)
-            val account = Account(connection.engine, connection.origin, userAgent, store)
+            val account = Account(connection.engine, connection.origin, userAgent, store, connection.attestation)
             return BackendFeature(
                 account,
                 Ceremonies(account, store, connection.passkeys, connection.browser, connection.linksHost),
                 Organizations(account.api, preferences, connection.secrets),
                 Billing(account.api),
+                connection.push?.let { Push(account.api, it) },
                 Site(connection.origin, connection.linksHost, privacyPolicyVersion, connection.sharing),
             )
         }

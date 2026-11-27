@@ -7,8 +7,10 @@ import dev.acpdk.core.i18n.LocalLanguage
 
 @Composable
 @ReadOnlyComposable
-internal fun backendMessages(): BackendMessages =
-    when (LocalLanguage.current) {
+internal fun backendMessages(): BackendMessages = backendMessagesFor(LocalLanguage.current)
+
+internal fun backendMessagesFor(language: Language): BackendMessages =
+    when (language) {
         Language.En -> BackendEn
         Language.Es -> BackendEs
     }

@@ -3,6 +3,7 @@ package com.example.app.android
 import android.app.Activity
 import android.app.Application
 import android.os.Bundle
+import com.example.app.AndroidSettings
 import com.example.app.AppGraph
 import com.example.app.androidGraph
 import java.lang.ref.WeakReference
@@ -11,7 +12,16 @@ class NotesApplication : Application() {
     private var foreground = WeakReference<Activity>(null)
 
     val graph: AppGraph by lazy {
-        androidGraph(this, getString(R.string.backend_origin).ifBlank { null }, getString(R.string.app_links_host)) { foreground.get() }
+        val settings =
+            AndroidSettings(
+                getString(R.string.backend_origin),
+                getString(R.string.app_links_host),
+                getString(R.string.google_cloud_project_number),
+                getString(R.string.firebase_application_id),
+                getString(R.string.firebase_api_key),
+                getString(R.string.firebase_project_id),
+            )
+        androidGraph(this, settings) { foreground.get() }
     }
 
     override fun onCreate() {

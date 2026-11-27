@@ -139,13 +139,25 @@ class AppTest {
             waitForText("seats")
         }
 
-    private fun ComposeUiTest.signIn() {
+    @Test
+    fun aNotificationLinkOpensTheExportsAfterSigningIn() =
+        runComposeUiTest {
+            val graph = testGraph(connection = mockBackend())
+            setContent { Resumed { App(graph) } }
+            waitForText("Sign in")
+            graph.openLink("https://app.example.com/settings/privacy")
+            signIn(home = false)
+            waitForText("Export your data")
+            waitForText("Ready")
+        }
+
+    private fun ComposeUiTest.signIn(home: Boolean = true) {
         waitForText("Sign in")
         val fields = onAllNodes(hasSetTextAction())
         fields[0].performTextInput("ada@example.com")
         fields[1].performTextInput("quiet violet harbor lamp")
         onAllNodesWithText("Sign in")[1].performClick()
-        waitForText("No notes yet")
+        if (home) waitForText("No notes yet")
     }
 
     private companion object {

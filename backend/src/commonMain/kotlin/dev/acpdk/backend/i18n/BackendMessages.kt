@@ -141,6 +141,10 @@ internal interface BackendMessages {
     val managePlan: String
     val upgradeNeeded: String
     val seePlan: String
+    val notificationChannel: String
+    val notifications: Map<String, String>
+    val notifyWhenReady: String
+    val notifyMe: String
 
     fun checkEmailText(email: String): String
 

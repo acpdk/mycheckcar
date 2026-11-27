@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavGraphBuilder
 import dev.acpdk.core.links.Link
 import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.core.navigation.Route
 
 public interface Feature {
     public val views: List<View>
@@ -13,6 +14,8 @@ public interface Feature {
     public suspend fun start(): Unit = Unit
 
     public fun handle(link: Link): Boolean = false
+
+    public fun route(link: Link): Route? = null
 
     @Composable
     public fun Overlay(): Unit = Unit

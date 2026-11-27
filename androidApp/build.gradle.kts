@@ -19,6 +19,10 @@ android {
         versionName = product.getProperty("app.version.name")
         resValue("string", "app_name", product.getProperty("app.name"))
         resValue("string", "app_links_host", product.getProperty("app.links.host"))
+        resValue("string", "google_cloud_project_number", product.getProperty("google.cloud.project.number"))
+        resValue("string", "firebase_application_id", product.getProperty("firebase.application.id"))
+        resValue("string", "firebase_api_key", product.getProperty("firebase.api.key"))
+        resValue("string", "firebase_project_id", product.getProperty("firebase.project.id"))
         manifestPlaceholders["appLinksHost"] = product.getProperty("app.links.host")
     }
     buildTypes {

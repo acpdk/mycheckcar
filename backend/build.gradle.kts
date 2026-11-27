@@ -25,6 +25,8 @@ kotlin {
             implementation(libs.credentials)
             implementation(libs.credentials.play.services)
             implementation(libs.browser)
+            implementation(libs.integrity)
+            implementation(libs.firebase.messaging)
         }
         jvmTest.dependencies {
             implementation(kotlin("test"))

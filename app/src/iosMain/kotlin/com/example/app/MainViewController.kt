@@ -3,8 +3,11 @@ package com.example.app
 import androidx.compose.ui.window.ComposeUIViewController
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import dev.acpdk.backend.BackendConnection
+import dev.acpdk.backend.platform.IosAttestation
 import dev.acpdk.backend.platform.IosAuthBrowser
 import dev.acpdk.backend.platform.IosPasskeys
+import dev.acpdk.backend.push.IosPush
+import dev.acpdk.backend.push.Push
 import dev.acpdk.core.AppInfo
 import dev.acpdk.core.platform.IosSharing
 import dev.acpdk.core.storage.KeychainSecretStore
@@ -13,6 +16,7 @@ import io.ktor.client.engine.darwin.Darwin
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSBundle
+import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSURL
 import platform.Foundation.NSUserDomainMask
@@ -24,6 +28,17 @@ private val graph: AppGraph by lazy { iosGraph() }
 public fun mainViewController(): UIViewController = ComposeUIViewController { App(graph) }
 
 public fun openLink(uri: String): Boolean = graph.openLink(uri)
+
+public fun pushToken(token: NSData) {
+    push.received(token)
+}
+
+public fun openNotification(kind: String): Boolean {
+    val link = Push.link(info(NSBundle.mainBundle, LINKS_HOST).orEmpty(), kind)
+    return link != null && openLink(link)
+}
+
+private val push = IosPush()
 
 private fun iosGraph(): AppGraph {
     val bundle = NSBundle.mainBundle
@@ -40,6 +55,8 @@ private fun iosGraph(): AppGraph {
                 IosPasskeys(),
                 IosAuthBrowser(),
                 IosSharing(),
+                IosAttestation(),
+                push,
             )
         }
     return AppGraph(

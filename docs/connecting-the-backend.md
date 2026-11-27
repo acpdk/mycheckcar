@@ -19,7 +19,29 @@ The backend must include native bearer sessions ([acpdk/backend-boilerplate#4](h
 
 Password sign-in; sign-up with email confirmation; magic links; forgot and reset password; two-step verification with an authenticator or recovery code; passkey sign-in and a Passkeys page in Settings; sign-in with the providers the backend lists (`GET /auth/providers`); the signed-in home from the last `/me` answer while offline; devices and sign-out; profile, password, two-step verification with recovery codes, security log; organizations (switch, create, general settings, members, invitations, and accepting an invitation from its email link). Settings shows only what the role allows; roles, API keys and the audit log open the web app. Product features read the active organization from `BackendFeature.organization`. Your data: privacy choices, personal and organization exports downloaded through the share sheet, and account deletion with a grace period. Plans: `BackendFeature.billing` holds the active organization's plan when the role has `billing.read`; wrap paid screens in `RequireFeature(billing, "feature", navigator) { … }`, and the plan itself is managed on the web. Pass the privacy policy version your product shows to `BackendFeature.create`. Sensitive actions that need a recent password (`step-up-required`) open a "Confirm it's you" page and retry once. Sign in with Apple is not available yet (see `PLAN.md` §13, phase 3).
 
-The backend must include [acpdk/backend-boilerplate#4](https://github.com/acpdk/backend-boilerplate/pull/4) and [#5](https://github.com/acpdk/backend-boilerplate/pull/5).
+The backend must include [acpdk/backend-boilerplate#4](https://github.com/acpdk/backend-boilerplate/pull/4) and [#5](https://github.com/acpdk/backend-boilerplate/pull/5); device attestation needs [#6](https://github.com/acpdk/backend-boilerplate/pull/6) and push notifications [#7](https://github.com/acpdk/backend-boilerplate/pull/7).
+
+## Device attestation
+
+When a flood of sign-ins or sign-ups makes the backend ask for a challenge (`challenge-required`), the web shows Turnstile; the app proves instead that it is the genuine app on a genuine device, and retries once:
+
+| Platform | App | Backend |
+|---|---|---|
+| Android | Play Integrity (standard requests). Set `google.cloud.project.number` in `product.properties`: the Google Cloud project linked to the app in Play Console | `IDENTITY_PLAY_INTEGRITY_PACKAGE`, `IDENTITY_GOOGLE_SERVICE_ACCOUNT_FILE` and `IDENTITY_ANDROID_APK_KEY_HASHES` |
+| iOS | App Attest, with the `com.apple.developer.devicecheck.appattest-environment` entitlement (development in Debug, production in Release) | `IDENTITY_APPLE_APP_IDS` (`TEAMID.com.example.app`) |
+
+Without a project number the Android app sends no proof, and the message asks the person to try again later or continue on the web. Neither ceremony runs on an emulator or simulator; check them on a device before release.
+
+## Push notifications
+
+Payloads carry only a kind and an id; the app holds the text in English and Spanish and opens the matching page through an internal link (`privacy.export_ready` opens Export your data, also after signing in). Permission is asked at the point of need: after requesting an export, a banner offers "Notify me". The token is registered for the session (`PUT /push/device`) whenever the app starts signed in with permission, and it disappears with the session.
+
+| Platform | App | Backend |
+|---|---|---|
+| Android | Firebase Cloud Messaging without the Google Services plugin: `firebase.application.id`, `firebase.api.key`, `firebase.project.id` and `google.cloud.project.number` (the sender id) in `product.properties`. Notifications use the "Account updates" channel; Android 13 and later ask for `POST_NOTIFICATIONS` | `PUSH_FCM_SERVICE_ACCOUNT_FILE` |
+| iOS | APNs with the `aps-environment` entitlement (development in Debug, production in Release); texts in `iosApp/Resources/*.lproj/Localizable.strings` keyed by kind | `PUSH_APNS_KEY_FILE`, `PUSH_APNS_KEY_ID`, `PUSH_APNS_TEAM_ID`, `PUSH_APNS_TOPIC` |
+
+Leave the Firebase keys empty and Android ships no push. A new kind needs its text in `BackendMessages.notifications` and both `Localizable.strings`, and its page in `Push.link` and `BackendFeature.route`.
 
 ## Links and passkeys
 
@@ -37,7 +59,7 @@ To try a link on an emulator before the domain is verified: `adb shell am start 
 
 1. Remove `implementation(projects.backend)` from `app/build.gradle.kts`.
 2. Remove the `connection` parameter and the `backend` value from `AppGraph`, and the `BackendConnection` arguments from `androidGraph` and `iosGraph`; remove the App Links intent filter and the associated domains if the app opens no links.
-3. Remove `backend.origin*` from `product.properties` and the `backend_origin` values from `androidApp/build.gradle.kts`.
+3. Remove `backend.origin*`, `google.cloud.project.number` and `firebase.*` from `product.properties`, their values from `androidApp/build.gradle.kts`, the `aps-environment` and App Attest entitlements and `AppDelegate`'s push methods.
 
 The compiler points at anything left. Without `:backend` and `:net`, the Android build has no `INTERNET` permission and `scripts/size-budget.sh` applies the standalone budget.
 
