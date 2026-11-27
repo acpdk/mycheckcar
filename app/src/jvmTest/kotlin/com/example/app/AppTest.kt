@@ -1,0 +1,70 @@
+package com.example.app
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.ComposeUiTest
+import kotlin.test.Test
+
+@OptIn(ExperimentalTestApi::class)
+class AppTest {
+    private fun ComposeUiTest.waitForText(text: String) = waitFor { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun ComposeUiTest.waitFor(condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + TIMEOUT
+        while (true) {
+            if (mainClock.autoAdvance) waitForIdle() else mainClock.advanceTimeBy(FRAME)
+            if (condition()) return
+            check(System.currentTimeMillis() < deadline) { "Condition not met within $TIMEOUT ms" }
+            Thread.sleep(POLL)
+        }
+    }
+
+    @Test
+    fun writeANoteDeleteItAndUndo() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph()) } }
+            waitForText("No notes yet")
+            onNodeWithText("New note").performClick()
+            waitFor { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
+            onAllNodes(hasSetTextAction()).onFirst().performTextInput("Groceries")
+            onNodeWithContentDescription(BACK).performClick()
+            waitForText("Groceries")
+            onNodeWithText("Groceries").performClick()
+            waitFor { onAllNodesWithContentDescription("Delete note").fetchSemanticsNodes().isNotEmpty() }
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Delete note").performClick()
+            waitForText("Note deleted")
+            onNodeWithText("Undo").performClick()
+            waitForText("Groceries")
+        }
+
+    @Test
+    fun settingsSwitchTheLanguage() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph()) } }
+            waitForText("No notes yet")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Appearance")
+            onNode(hasText("Same as the device")).performClick()
+            onNodeWithText("Español").performClick()
+            waitForText("Apariencia")
+            onNodeWithText("Acerca de").performClick()
+            waitForText("Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.")
+        }
+
+    private companion object {
+        const val TIMEOUT = 5_000L
+        const val POLL = 50L
+        const val FRAME = 16L
+        const val BACK = "Atrás"
+    }
+}

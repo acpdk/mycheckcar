@@ -1,0 +1,38 @@
+boilerplate:
+  active: true
+  NoComments:
+    active: true
+
+style:
+  MaxLineLength:
+    maxLineLength: 140
+  ForbiddenMethodCall:
+    active: true
+    methods:
+      - value: 'kotlin.io.println'
+      - value: 'kotlin.io.print'
+      - value: 'kotlinx.coroutines.runBlocking'
+  ForbiddenImport:
+    active: true
+    forbiddenImports:
+      - value: 'kotlinx.coroutines.GlobalScope'
+  MagicNumber:
+    active: false
+  UnusedImport:
+    active: true
+
+potential-bugs:
+  UnsafeCallOnNullableType:
+    active: true
+  LateinitUsage:
+    active: true
+
+naming:
+  FunctionNaming:
+    ignoreAnnotated: ['Composable']
+
+complexity:
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    ignoreAnnotated: ['Composable']

@@ -1,0 +1,29 @@
+CREATE TABLE note (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    title TEXT NOT NULL,
+    body TEXT NOT NULL,
+    updated_at INTEGER NOT NULL
+);
+
+CREATE INDEX note_updated_at ON note(updated_at DESC);
+
+all:
+SELECT id, title, body, updated_at FROM note ORDER BY updated_at DESC, id DESC;
+
+byId:
+SELECT id, title, body, updated_at FROM note WHERE id = ?;
+
+insert:
+INSERT INTO note(title, body, updated_at) VALUES (?, ?, ?);
+
+lastId:
+SELECT last_insert_rowid();
+
+update:
+UPDATE note SET title = ?, body = ?, updated_at = ? WHERE id = ?;
+
+restore:
+INSERT INTO note(id, title, body, updated_at) VALUES (?, ?, ?, ?);
+
+delete:
+DELETE FROM note WHERE id = ?;

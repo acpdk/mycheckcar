@@ -1,0 +1,15 @@
+appId: com.example.app
+---
+- launchApp:
+    clearState: true
+- assertVisible: "No notes yet"
+- tapOn: "New note"
+- tapOn: "Title"
+- inputText: "Groceries"
+- back
+- assertVisible: "Groceries"
+- tapOn: "Groceries"
+- tapOn: "Delete note"
+- assertVisible: "Note deleted"
+- tapOn: "Undo"
+- assertVisible: "Groceries"

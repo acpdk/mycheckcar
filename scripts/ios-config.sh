@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+value() { grep "^$1=" "$root/product.properties" | cut -d= -f2-; }
+
+cat > "$root/iosApp/Configuration/Product.xcconfig" <<CONFIG
+PRODUCT_BUNDLE_IDENTIFIER = $(value app.id)
+APP_NAME = $(value app.name)
+MARKETING_VERSION = $(value app.version.name)
+CURRENT_PROJECT_VERSION = $(value app.version.code)
+CONFIG

@@ -1,0 +1,16 @@
+package com.example.app
+
+import app.cash.sqldelight.db.SqlDriver
+import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import dev.acpdk.core.AppInfo
+import dev.acpdk.core.storage.Preferences
+import java.nio.file.Files
+
+fun memoryDriver(): JdbcSqliteDriver = JdbcSqliteDriver(JdbcSqliteDriver.IN_MEMORY).also { AppDatabase.Schema.create(it) }
+
+fun testGraph(driver: SqlDriver = memoryDriver()): AppGraph =
+    AppGraph(
+        driver,
+        Preferences.at(Files.createTempDirectory("app").resolve("app.preferences_pb").toString()),
+        AppInfo("com.example.app", "0.1.0"),
+    )

@@ -1,0 +1,23 @@
+package com.example.app
+
+import app.cash.sqldelight.db.SqlDriver
+import com.example.app.notes.NotesFeature
+import com.example.app.notes.NotesStore
+import dev.acpdk.core.AppInfo
+import dev.acpdk.core.Product
+import dev.acpdk.core.storage.Preferences
+import dev.acpdk.kit.DkApp
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
+import kotlin.time.Clock
+
+public class AppGraph(
+    driver: SqlDriver,
+    public val preferences: Preferences,
+    public val info: AppInfo,
+) {
+    private val database = AppDatabase(driver)
+    private val notes = NotesStore(database.noteQueries, Dispatchers.IO) { Clock.System.now().toEpochMilliseconds() }
+
+    public val product: Product = Product(DkApp.Notes, listOf(NotesFeature(notes)))
+}

@@ -2,7 +2,7 @@
 
 Native mobile foundation for Android and iOS, built with Kotlin Multiplatform and Compose Multiplatform. It is the base for custom apps: many will run on their own, with no server at all, and the rest connect to [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) by default, with the same flows as [`frontend-boilerplate`](https://github.com/acpdk/frontend-boilerplate). The interface is the **DK design system** ([`diseno-base`](https://github.com/acpdk/diseno-base)): its tokens, fonts, icons and editorial register, unmodified.
 
-Status: design proposed. Research pass: 2026-11-27, against backend `PLAN.md` (2026-11-25), frontend `PLAN.md` §1–19, web `PLAN.md` and `diseno-base` `75dc85b`.
+Status: phase 1 implemented (§13). Research pass: 2026-11-27, against backend `PLAN.md` (2026-11-25), frontend `PLAN.md` §1–19, web `PLAN.md` and `diseno-base` `75dc85b`.
 
 ---
 
@@ -29,7 +29,7 @@ Non-goals: WebView or hybrid shells, JavaScript runtimes, a dependency injection
 These rules apply to every line in the repository. They mirror the backend, frontend and website.
 
 1. English only: identifiers, message keys, docs, commit messages. User-facing text lives in message catalogs, never in composables.
-2. No comments in code. Names, types and small functions carry the meaning. Rationale lives in this plan and in commit messages. A detekt rule in `build-logic` (`NoComments`) fails the build on any comment outside generated sources and the DK kit copy (`core/ui/dk/`), which is upstream code kept unchanged.
+2. No comments in code. Names, types and small functions carry the meaning. Rationale lives in this plan and in commit messages. A detekt rule in `build-logic` (`NoComments`) fails the build on any comment outside generated sources and the DK kit copy (`dk/`), which is upstream code kept unchanged.
 3. Minimal code: no abstraction without two real uses or an external boundary (backend, Keystore, Keychain, StoreKit, Play Billing, push services). No wrappers around libraries that only rename them.
 4. Generate instead of write: API types, DK tokens and icons, the environment object, the privacy manifest and the app icons are generated. Hand-written code covers only behavior.
 5. Parse at the boundary: data enters through the typed API client, deep-link parsers, form submission or the local database, and is trusted afterwards. Newtypes (`UserId`, `OrgId`, `Email`) are `value class`es built only there.
@@ -69,7 +69,7 @@ These rules apply to every line in the repository. They mirror the backend, fron
 | `GET /me` returns user, organizations, role and entitlements in one call | One call at startup; its last answer is kept on the device so the first screen renders without the network |
 | The backend does not read `Idempotency-Key`; the frontend retries only refused requests | Same rule: no automatic retry of a request the backend may have applied |
 | Locales `en` and `es`; locale stored on the account | Same locales; the account locale wins when signed in, the per-app system language otherwise |
-| `diseno-base` ships the DK kit for Compose Multiplatform (`compose/…/dev/acpdk/kit`: `DkTokens.kt` generated from `tokens.json`, `DkTheme`, `DkKit`, `DkComponents`, `DkSettings`, `DkIcons`) and the fonts as TTF; rules in `docs/DESIGN.md` and `docs/UI.md` | The app copies that kit unchanged into `core/ui/dk/`, pinned in `dk.lock`, like the website's `src/dk/`. Nothing is redrawn or regenerated here (§10) |
+| `diseno-base` ships the DK kit for Compose Multiplatform (`compose/…/dev/acpdk/kit`: `DkTokens.kt` generated from `tokens.json`, `DkTheme`, `DkKit`, `DkComponents`, `DkSettings`, `DkIcons`) and the fonts as TTF; rules in `docs/DESIGN.md` and `docs/UI.md` | The app copies that kit unchanged into `dk/`, pinned in `dk.lock`, like the website's `src/dk/`. Nothing is redrawn or regenerated here (§10) |
 | DK rules: no bottom tab bar, pages instead of modals (only five modals), Settings in a fixed order, one accent action per view, 44/48 touch targets | The shell uses the DK `Bar`, a drawer with `NavItem`s and `Page`s; Settings follows the fixed order (§5.5) |
 | Supply chain: 14/60-day release age, frozen lockfiles, Actions pinned by SHA, `zizmor`, SBOM and provenance | Same rules with Gradle dependency verification and Renovate (§8.5) |
 | Account erasure and data exports exist in `modules/privacy` | In-app account deletion (required by both stores) and export requests come for free |
@@ -129,13 +129,14 @@ Android 9 (API 28) and later: Credential Manager passkeys, Keystore with hardwar
 ### 5.1 Modules
 
 ```
-:androidApp ──▶ :app ──▶ :backend ──▶ :net ──▶ :core
+:androidApp ──▶ :app ──▶ :backend ──▶ :net ──▶ :core ──▶ :dk
 :iosApp (Xcode) ─┘         (optional)  (optional)
 ```
 
 | Module | Depends on | Purpose |
 |---|---|---|
-| `:core` | — | Platform services, storage, secrets, i18n, DK theme and components, navigation, shell, settings, `Feature` and `Product` contracts. No network code, no `INTERNET` permission |
+| `:dk` | — | Exact copy of the `diseno-base` Compose kit and fonts. Exempt from `explicitApi` and project lint rules because it is upstream code |
+| `:core` | `:dk` | Platform services, storage, secrets, i18n, DK theme and components, navigation, shell, settings, `Feature` and `Product` contracts. No network code, no `INTERNET` permission |
 | `:net` | `:core` | HTTP client, `Problem`, timeouts, retry rules, response cache, connectivity. Declares `INTERNET`. Usable on its own by apps that call other APIs |
 | `:backend` | `:net` | Generated API client and every backend-backed feature: session, sign-in, account, organizations, privacy, entitlements, push and purchases |
 | `:app` | `:core`, optionally `:net` and `:backend` | Product code. Upstream never touches it |
@@ -432,7 +433,7 @@ A missing message is a compiler error. Plurals and formatting use the platform's
 
 The design comes entirely from [`diseno-base`](https://github.com/acpdk/diseno-base), which already implements DK for Compose Multiplatform. The app adds no tokens, colors, icons or components of its own.
 
-- **Copy, never fork.** `scripts/dk-sync.sh <diseno-base>` copies `compose/shared/src/commonMain/kotlin/dev/acpdk/kit/` and `composeResources/font/` (Hanken Grotesk 400/500/650, IBM Plex Mono 500, licence) into `core/ui/dk/` and writes `dk.lock` with the commit and the SHA-256 of every file, exactly like the website's `src/dk/dk.lock`. CI fails if a file differs from the lock.
+- **Copy, never fork.** `scripts/dk-sync.sh <diseno-base>` copies `compose/shared/src/commonMain/kotlin/dev/acpdk/kit/` and `composeResources/font/` (Hanken Grotesk 400/500/650, IBM Plex Mono 500, licence) into `dk/` and writes `dk.lock` with the commit and the SHA-256 of every file, exactly like the website's `src/dk/dk.lock`. CI fails if a file differs from the lock.
 - **One source of values.** `DkTokens.kt` is generated upstream by `scripts/tokens.py` from `tokens.json`; a token change is made in `diseno-base` and synced. No hex value, size or font appears in the app; detekt fails on raw `Color(…)`, `dp` literals outside spacing tokens, and direct Material 3 components where the kit has one.
 - **One component per function.** Screens use the kit: `Bar`, `Page`, `Group { switchRow; linkRow; actionRow; segRow; inputRow; selectRow }`, `DkList`/`RowItem`, `NavItem`, `DkButton`, `IconBtn`, `Fab`, `Field`, `DkSwitch`, `CheckRow`, `Seg`, `Badge`, `Banner`, `Empty`, `Skeleton`, `Loading`, `KeyValues`, `Table`, `AboutPage`, `DevicesPage`, and the five modals `ConfirmSheet`, `PromptSheet`, `ChooseSheet`, `MenuSheet` and `ToastHost`. When something is missing, it is added to the kit in `diseno-base` for both platforms, then synced; the app never keeps a local variant.
 - **Texts.** The kit's labels come from the caller; the app passes them from its typed `Messages`, so English and Spanish follow the DK voice: second person, sentence case, clear verbs ("Copy" → "Copied", "Delete forever").
@@ -467,7 +468,7 @@ Passkey, App Attest and Play Integrity ceremonies cannot run on emulators in CI;
 | `./gradlew check` | detekt, unit and component tests, screenshot verification, API dump check |
 | `./gradlew :androidApp:installDebug` | Debug build on a device or emulator, pointing at the local backend |
 | `./gradlew api` | Regenerates the client from `openapi.json` |
-| `scripts/dk-sync.sh <diseno-base>` | Copies the DK Compose kit and fonts into `core/ui/dk/` and rewrites `dk.lock` |
+| `scripts/dk-sync.sh <diseno-base>` | Copies the DK Compose kit and fonts into `dk/` and rewrites `dk.lock` |
 | `./gradlew brand` | Regenerates icons, splash and store images |
 | `./gradlew budgets` | Builds release variants and checks sizes |
 | `maestro test e2e/standalone` / `e2e/backend` | End-to-end flows |
@@ -520,15 +521,25 @@ Each phase ends with green CI on both platforms and a build on the internal trac
 ### Phase 1 — Foundation (standalone)
 
 - Repository, `build-logic`, quality rules including `NoComments`, dependency verification, CI on Linux and macOS.
-- `:core`: platform services, Preferences, SecretStore, i18n, the DK kit synced from `diseno-base`, navigation, deep links, shell (`Bar`, drawer, pages), Settings in the DK order, `Feature` and `Product`.
+- `:dk`: the DK kit synced from `diseno-base`. `:core`: preferences, i18n, navigation, shell (`Bar`, drawer, pages), Settings in the DK order, About, `Feature` and `Product`.
 - `:app`: example `notes` feature with SQLDelight.
 - Screenshot, accessibility and standalone Maestro tests; budgets calibrated.
 
 Exit: a standalone app installs from Play internal testing and TestFlight, with no network permission on Android and an empty privacy declaration.
 
+**Status (2026-11-27).** Implemented and verified on Linux: `./gradlew check` (detekt with `NoComments`, 19 tests including two UI flows on the JVM), reference screenshots in light/dark and English/Spanish (`verifyRoborazziJvm`), release APK 2.87 MB with no permissions besides an AndroidX signature permission (budget 3.2 MB), iOS sources compiled to klibs by cross-compilation, Gradle dependency verification with SHA-256. Still open for this phase:
+
+- Run on a real Android device or emulator and on iOS: the iOS framework link, the Xcode build and the Maestro flows need macOS or an emulator, which the first CI run on GitHub covers (`ios` job) except Maestro.
+- Maestro in CI with an emulator job; Macrobenchmark and Baseline Profiles; accessibility checks in the screenshot tests.
+- Store uploads (internal testing, TestFlight) once signing keys exist in protected environments.
+- Licences page generated from the dependency graph (the About page lists the fonts for now).
+- `SecretStore` moved to phase 2, where the session token is its first use.
+- Kit gaps to fix in `diseno-base` (`docs/design.md`): fixed Spanish labels inside the kit, the `DkApp` brand enum, `AboutPage`/`DevicesPage` tied to DK products, no platform reduced-motion signal.
+
 ### Phase 2 — Network and session
 
 - `:net`: `Http`, `Problem`, cache, connectivity.
+- `:core`: `SecretStore` (Keystore, Keychain).
 - `:backend`: generated client (spike from §7.5), session token in `SecretStore`, startup with the `/me` snapshot, password sign-in, sign-out, devices list.
 - Backend PR A.
 
