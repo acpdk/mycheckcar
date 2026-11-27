@@ -115,8 +115,6 @@ internal interface BackendMessages {
     val revokeInvitation: String
     val invitationAccepted: String
     val invitationWrongAccount: String
-    val moreOnWeb: String
-    val moreOnWebHint: String
     val yourData: String
     val privacyChoices: String
     val privacyIntro: String

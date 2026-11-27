@@ -37,7 +37,6 @@ internal fun BackendSettings(
     org: OrgDetail?,
     navigator: Navigator,
     account: Account,
-    openWeb: (String) -> Unit,
 ) {
     val messages = backendMessages()
     val scope = LocalAppScope.current
@@ -58,7 +57,6 @@ internal fun BackendSettings(
                     if (Organizations.MEMBERS_INVITE in permissions) linkRow(messages.invitations) { navigator.open(InvitationsRoute) }
                     if (Billing.BILLING_READ in permissions) linkRow(messages.plan) { navigator.open(PlanRoute) }
                     if (org.owner) linkRow(messages.exportOrganization) { navigator.open(OrgExportsRoute) }
-                    linkRow(messages.moreOnWeb, small = messages.moreOnWebHint) { openWeb("/o/${org.id}/settings") }
                 }
             }
         }

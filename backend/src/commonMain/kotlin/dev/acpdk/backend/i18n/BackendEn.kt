@@ -116,8 +116,6 @@ internal object BackendEn : BackendMessages {
     override val revokeInvitation = "Revoke invitation"
     override val invitationAccepted = "You have joined the organization"
     override val invitationWrongAccount = "This invitation is for another email address. Sign in with that account to accept it."
-    override val moreOnWeb = "Roles, API keys and audit log"
-    override val moreOnWebHint = "Opens the web app."
     override val yourData = "Your data"
     override val privacyChoices = "Privacy choices"
     override val privacyIntro = "Choose what we may use your data for. You can change it at any time."

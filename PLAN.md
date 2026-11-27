@@ -567,11 +567,11 @@ Exit: every sign-in method of the frontend works in the app; email links open th
 ### Phase 4 — Account and organizations
 
 - Profile, security, security log, organization switcher, general settings, members, invitations and accepting them from a link.
-- Role editing, API keys and the audit log stay in the web app and open it from Settings: they are administration tasks, and keeping them on the web keeps the app smaller. An app that needs them adds the screens on the same client.
+- Role editing, API keys, the audit log and billing stay in the web app, with no link from the app: they are administration tasks, and keeping them on the web keeps the app smaller and away from anything near billing. An app that needs them adds the screens on the same client.
 
 Exit: the backend Maestro flow up to the invitation passes nightly.
 
-**Status (2026-11-27).** Implemented with no backend or frontend change: Profile (name, email language); Security (change password, two-step verification with the setup key, an `otpauth://` button for the authenticator app and the recovery codes shown once, passkeys, security log); `Organizations` with the active organization remembered per device and exposed as `BackendFeature.organization` for product features; organization switcher and creation; General (name, require two-step verification, delete); Members (change role, remove); Invitations (send with a role, revoke) and accepting them from the email link, also when the link arrives before signing in. Settings entries follow the role's permissions; roles, API keys and the audit log open the web app. Secrets copied to the clipboard are marked sensitive on Android. Verified on Linux: `OrganizationsTest`, a UI flow through Settings and Members, a signed-in Settings screenshot, and `LiveOrganizationsTest` against the real backend (one person creates an organization and invites another, who signs up on another device and joins from the email link with the member role; two-step verification turned on with a computed code, then sign-in with a recovery code). Response caching and connectivity in `:net` stay out: every page loads on open, the lists are short, and offline start already comes from the `/me` snapshot; a product with large lists adds caching where it needs it. The Maestro flow and the nightly job need an emulator and are still open.
+**Status (2026-11-27).** Implemented with no backend or frontend change: Profile (name, email language); Security (change password, two-step verification with the setup key, an `otpauth://` button for the authenticator app and the recovery codes shown once, passkeys, security log); `Organizations` with the active organization remembered per device and exposed as `BackendFeature.organization` for product features; organization switcher and creation; General (name, require two-step verification, delete); Members (change role, remove); Invitations (send with a role, revoke) and accepting them from the email link, also when the link arrives before signing in. Settings entries follow the role's permissions; roles, API keys and the audit log live only on the web, with no link from the app. Secrets copied to the clipboard are marked sensitive on Android. Verified on Linux: `OrganizationsTest`, a UI flow through Settings and Members, a signed-in Settings screenshot, and `LiveOrganizationsTest` against the real backend (one person creates an organization and invites another, who signs up on another device and joins from the email link with the member role; two-step verification turned on with a computed code, then sign-in with a recovery code). Response caching and connectivity in `:net` stay out: every page loads on open, the lists are short, and offline start already comes from the `/me` snapshot; a product with large lists adds caching where it needs it. The Maestro flow and the nightly job need an emulator and are still open.
 
 ### Phase 5 — Privacy, entitlements and challenge
 
@@ -624,7 +624,7 @@ Exit: a new app goes from `git clone` to a TestFlight and Play internal build fo
 | Certificate pinning | Not used; platform trust store and Certificate Transparency |
 | Telemetry | None by default; store consoles only |
 | Code updates | Store releases only; no over-the-air code |
-| Administration screens | Roles, API keys and audit log stay in the web app |
+| Administration screens | Roles, API keys, audit log and billing stay in the web app; the app does not link to them |
 | Locales | `en`, `es` |
 | Minimum systems | Android 9 (API 28), iOS 17.4 |
 

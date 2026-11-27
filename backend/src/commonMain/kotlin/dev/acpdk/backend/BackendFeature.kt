@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -198,8 +197,7 @@ public class BackendFeature private constructor(
         val state by account.state.collectAsState()
         val me = (state as? AccountState.SignedIn)?.me ?: return
         val org by organizations.active.collectAsState()
-        val uri = LocalUriHandler.current
-        BackendSettings(slot, me, org, navigator, account) { path -> runCatching { uri.openUri("${web.origin}$path") } }
+        BackendSettings(slot, me, org, navigator, account)
     }
 
     public companion object {
@@ -222,7 +220,7 @@ public class BackendFeature private constructor(
                 Organizations(account.api, preferences, connection.secrets),
                 Billing(account.api),
                 connection.push?.let { Push(account.api, it) },
-                Site(connection.origin, connection.linksHost, privacyPolicyVersion, connection.sharing),
+                Site(connection.linksHost, privacyPolicyVersion, connection.sharing),
             )
         }
 
@@ -232,7 +230,6 @@ public class BackendFeature private constructor(
 }
 
 internal class Site(
-    val origin: String,
     val linksHost: String,
     val privacyPolicyVersion: String,
     val sharing: Sharing,

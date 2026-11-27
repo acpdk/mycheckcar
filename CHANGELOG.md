@@ -4,6 +4,8 @@ Breaking changes to the public APIs of `core` (and later `net` and `backend`) ar
 
 ## Unreleased
 
+- Settings no longer links to the web's organization settings (roles, API keys, audit log); they live only on the web. `BackendSettings` lost its web opener.
+
 - Store compliance: `Product` takes `Legal` (privacy policy and terms, from `legal.*` in `product.properties`), shown in About and sign-up; About's privacy text matches connected builds; `RequireFeature` no longer takes a navigator and shows a neutral notice; `Ceremonies` and `BackendConnection` take `thirdPartySignIn`, false on iOS until Sign in with Apple.
 
 - Phase 8: `product.properties` gained `brand.letters`, `brand.color`, `brand.family`, `privacy.policy.version` and `ios.team.id`; `AppGraph` reads the brand from the generated `ProductConfig`. `./gradlew brand`, `scripts/rename.sh`, release signing from `APP_UPLOAD_*`. Breaking: `androidGraph` takes `AndroidSettings`; the Android entry points are `MainApplication` and the iOS one `MainApp`.
