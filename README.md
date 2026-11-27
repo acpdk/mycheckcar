@@ -2,7 +2,7 @@
 
 Native Android and iOS foundation for custom apps, built with Kotlin Multiplatform and Compose Multiplatform and designed with the DK system from [`diseno-base`](https://github.com/acpdk/diseno-base). The example app connects to [`backend-boilerplate`](https://github.com/acpdk/backend-boilerplate) by default; removing two dependencies makes it a standalone app with no network code ([docs/connecting-the-backend.md](docs/connecting-the-backend.md)). Design and roadmap: [PLAN.md](PLAN.md).
 
-It ships the app shell (DK bar, drawer, pages with Back, Settings in the DK order, About), typed messages in English and Spanish, preferences, secrets in Keystore and Keychain, a complete offline example feature (`notes`, with SQLDelight), and the backend connection: password, passkey, magic link and provider sign-in, sign-up with email confirmation, password reset, two-step verification, step-up, account, devices and passkeys, with email links opening the app. A standalone build has no network permission; no build has third-party SDKs.
+It ships the app shell (DK bar, drawer, pages with Back, Settings in the DK order, About), typed messages in English and Spanish, preferences, secrets in Keystore and Keychain, a complete offline example feature (`notes`, with SQLDelight), and the backend connection: password, passkey, magic link and provider sign-in, sign-up with email confirmation, password reset, two-step verification, step-up, profile, security log, devices and passkeys, organizations with members and invitations, with email links opening the app. A standalone build has no network permission; no build has third-party SDKs.
 
 ## Layout
 

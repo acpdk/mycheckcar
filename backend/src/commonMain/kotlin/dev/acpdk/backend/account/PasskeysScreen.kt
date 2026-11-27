@@ -5,6 +5,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import dev.acpdk.backend.i18n.backendMessages
 import dev.acpdk.backend.i18n.describe
+import dev.acpdk.backend.ui.RetryBanner
 import dev.acpdk.core.Load
 import dev.acpdk.core.navigation.Navigator
 import dev.acpdk.core.shell.LocalToast
@@ -27,13 +28,7 @@ internal fun PasskeysScreen(model: PasskeysModel, canAdd: Boolean, navigator: Na
     Page(messages.passkeys, navigator::back) {
         when (val passkeys = state) {
             Load.Loading -> Loading()
-            is Load.Failed ->
-                Banner(
-                    messages.describe(passkeys.error, messages.failed(null)),
-                    tone = Tone.Danger,
-                    action = messages.retry,
-                    onAction = model::load,
-                )
+            is Load.Failed -> RetryBanner(passkeys.error, model::load)
             is Load.Ready -> {
                 val remove = messages.removePasskey
                 Group {

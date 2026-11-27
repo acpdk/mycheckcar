@@ -7,5 +7,7 @@ public sealed interface Notice {
 
     public data object PasswordChanged : Notice
 
+    public data object InvitationAccepted : Notice
+
     public data class Failed(val problem: Problem) : Notice
 }

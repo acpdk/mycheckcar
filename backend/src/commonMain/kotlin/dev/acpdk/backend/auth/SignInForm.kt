@@ -37,7 +37,7 @@ internal fun SignInForm(account: Account, ceremonies: Ceremonies, open: (SignedO
             Notice.EmailConfirmed -> Banner(messages.emailConfirmed, tone = Tone.Ok)
             Notice.PasswordChanged -> Banner(messages.passwordChanged, tone = Tone.Ok)
             is Notice.Failed -> Banner(messages.describe(shown.problem, messages.linkInvalid), tone = Tone.Danger)
-            null -> Unit
+            Notice.InvitationAccepted, null -> Unit
         }
         Field(
             messages.email,

@@ -64,10 +64,69 @@ internal object BackendEs : BackendMessages {
     override val removePasskey = "Quitar passkey"
     override val passkeyAdded = "Passkey añadida"
     override val passkeyName = "Este dispositivo"
+    override val profile = "Perfil"
+    override val emailLanguage = "Idioma de los emails"
+    override val saved = "Guardado"
+    override val changePassword = "Cambiar contraseña"
+    override val currentPassword = "Contraseña actual"
+    override val passwordUpdated = "Contraseña cambiada"
+    override val twoFactor = "Verificación en dos pasos"
+    override val on = "Activada"
+    override val off = "Desactivada"
+    override val twoFactorIntro = "Pide un código de una app de autenticación al iniciar sesión."
+    override val setUp = "Configurar"
+    override val openAuthenticator = "Abrir en la app de autenticación"
+    override val setupKey = "Clave de configuración"
+    override val setupIntro = "Añade esta cuenta a tu app de autenticación y escribe el código que muestra."
+    override val turnOn = "Activar"
+    override val turnOff = "Desactivar"
+    override val turnOffTitle = "¿Desactivar la verificación en dos pasos?"
+    override val turnOffBody = "Para entrar solo hará falta tu contraseña, y se cerrará la sesión en tus otros dispositivos."
+    override val recoveryCodes = "Códigos de recuperación"
+    override val recoveryIntro =
+        "Guarda estos códigos en un lugar seguro. Cada uno te deja entrar una vez si pierdes tu app de autenticación. No se vuelven a mostrar."
+    override val copy = "Copiar"
+    override val copied = "Copiado"
+    override val done = "Hecho"
+    override val securityLog = "Registro de seguridad"
+    override val noEvents = "Aún no hay actividad."
+    override val organization = "Organización"
+    override val organizations = "Organizaciones"
+    override val personal = "Personal"
+    override val newOrganization = "Nueva organización"
+    override val organizationName = "Nombre"
+    override val create = "Crear"
+    override val general = "General"
+    override val requireMfa = "Exigir verificación en dos pasos"
+    override val requireMfaHint = "Quien no la tenga no podrá entrar en la organización."
+    override val deleteOrganization = "Eliminar organización"
+    override val deleteOrganizationTitle = "¿Eliminar esta organización?"
+    override val deleteOrganizationBody = "Sus miembros pierden el acceso y sus datos se eliminan. No se puede deshacer."
+    override val members = "Miembros"
+    override val changeRole = "Cambiar rol"
+    override val removeMember = "Quitar de la organización"
+    override val removeMemberTitle = "¿Quitar a este miembro?"
+    override val removeMemberBody = "Pierde el acceso a la organización al momento."
+    override val remove = "Quitar"
+    override val invitations = "Invitaciones"
+    override val invite = "Invitar a alguien"
+    override val role = "Rol"
+    override val sendInvitation = "Enviar invitación"
+    override val invitationSent = "Invitación enviada"
+    override val noInvitations = "No hay invitaciones pendientes."
+    override val revokeInvitation = "Revocar invitación"
+    override val invitationAccepted = "Te has unido a la organización"
+    override val invitationWrongAccount = "Esta invitación es para otra dirección de email. Entra con esa cuenta para aceptarla."
+    override val moreOnWeb = "Roles, API keys y registro de auditoría"
+    override val moreOnWebHint = "Se abre en la web."
 
     override fun checkEmailText(email: String) = "Si $email tiene una cuenta, le hemos enviado un enlace. Vale 15 minutos."
 
     override fun continueWith(provider: String) = "Continuar con ${provider.replaceFirstChar { it.uppercase() }}"
+
+    override fun expires(date: String) = "Caduca el $date"
+
+    override fun event(action: String) = EVENTS[action] ?: action
 
     override fun tooManyAttempts(seconds: Long) = "Demasiados intentos. Vuelve a probar en ${minutes(seconds)} min."
 
@@ -77,3 +136,21 @@ internal object BackendEs : BackendMessages {
 
     override fun lastActive(date: String) = "Última actividad: $date"
 }
+
+private val EVENTS =
+    mapOf(
+        "identity.login" to "Inicio de sesión",
+        "identity.login_failed" to "Intento de entrada fallido",
+        "identity.logout" to "Cierre de sesión",
+        "identity.signup" to "Cuenta creada",
+        "identity.password_changed" to "Contraseña cambiada",
+        "identity.password_reset" to "Contraseña restablecida",
+        "identity.totp_enabled" to "Verificación en dos pasos activada",
+        "identity.totp_disabled" to "Verificación en dos pasos desactivada",
+        "identity.recovery_code_used" to "Código de recuperación usado",
+        "identity.session_revoked" to "Sesión cerrada en un dispositivo",
+        "identity.passkey_added" to "Passkey añadida",
+        "identity.passkey_removed" to "Passkey quitada",
+        "identity.provider_linked" to "Proveedor vinculado",
+        "identity.provider_unlinked" to "Proveedor desvinculado",
+    )

@@ -34,6 +34,20 @@ class ScreenshotTest {
             onRoot().captureRoboImage("screenshots/en-light-sign-in.png")
         }
 
+    @Test
+    fun signedInSettings() =
+        runSkikoComposeUiTest(Size(WIDTH * SCALE, TALL * SCALE), Density(SCALE)) {
+            val secrets = MemorySecrets()
+            runBlocking { secrets.write("session", "ss_test") }
+            val graph = testGraph(connection = mockBackend(secrets))
+            runBlocking { graph.preferences.set(ShellPreferences.language, LanguageChoice.English) }
+            setContent { Resumed { App(graph) } }
+            settle()
+            onNodeWithContentDescription("Settings").performClick()
+            settle()
+            onRoot().captureRoboImage("screenshots/en-light-settings-signed-in.png")
+        }
+
     private fun screens(name: String, language: LanguageChoice, theme: Tema) =
         runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
             val driver = memoryDriver()
@@ -75,6 +89,7 @@ class ScreenshotTest {
     private companion object {
         const val WIDTH = 390f
         const val HEIGHT = 844f
+        const val TALL = 1400f
         const val SCALE = 2f
         const val SETTLE_ROUNDS = 6
         const val SETTLE_PAUSE = 50L

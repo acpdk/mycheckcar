@@ -63,10 +63,68 @@ internal interface BackendMessages {
     val removePasskey: String
     val passkeyAdded: String
     val passkeyName: String
+    val profile: String
+    val emailLanguage: String
+    val saved: String
+    val changePassword: String
+    val currentPassword: String
+    val passwordUpdated: String
+    val twoFactor: String
+    val on: String
+    val off: String
+    val twoFactorIntro: String
+    val setUp: String
+    val openAuthenticator: String
+    val setupKey: String
+    val setupIntro: String
+    val turnOn: String
+    val turnOff: String
+    val turnOffTitle: String
+    val turnOffBody: String
+    val recoveryCodes: String
+    val recoveryIntro: String
+    val copy: String
+    val copied: String
+    val done: String
+    val securityLog: String
+    val noEvents: String
+    val organization: String
+    val organizations: String
+    val personal: String
+    val newOrganization: String
+    val organizationName: String
+    val create: String
+    val general: String
+    val requireMfa: String
+    val requireMfaHint: String
+    val deleteOrganization: String
+    val deleteOrganizationTitle: String
+    val deleteOrganizationBody: String
+    val members: String
+    val changeRole: String
+    val removeMember: String
+    val removeMemberTitle: String
+    val removeMemberBody: String
+    val remove: String
+    val invitations: String
+    val invite: String
+    val role: String
+    val sendInvitation: String
+    val invitationSent: String
+    val noInvitations: String
+    val revokeInvitation: String
+    val invitationAccepted: String
+    val invitationWrongAccount: String
+    val moreOnWeb: String
+    val moreOnWebHint: String
 
     fun checkEmailText(email: String): String
 
     fun continueWith(provider: String): String
+
+    fun expires(date: String): String
+
+    fun event(action: String): String
 
     fun tooManyAttempts(seconds: Long): String
 

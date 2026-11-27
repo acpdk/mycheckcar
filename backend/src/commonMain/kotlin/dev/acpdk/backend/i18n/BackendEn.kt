@@ -63,10 +63,69 @@ internal object BackendEn : BackendMessages {
     override val removePasskey = "Remove passkey"
     override val passkeyAdded = "Passkey added"
     override val passkeyName = "This device"
+    override val profile = "Profile"
+    override val emailLanguage = "Email language"
+    override val saved = "Saved"
+    override val changePassword = "Change password"
+    override val currentPassword = "Current password"
+    override val passwordUpdated = "Password changed"
+    override val twoFactor = "Two-step verification"
+    override val on = "On"
+    override val off = "Off"
+    override val twoFactorIntro = "Ask for a code from an authenticator app when you sign in."
+    override val setUp = "Set up"
+    override val openAuthenticator = "Open in authenticator app"
+    override val setupKey = "Setup key"
+    override val setupIntro = "Add this account to your authenticator app, then type the code it shows."
+    override val turnOn = "Turn on"
+    override val turnOff = "Turn off"
+    override val turnOffTitle = "Turn off two-step verification?"
+    override val turnOffBody = "Signing in will only need your password, and your other devices are signed out."
+    override val recoveryCodes = "Recovery codes"
+    override val recoveryIntro =
+        "Keep these codes somewhere safe. Each one signs you in once if you lose your authenticator. They are not shown again."
+    override val copy = "Copy"
+    override val copied = "Copied"
+    override val done = "Done"
+    override val securityLog = "Security log"
+    override val noEvents = "No activity yet."
+    override val organization = "Organization"
+    override val organizations = "Organizations"
+    override val personal = "Personal"
+    override val newOrganization = "New organization"
+    override val organizationName = "Name"
+    override val create = "Create"
+    override val general = "General"
+    override val requireMfa = "Require two-step verification"
+    override val requireMfaHint = "Members without it cannot open the organization."
+    override val deleteOrganization = "Delete organization"
+    override val deleteOrganizationTitle = "Delete this organization?"
+    override val deleteOrganizationBody = "Its members lose access and its data is deleted. This cannot be undone."
+    override val members = "Members"
+    override val changeRole = "Change role"
+    override val removeMember = "Remove from organization"
+    override val removeMemberTitle = "Remove this member?"
+    override val removeMemberBody = "They lose access to the organization straight away."
+    override val remove = "Remove"
+    override val invitations = "Invitations"
+    override val invite = "Invite someone"
+    override val role = "Role"
+    override val sendInvitation = "Send invitation"
+    override val invitationSent = "Invitation sent"
+    override val noInvitations = "No pending invitations."
+    override val revokeInvitation = "Revoke invitation"
+    override val invitationAccepted = "You have joined the organization"
+    override val invitationWrongAccount = "This invitation is for another email address. Sign in with that account to accept it."
+    override val moreOnWeb = "Roles, API keys and audit log"
+    override val moreOnWebHint = "Opens the web app."
 
     override fun checkEmailText(email: String) = "If $email has an account, we have sent a link to it. It works for 15 minutes."
 
     override fun continueWith(provider: String) = "Continue with ${provider.replaceFirstChar { it.uppercase() }}"
+
+    override fun expires(date: String) = "Expires $date"
+
+    override fun event(action: String) = EVENTS[action] ?: action
 
     override fun tooManyAttempts(seconds: Long) = "Too many attempts. Try again in ${minutes(seconds)} min."
 
@@ -80,3 +139,21 @@ internal object BackendEn : BackendMessages {
 internal fun minutes(seconds: Long): Long = (seconds + SECONDS_PER_MINUTE - 1) / SECONDS_PER_MINUTE
 
 private const val SECONDS_PER_MINUTE = 60
+
+private val EVENTS =
+    mapOf(
+        "identity.login" to "Signed in",
+        "identity.login_failed" to "Failed sign-in",
+        "identity.logout" to "Signed out",
+        "identity.signup" to "Account created",
+        "identity.password_changed" to "Password changed",
+        "identity.password_reset" to "Password reset",
+        "identity.totp_enabled" to "Two-step verification turned on",
+        "identity.totp_disabled" to "Two-step verification turned off",
+        "identity.recovery_code_used" to "Recovery code used",
+        "identity.session_revoked" to "Device signed out",
+        "identity.passkey_added" to "Passkey added",
+        "identity.passkey_removed" to "Passkey removed",
+        "identity.provider_linked" to "Provider linked",
+        "identity.provider_unlinked" to "Provider unlinked",
+    )

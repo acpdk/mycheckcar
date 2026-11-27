@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import dev.acpdk.backend.api.Device
 import dev.acpdk.backend.i18n.backendMessages
 import dev.acpdk.backend.i18n.describe
+import dev.acpdk.backend.ui.RetryBanner
 import dev.acpdk.core.Load
 import dev.acpdk.core.navigation.Navigator
 import dev.acpdk.kit.Banner
@@ -31,13 +32,7 @@ internal fun DevicesScreen(model: DevicesModel, navigator: Navigator) {
     Page(messages.devices, navigator::back) {
         when (val devices = state) {
             Load.Loading -> Loading()
-            is Load.Failed ->
-                Banner(
-                    messages.describe(devices.error, messages.failed(null)),
-                    tone = Tone.Danger,
-                    action = messages.retry,
-                    onAction = model::load,
-                )
+            is Load.Failed -> RetryBanner(devices.error, model::load)
             is Load.Ready -> {
                 val (current, others) = devices.value.partition { it.current }
                 val lastActive = messages::lastActive

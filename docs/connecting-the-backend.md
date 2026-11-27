@@ -17,7 +17,7 @@ The backend must include native bearer sessions ([acpdk/backend-boilerplate#4](h
 
 ## What works today
 
-Password sign-in; sign-up with email confirmation; magic links; forgot and reset password; two-step verification with an authenticator or recovery code; passkey sign-in and a Passkeys page in Settings; sign-in with the providers the backend lists (`GET /auth/providers`); the signed-in home from the last `/me` answer while offline; devices and sign-out. Sensitive actions that need a recent password (`step-up-required`) open a "Confirm it's you" page and retry once. Sign in with Apple is not available yet (see `PLAN.md` §13, phase 3).
+Password sign-in; sign-up with email confirmation; magic links; forgot and reset password; two-step verification with an authenticator or recovery code; passkey sign-in and a Passkeys page in Settings; sign-in with the providers the backend lists (`GET /auth/providers`); the signed-in home from the last `/me` answer while offline; devices and sign-out; profile, password, two-step verification with recovery codes, security log; organizations (switch, create, general settings, members, invitations, and accepting an invitation from its email link). Settings shows only what the role allows; roles, API keys and the audit log open the web app. Product features read the active organization from `BackendFeature.organization`. Sensitive actions that need a recent password (`step-up-required`) open a "Confirm it's you" page and retry once. Sign in with Apple is not available yet (see `PLAN.md` §13, phase 3).
 
 The backend must include [acpdk/backend-boilerplate#4](https://github.com/acpdk/backend-boilerplate/pull/4) and [#5](https://github.com/acpdk/backend-boilerplate/pull/5).
 
