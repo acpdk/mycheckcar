@@ -10,4 +10,7 @@ internal object CoreEn : CoreMessages {
     override val language = "Language"
     override val languageSystem = "Same as the device"
     override val undo = "Undo"
+    override val privacyPolicy = "Privacy policy"
+    override val terms = "Terms of use"
+    override val privacyAccount = "Your account lives on our servers, encrypted in transit and at rest. No ads, no tracking."
 }

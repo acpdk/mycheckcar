@@ -144,12 +144,16 @@ internal object BackendEs : BackendMessages {
     override val features = "Funciones"
     override val limits = "Límites"
     override val managePlan = "Gestionar plan"
-    override val upgradeNeeded = "Esto necesita un plan superior."
+    override val upgradeNeeded = "No está incluido en el plan de tu organización."
     override val notificationChannel = "Avisos de la cuenta"
     override val notifications = mapOf("privacy.export_ready" to "Tu copia de datos está lista para descargar.")
     override val notifyWhenReady = "Recibe un aviso cuando tu copia esté lista."
     override val notifyMe = "Avisarme"
-    override val seePlan = "Ver plan"
+    override val legalBefore = "Al crear la cuenta aceptas las "
+    override val legalTerms = "condiciones de uso"
+    override val legalBetween = " y la "
+    override val legalPrivacy = "política de privacidad"
+    override val legalAfter = "."
 
     override fun checkEmailText(email: String) = "Si $email tiene una cuenta, le hemos enviado un enlace. Vale 15 minutos."
 

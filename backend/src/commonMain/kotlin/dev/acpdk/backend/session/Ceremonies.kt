@@ -26,6 +26,7 @@ public class Ceremonies(
     private val passkeys: Passkeys,
     private val browser: AuthBrowser,
     private val linksHost: String,
+    private val thirdPartySignIn: Boolean = true,
 ) {
     private val api get() = account.api
     public val passkeysAvailable: Boolean get() = passkeys.available
@@ -66,10 +67,11 @@ public class Ceremonies(
         api.postAuthPasskeysRegisterFinish(RegisterFinish(start.text(CEREMONY).orEmpty(), credential, name))
     }
 
-    public suspend fun providers(): List<String> =
-        runCatching { api.getAuthProviders().jsonObject[PROVIDERS]?.jsonArray?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull } }
-            .getOrNull()
-            .orEmpty()
+    public suspend fun providers(): List<String> {
+        if (!thirdPartySignIn) return emptyList()
+        val listed = runCatching { api.getAuthProviders().jsonObject[PROVIDERS]?.jsonArray }.getOrNull()
+        return listed?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }.orEmpty()
+    }
 
     public suspend fun signInWith(provider: String) {
         val reply = api.postAuthOidcByProviderStart(provider)

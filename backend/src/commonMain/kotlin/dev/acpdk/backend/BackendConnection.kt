@@ -19,4 +19,5 @@ public class BackendConnection(
     public val attestation: DeviceAttestation? = null,
     public val push: PushPlatform? = null,
     public val webBilling: () -> Boolean = { false },
+    public val thirdPartySignIn: Boolean = true,
 )

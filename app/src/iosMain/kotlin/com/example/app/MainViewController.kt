@@ -68,6 +68,7 @@ private fun iosGraph(): AppGraph {
                 IosAttestation(),
                 push,
                 ::webBilling,
+                thirdPartySignIn = false,
             )
         }
     return AppGraph(

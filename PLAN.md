@@ -351,12 +351,19 @@ A missing message is a compiler error. Plurals and formatting use the platform's
 - Payloads carry an event type and an id, never personal data; the app fetches the content after it opens.
 - Android uses FCM because it is the only delivery channel on Google Play devices; the FCM dependency lives in `:backend/push` only, so standalone apps do not ship it.
 
-### 7.8 Purchases (phase 7)
+### 7.8 Subscriptions are managed on the web
 
-- Apple and Google require their own billing for digital goods sold in the app and forbid steering to other payment methods (buttons, links or text on how to buy elsewhere), except where a court or a regulator opened it: in the United States (Epic v. Apple and Epic v. Google) and, with entitlements and lower fees, in the EU and a few other countries. The app is therefore a consumption-only app by default: it shows the plan, its features and limits, and gates features with `RequireFeature`, but never says how or where to buy.
-- "Manage plan" (a link to web billing) appears only where the storefront allows it. iOS: `ios.web.billing.storefronts` in `product.properties` lists App Store storefronts (ISO 3166 alpha-3, e.g. `USA`, where no entitlement is needed); the app reads the current one with StoreKit's `Storefront`. EU storefronts need the StoreKit External Purchase Link entitlement and its disclosure sheet, which the app does not implement. Android: never for now; Google's US external links program requires the Play Billing Library's external content link APIs and transaction reporting, which belong to phase 7.
-- Organizations that buy on the web (B2B) see what they paid for in the app; nothing in the app sends a person to buy.
-- Phase 7 adds StoreKit 2 and Play Billing. Purchases carry the organization binding (`appAccountToken` on iOS, `obfuscatedAccountId` on Android) issued by the backend, which verifies the transaction with Apple or Google and maps the product to the same entitlements as Paddle.
+Products built on this base sell and manage every subscription on the web (Paddle through the backend). The apps never sell: they show what the organization's plan includes and nothing else. This keeps them inside both stores' rules without store billing:
+
+- **Never in the app:** prices, offers, "upgrade" or "buy" wording, buttons, links or text that send the person to pay elsewhere (Apple 3.1.1 and 3.1.3; Google Payments policy, section 4). The Plan page lists the plan, its status, features and limits; a feature outside the plan shows "This is not included in your organization's plan" with no action. Sign-up has no payment step.
+- **Google Play:** nothing is bought inside the app, so Play Billing does not apply; the app only gives access to what was bought on the web ("consumption-only"). Paid features may be unlocked in the app.
+- **App Store:** unlocking in the app something bought on the web needs one of the exceptions of guideline 3.1.3:
+  - (c) Enterprise services, when the product is sold only to organizations for their members, as in this base's organizations model;
+  - (a) Reader apps, for periodicals, books, audio, music or video;
+  - (f) Free stand-alone apps that accompany a paid web tool for VoIP, cloud storage, email or web hosting.
+
+  The multiplatform exception (b) requires the same items to be available as in-app purchases. A product that sells to individuals and fits none of the above must keep paid features out of its iOS app or add in-app purchase (phase 7). Decide it per product before the first submission and state the exception in the App Review notes.
+- **United States storefront:** Apple allows a link to web billing there. `ios.web.billing.storefronts` (empty by default) lists the App Store storefronts (ISO 3166 alpha-3, e.g. `USA`) where the app shows "Manage plan"; it reads the current one with StoreKit's `Storefront`. EU storefronts need the StoreKit External Purchase Link entitlement and its disclosure sheet, which the app does not implement. Android never links out: Google's US external links program needs the Play Billing Library's external content link APIs and transaction reporting.
 
 ---
 

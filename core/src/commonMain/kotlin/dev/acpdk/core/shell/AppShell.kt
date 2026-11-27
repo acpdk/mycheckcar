@@ -62,6 +62,7 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo, l
         LocalToast provides toast,
         LocalAppScope provides scope,
         LocalBrand provides product.brand,
+        LocalLegal provides product.legal,
     ) {
         DkTheme(tema = theme, strings = kitStrings()) {
             Box(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
@@ -137,7 +138,7 @@ private fun Main(
             composable<SettingsRoute> {
                 SettingsScreen(product, navigator, theme, choice, onTheme, onLanguage)
             }
-            composable<AboutRoute> { AboutScreen(product.brand, info, navigator) }
+            composable<AboutRoute> { AboutScreen(product, info, navigator) }
         }
     }
 }

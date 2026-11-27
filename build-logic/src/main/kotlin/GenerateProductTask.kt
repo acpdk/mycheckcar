@@ -41,16 +41,21 @@ abstract class GenerateProductTask : DefaultTask() {
             """
             |package ${packageName.get()}
             |
+            |import dev.acpdk.core.Legal
             |import dev.acpdk.kit.DkApp
             |import dev.acpdk.kit.DkBrand
             |
             |internal object ProductConfig {
             |    val brand: DkBrand = DkBrand(${quote(name)}, ${quote(letters)}, DkApp.$color.claro, DkApp.$color.oscuro, family = ${if (family.isEmpty()) "null" else quote(family)})
             |    const val PRIVACY_POLICY_VERSION: String = ${quote(value("privacy.policy.version"))}
+            |    val legal: Legal = Legal(${quote(url(value("legal.privacy.url")))}, ${quote(url(value("legal.terms.url")))})
             |}
             |""".trimMargin(),
         )
     }
+
+    private fun url(text: String): String =
+        text.takeIf { it.startsWith("https://") } ?: throw GradleException("legal URLs must start with https://")
 
     private fun quote(text: String): String = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\""
 }

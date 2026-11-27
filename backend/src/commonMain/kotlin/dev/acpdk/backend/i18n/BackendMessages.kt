@@ -140,7 +140,11 @@ internal interface BackendMessages {
     val limits: String
     val managePlan: String
     val upgradeNeeded: String
-    val seePlan: String
+    val legalBefore: String
+    val legalTerms: String
+    val legalBetween: String
+    val legalPrivacy: String
+    val legalAfter: String
     val notificationChannel: String
     val notifications: Map<String, String>
     val notifyWhenReady: String

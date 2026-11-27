@@ -26,7 +26,7 @@ public class AppGraph(
     private val backend =
         connection?.let { BackendFeature.create(it, preferences, info, brand.name, ProductConfig.PRIVACY_POLICY_VERSION) }
 
-    public val product: Product = Product(brand, listOfNotNull(NotesFeature(notes), backend))
+    public val product: Product = Product(brand, listOfNotNull(NotesFeature(notes), backend), ProductConfig.legal)
 
     public fun openLink(uri: String): Boolean = links.open(uri)
 }

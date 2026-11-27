@@ -218,4 +218,14 @@ class CeremoniesTest {
             assertIs<Notice.Failed>(account.notice.value)
             assertFailsWith<Problem> { ceremonies.signInWith("google") }
         }
+
+    @Test
+    fun thirdPartyProvidersStayHiddenWhereTheyAreNotAllowed() =
+        runTest {
+            backend.handler = { json("""{"providers":["google"]}""") }
+            val hidden = Ceremonies(account, store, passkeys, browser, "app.example.com", thirdPartySignIn = false)
+            assertTrue(hidden.providers().isEmpty())
+            assertTrue(backend.requests.isEmpty())
+            assertEquals(listOf("google"), ceremonies.providers())
+        }
 }

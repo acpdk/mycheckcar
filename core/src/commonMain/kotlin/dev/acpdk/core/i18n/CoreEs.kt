@@ -9,5 +9,8 @@ internal object CoreEs : CoreMessages {
     override val themeDark = "Oscuro"
     override val language = "Idioma"
     override val languageSystem = "Igual que el dispositivo"
+    override val privacyPolicy = "Política de privacidad"
+    override val terms = "Condiciones de uso"
+    override val privacyAccount = "Tu cuenta se guarda en nuestros servidores, cifrada en tránsito y en reposo. Sin publicidad ni rastreo."
     override val undo = "Deshacer"
 }

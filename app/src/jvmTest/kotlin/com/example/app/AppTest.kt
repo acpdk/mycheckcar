@@ -65,6 +65,8 @@ class AppTest {
             waitForText("Apariencia")
             onNodeWithText("Acerca de").performClick()
             waitForText("Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.")
+            waitForText("Política de privacidad")
+            waitForText("Condiciones de uso")
         }
 
     @Test
@@ -98,6 +100,7 @@ class AppTest {
             fields[0].performTextInput("Ada")
             fields[1].performTextInput("ada@example.com")
             fields[2].performTextInput("quiet violet harbor lamp")
+            assertTrue(onAllNodesWithText("terms of use", substring = true).fetchSemanticsNodes().isNotEmpty())
             onNodeWithText("Create account").performClick()
             waitForText("Check your email")
             onNodeWithText("Back to sign in").performClick()

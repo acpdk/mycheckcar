@@ -10,4 +10,7 @@ public interface CoreMessages {
     public val language: String
     public val languageSystem: String
     public val undo: String
+    public val privacyPolicy: String
+    public val terms: String
+    public val privacyAccount: String
 }
