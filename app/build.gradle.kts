@@ -8,6 +8,13 @@ plugins {
     alias(libs.plugins.roborazzi)
 }
 
+val generateProduct =
+    tasks.register<GenerateProductTask>("generateProduct") {
+        properties.set(rootProject.layout.projectDirectory.file("product.properties"))
+        packageName.set("com.example.app")
+        output.set(layout.buildDirectory.dir("generated/product"))
+    }
+
 kotlin {
     targets.withType<KotlinNativeTarget>().configureEach {
         binaries.framework {
@@ -16,6 +23,9 @@ kotlin {
         }
     }
     sourceSets {
+        commonMain {
+            kotlin.srcDir(generateProduct)
+        }
         commonMain.dependencies {
             implementation(projects.core)
             implementation(projects.backend)
@@ -50,4 +60,13 @@ sqldelight {
 
 roborazzi {
     outputDir.set(file("screenshots"))
+}
+
+tasks.register<JavaExec>("brand") {
+    group = "product"
+    description = "Regenerates the app icons, launch colors and store images from product.properties"
+    val test = kotlin.jvm().compilations.getByName("test")
+    classpath = files(test.output.allOutputs, test.runtimeDependencyFiles)
+    mainClass.set("com.example.app.brand.BrandAssetsKt")
+    args(rootProject.layout.projectDirectory.asFile.absolutePath)
 }

@@ -244,10 +244,10 @@ Settings is one page in the DK fixed order, and each feature fills its slot:
 ### 5.6 Upgrade model
 
 - This repository is the `upstream` remote of app repositories.
-- Upstream never edits `app/`, `product.properties`, `androidApp/src/main/res/` brand files or `iosApp/Brand/` after the first release, so merges do not conflict.
+- Upstream never edits `app/`, `product.properties`, `androidApp/src/main/res/` brand files, `iosApp/Assets.xcassets` or `store/` after the first release, so merges do not conflict.
 - `openapi.json` follows a backend tag. Upgrading the backend means replacing it and fixing compiler errors.
 - `CHANGELOG.md` lists breaking changes to public `core`, `net` and `backend` APIs with a migration note. `explicitApi()` and the Kotlin binary-compatibility validator make every public API change visible in review.
-- `scripts/rename.kts` sets the package, application id and bundle id once, when a new app is created.
+- `scripts/rename.sh` sets the package, application id and bundle id once, when a new app is created.
 
 ---
 
@@ -594,10 +594,12 @@ Exit: a sandbox purchase on each store grants the same entitlement as a Paddle s
 
 ### Phase 8 — Release and developer experience
 
-- `./gradlew brand`, store listing templates, `scripts/rename.kts`.
+- `./gradlew brand`, store listing templates, `scripts/rename.sh`.
 - Guides: adding a screen, connecting and disconnecting the backend, upgrading from upstream, releasing, store review checklist.
 
 Exit: a new app goes from `git clone` to a TestFlight and Play internal build following only the docs.
+
+**Status (2026-11-28).** `product.properties` is the single source of the product: `GenerateProductTask` turns the name, the brand letters, the DK color and the privacy policy version into `ProductConfig`, and `./gradlew brand` renders with Compose and the DK fonts the Android adaptive and monochrome icon, the window color (DK background in light and dark, which is also the Android 12 splash), the iOS app icon (opaque) and launch color, and the Play icon, Play feature graphic and App Store icon in `store/`. `scripts/rename.sh <package> <name> [letters]` moves the packages and sets the ids once; a renamed copy (`com.acme.tasks`, "Acme Tasks") built and passed its tests. The entry points are now `MainApplication` and `MainApp`. Android release builds sign with an upload key from the environment; iOS takes the team id from `product.properties`. The privacy manifest declares what the connected build collects. Guides: [starting a new app](docs/new-app.md), [releasing](docs/releasing.md) with the device checklist, [upgrading](docs/upgrading.md), and [`docs/store/`](docs/store/) (listings, Data safety, App Privacy, review checklist). Not verifiable here: an actual upload to Play Console and TestFlight, which needs the developer accounts, and the iOS archive, which needs macOS.
 
 ---
 

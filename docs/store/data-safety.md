@@ -1,0 +1,25 @@
+# Google Play: Data safety form
+
+Answers for the boilerplate as shipped. Review them when a feature adds data: anything your product sends to the backend is collected data.
+
+## Standalone app (no `:backend`)
+
+No data collected, no data shared. The app has no network permission.
+
+## Connected app
+
+**Does your app collect or share any of the required user data types?** Yes.
+**Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS only; cleartext is refused).
+**Do you provide a way for users to request that their data is deleted?** Yes: in the app (Settings → Your data → Delete account) and on the web (`/settings/privacy`).
+
+| Data type | Collected | Shared | Optional | Purposes |
+|---|---|---|---|---|
+| Personal info → Name | Yes | No | No | Account management, app functionality |
+| Personal info → Email address | Yes | No | No | Account management, app functionality, developer communications (security and account emails) |
+| Personal info → User IDs | Yes | No | No | Account management, app functionality |
+| App info and performance | No | — | — | — |
+| Device or other IDs | Yes (the push installation ID, only after the person allows notifications) | No | Yes | App functionality |
+
+Not collected by the boilerplate: location, contacts, photos, files, health, financial info, messages, app activity, web browsing, analytics, crash logs. Processors that act on your behalf (the email provider, Paddle on the web, Apple and Google push services) are not "sharing" under Google's definitions; list them in the privacy policy.
+
+The security log keeps the network prefix and the device's user agent for each sign-in, to show the person their own sessions; declare it under **App activity → Other actions** if your reading of the form counts it.

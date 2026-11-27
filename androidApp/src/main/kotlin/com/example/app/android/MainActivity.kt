@@ -8,7 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import com.example.app.App
 
 class MainActivity : ComponentActivity() {
-    private val graph get() = (application as NotesApplication).graph
+    private val graph get() = (application as MainApplication).graph
 
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()

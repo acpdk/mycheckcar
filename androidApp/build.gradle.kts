@@ -7,6 +7,10 @@ plugins {
 
 val product = Properties().apply { rootProject.file("product.properties").reader().use(::load) }
 
+fun secret(name: String): String? = providers.environmentVariable(name).orElse(providers.gradleProperty(name)).orNull
+
+val uploadKey = secret("APP_UPLOAD_KEYSTORE")
+
 android {
     buildFeatures { resValues = true }
     namespace = "com.example.app.android"
@@ -25,12 +29,23 @@ android {
         resValue("string", "firebase_project_id", product.getProperty("firebase.project.id"))
         manifestPlaceholders["appLinksHost"] = product.getProperty("app.links.host")
     }
+    signingConfigs {
+        if (uploadKey != null) {
+            create("upload") {
+                storeFile = file(uploadKey)
+                storePassword = secret("APP_UPLOAD_KEYSTORE_PASSWORD")
+                keyAlias = secret("APP_UPLOAD_KEY_ALIAS")
+                keyPassword = secret("APP_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         debug {
             resValue("string", "backend_origin", product.getProperty("backend.origin.debug"))
         }
         release {
             resValue("string", "backend_origin", product.getProperty("backend.origin"))
+            signingConfig = signingConfigs.findByName("upload")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")

@@ -60,6 +60,7 @@ To try a link on an emulator before the domain is verified: `adb shell am start 
 1. Remove `implementation(projects.backend)` from `app/build.gradle.kts`.
 2. Remove the `connection` parameter and the `backend` value from `AppGraph`, and the `BackendConnection` arguments from `androidGraph` and `iosGraph`; remove the App Links intent filter and the associated domains if the app opens no links.
 3. Remove `backend.origin*`, `google.cloud.project.number` and `firebase.*` from `product.properties`, their values from `androidApp/build.gradle.kts`, the `aps-environment` and App Attest entitlements and `AppDelegate`'s push methods.
+4. Empty `NSPrivacyCollectedDataTypes` in `iosApp/PrivacyInfo.xcprivacy` and answer "no data collected" in both stores' privacy forms ([`docs/store/`](store/)).
 
 The compiler points at anything left. Without `:backend` and `:net`, the Android build has no `INTERNET` permission and `scripts/size-budget.sh` applies the standalone budget.
 

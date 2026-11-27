@@ -2,7 +2,7 @@
 set -eu
 
 root="$(cd "$(dirname "$0")/.." && pwd)"
-apk="$root/androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk"
+apk="$(ls "$root"/androidApp/build/outputs/apk/release/androidApp-release*.apk | head -1)"
 sdk="${ANDROID_HOME:?set ANDROID_HOME}"
 aapt="$(find "$sdk/build-tools" -name aapt2 | sort | tail -1)"
 [ -x "$aapt" ] || { echo "aapt2 not found in $sdk/build-tools" >&2; exit 1; }

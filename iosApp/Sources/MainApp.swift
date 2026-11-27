@@ -4,7 +4,7 @@ import SwiftUI
 import UserNotifications
 
 @main
-struct NotesApp: SwiftUI.App {
+struct MainApp: SwiftUI.App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
 
     var body: some Scene {

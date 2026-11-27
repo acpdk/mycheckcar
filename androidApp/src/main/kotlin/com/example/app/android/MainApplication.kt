@@ -8,7 +8,7 @@ import com.example.app.AppGraph
 import com.example.app.androidGraph
 import java.lang.ref.WeakReference
 
-class NotesApplication : Application() {
+class MainApplication : Application() {
     private var foreground = WeakReference<Activity>(null)
 
     val graph: AppGraph by lazy {
