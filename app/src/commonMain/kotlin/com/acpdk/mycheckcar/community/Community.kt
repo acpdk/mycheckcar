@@ -1,5 +1,7 @@
 package com.acpdk.mycheckcar.community
 
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToOne
 import com.acpdk.mycheckcar.AppDatabase
 import com.acpdk.mycheckcar.car.Day
 import com.acpdk.mycheckcar.garage.GarageStore
@@ -9,6 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -21,28 +24,50 @@ public class Community(
     private val preferences: Preferences,
     private val api: CommunityApi,
     private val io: CoroutineContext,
+    private val today: () -> Day = store.today,
     public val country: () -> String?,
 ) {
     private val shared = database.sharedQueries
     private val cached = MutableStateFlow<Knowledge?>(null)
 
-    public val enabled: Flow<Boolean> = preferences.value(ENABLED)
+    public val enabled: Flow<Boolean> =
+        combine(preferences.value(ENABLED), preferences.value(CONSENT)) { on, consent -> on && consent == CONSENT_VERSION }
 
     public val knowledge: StateFlow<Knowledge?> = cached.asStateFlow()
 
-    public suspend fun enable(on: Boolean): Unit = preferences.set(ENABLED, on)
+    public val pending: Flow<Long> = shared.countPending().asFlow().mapToOne(io)
+
+    public val lastBatch: Flow<String> = preferences.value(LAST_BATCH)
+
+    public suspend fun enable(on: Boolean) {
+        preferences.set(ENABLED, on)
+        if (on) {
+            preferences.set(CONSENT, CONSENT_VERSION)
+        } else {
+            withContext(io) { shared.deletePending() }
+        }
+    }
 
     public suspend fun sync() {
-        if (cached.value == null) cached.value = Knowledge.parse(preferences.value(BODY).first())
-        val today = store.today()
-        val drafts = Reports.build(store.allVehicles.first(), store.allEntries.first(), today, country())
-        withContext(io) { record(drafts, today) }
-        send(today)
-        refresh(today)
+        val day = today()
+        if (enabled.first() && preferences.value(SENT).first() != day.epochDay) {
+            val drafts = Reports.build(store.allVehicles.first(), store.allEntries.first(), day, country())
+            withContext(io) { record(drafts, day) }
+            if (send(day)) preferences.set(SENT, day.epochDay)
+        }
+        refresh(day)
+    }
+
+    public suspend fun deleteAll() {
+        withContext(io) { shared.deleteAll() }
+        listOf(ENABLED).forEach { preferences.set(it, false) }
+        listOf(CONSENT, SENT, FETCHED).forEach { preferences.set(it, 0L) }
+        listOf(BODY, ETAG, LAST_BATCH).forEach { preferences.set(it, "") }
+        cached.value = null
     }
 
     @OptIn(ExperimentalUuidApi::class)
-    private fun record(drafts: List<Draft>, today: Day) {
+    private fun record(drafts: List<Draft>, day: Day) {
         val known = shared.all().executeAsList().associateBy { it.key }
         shared.transaction {
             drafts.forEach { draft ->
@@ -50,24 +75,27 @@ public class Community(
                 when {
                     row == null -> shared.insert(draft.key, Uuid.random().toString(), draft.payload)
                     row.payload == draft.payload -> Unit
-                    draft.open && row.sent == 1L && row.sent_month == today.monthIndex.toLong() -> Unit
+                    draft.open && row.sent == 1L && row.sent_month == day.monthIndex.toLong() -> Unit
                     else -> shared.change(draft.payload, draft.key)
                 }
             }
         }
     }
 
-    private suspend fun send(today: Day) {
+    private suspend fun send(day: Day): Boolean {
         while (true) {
             val batch = withContext(io) { shared.pending(Reports.BATCH.toLong()).executeAsList() }
-            if (batch.isEmpty()) return
-            if (api.report(Reports.batch(batch.map { it.id to it.payload })) != CommunityApi.ACCEPTED) return
-            withContext(io) { shared.transaction { batch.forEach { shared.markSent(today.monthIndex.toLong(), it.key) } } }
+            if (batch.isEmpty()) return true
+            val json = Reports.batch(batch.map { it.id to it.payload })
+            if (api.report(json) != CommunityApi.ACCEPTED) return false
+            preferences.set(LAST_BATCH, json)
+            withContext(io) { shared.transaction { batch.forEach { shared.markSent(day.monthIndex.toLong(), it.key) } } }
         }
     }
 
-    private suspend fun refresh(today: Day) {
-        if (cached.value != null && preferences.value(FETCHED).first() == today.epochDay) return
+    private suspend fun refresh(day: Day) {
+        if (cached.value == null) cached.value = Knowledge.parse(preferences.value(BODY).first())
+        if (preferences.value(FETCHED).first() == day.epochDay) return
         val fetched = api.knowledge(preferences.value(ETAG).first().ifEmpty { null })
         val fresh = fetched.body?.takeIf { fetched.status == CommunityApi.OK }?.let { body -> Knowledge.parse(body)?.let { body to it } }
         if (fresh != null) {
@@ -76,14 +104,20 @@ public class Community(
             preferences.set(ETAG, fetched.etag.orEmpty())
         }
         if (fresh != null || fetched.status == CommunityApi.NOT_MODIFIED || fetched.status == CommunityApi.NOTHING_YET) {
-            preferences.set(FETCHED, today.epochDay)
+            preferences.set(FETCHED, day.epochDay)
         }
     }
 
-    private companion object {
-        val ENABLED = PreferenceKey("community.share", false, { it.toString() }, { it.toBooleanStrictOrNull() })
-        val BODY = PreferenceKey("community.knowledge", "", { it }, { it })
-        val ETAG = PreferenceKey("community.etag", "", { it }, { it })
-        val FETCHED = PreferenceKey("community.fetched", 0L, { it.toString() }, { it.toLongOrNull() })
+    public companion object {
+        public const val CONSENT_VERSION: Long = 1
+        public const val KEEP_MONTHS: Int = 24
+        public const val MIN_REPORTS: Int = 10
+        private val ENABLED = PreferenceKey("community.share", false, { it.toString() }, { it.toBooleanStrictOrNull() })
+        private val CONSENT = PreferenceKey("community.consent", 0L, { it.toString() }, { it.toLongOrNull() })
+        private val SENT = PreferenceKey("community.sent", 0L, { it.toString() }, { it.toLongOrNull() })
+        private val FETCHED = PreferenceKey("community.fetched", 0L, { it.toString() }, { it.toLongOrNull() })
+        private val BODY = PreferenceKey("community.knowledge", "", { it }, { it })
+        private val ETAG = PreferenceKey("community.etag", "", { it }, { it })
+        private val LAST_BATCH = PreferenceKey("community.last", "", { it }, { it })
     }
 }

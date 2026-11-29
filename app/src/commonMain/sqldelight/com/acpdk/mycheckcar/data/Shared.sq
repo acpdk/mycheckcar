@@ -20,3 +20,12 @@ UPDATE shared_report SET payload = ?, sent = 0 WHERE key = ?;
 
 markSent:
 UPDATE shared_report SET sent = 1, sent_month = ? WHERE key = ?;
+
+deleteAll:
+DELETE FROM shared_report;
+
+deletePending:
+DELETE FROM shared_report WHERE sent = 0;
+
+countPending:
+SELECT COUNT(*) FROM shared_report WHERE sent = 0;

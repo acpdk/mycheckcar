@@ -4,6 +4,7 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.acpdk.mycheckcar.AppDatabase
+import com.acpdk.mycheckcar.car.Csv
 import com.acpdk.mycheckcar.car.Day
 import com.acpdk.mycheckcar.car.Due
 import com.acpdk.mycheckcar.car.Entry
@@ -21,6 +22,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.CoroutineContext
@@ -109,6 +111,36 @@ public class GarageStore(
                 vehicles.delete(id.value)
             }
         }
+
+    public suspend fun import(rows: List<Csv.Row>): Int {
+        val known = allVehicles.first().toMutableList()
+        val existing = allEntries.first().map(::fingerprint).toMutableSet()
+        var added = 0
+        rows.forEach { (vehicle, entry) ->
+            val id =
+                known.firstOrNull { it.name == vehicle.name && it.plate == vehicle.plate }?.id
+                    ?: save(vehicle.copy(id = VehicleId(NEW))).also { known += vehicle.copy(id = it) }
+            val imported = entry.copy(id = EntryId(NEW), vehicle = id)
+            if (existing.add(fingerprint(imported))) {
+                save(imported)
+                added++
+            }
+        }
+        return added
+    }
+
+    public suspend fun deleteAll(): Unit =
+        withContext(io) {
+            vehicles.transaction {
+                entries.deleteAll()
+                reminders.deleteAll()
+                vehicles.deleteAll()
+            }
+            preferences.set(SELECTED, 0L)
+        }
+
+    private fun fingerprint(entry: Entry) =
+        listOf(entry.vehicle.value, entry.day.epochDay, entry.kind, entry.odometer, entry.cents, entry.volume)
 
     public suspend fun save(entry: Entry): EntryId =
         withContext(io) {

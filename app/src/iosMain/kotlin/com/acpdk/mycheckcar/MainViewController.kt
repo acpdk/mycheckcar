@@ -12,6 +12,7 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSTimeZone
 import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.Foundation.NSUserDomainMask
 import platform.Foundation.localTimeZone
 import platform.Foundation.timeIntervalSince1970
@@ -39,6 +40,7 @@ private fun iosGraph(): AppGraph {
         Preferences.at(supportDirectory() + "/" + PREFERENCES),
         AppInfo(id, info(bundle, "CFBundleShortVersionString").orEmpty(), "${device.systemName} ${device.systemVersion}; ${device.model}"),
         IosSharing(),
+        IosFiles(),
         IosNotifier(),
         ProductConfig.COMMUNITY_URL.takeIf { it.isNotEmpty() }?.let(::IosCommunityApi),
         ::today,
@@ -57,6 +59,7 @@ private fun info(bundle: NSBundle, key: String): String? = (bundle.objectForInfo
 private fun supportDirectory(): String {
     val files = NSFileManager.defaultManager
     val url: NSURL? = files.URLForDirectory(NSApplicationSupportDirectory, NSUserDomainMask, null, true, null)
+    url?.setResourceValue(true, forKey = NSURLIsExcludedFromBackupKey, error = null)
     return requireNotNull(url?.path) { "Application Support is unavailable" }
 }
 

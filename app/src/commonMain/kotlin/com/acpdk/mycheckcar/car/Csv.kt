@@ -17,6 +17,8 @@ public object Csv {
             "full_tank",
             "missed_previous",
             "note",
+            "year",
+            "fuel",
         )
 
     public fun export(vehicles: List<Vehicle>, entries: List<Entry>): String {
@@ -44,6 +46,8 @@ public object Csv {
             if (entry.kind == EntryKind.Refuel) entry.fullTank.toString() else "",
             if (entry.kind == EntryKind.Refuel) entry.missedPrevious.toString() else "",
             entry.note,
+            vehicle.year?.toString().orEmpty(),
+            vehicle.fuel.id,
         )
 
     public fun quote(field: String): String {
@@ -51,6 +55,104 @@ public object Csv {
         return if (safe.any { it in QUOTED }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
     }
 
+    public data class Row(val vehicle: Vehicle, val entry: Entry)
+
+    public class Invalid(public val line: Int) : Exception("Invalid CSV line $line")
+
+    public fun import(text: String): List<Row> {
+        val records = Records(text.removePrefix("\uFEFF")).all()
+        val header = records.firstOrNull()?.map { it.trim() }.orEmpty()
+        if (!header.containsAll(REQUIRED)) throw Invalid(1)
+        val at = header.withIndex().associate { (index, name) -> name to index }
+        return records.drop(1).withIndex().filterNot { (_, fields) -> fields.all { it.isBlank() } }.map { (index, fields) ->
+            val line = index + 2
+            row(line) { name -> at[name]?.let { fields.getOrNull(it) }?.let(::unquote).orEmpty() }
+        }
+    }
+
+    private fun row(line: Int, field: (String) -> String): Row {
+        fun <T> need(value: T?): T = value ?: throw Invalid(line)
+        val kind = need(EntryKind.entries.firstOrNull { it.id == field("kind") })
+        val refuel = kind == EntryKind.Refuel
+        val vehicle =
+            Vehicle(
+                VehicleId(0),
+                need(field("vehicle").ifBlank { null }),
+                field("make"),
+                field("model"),
+                field("year").toIntOrNull(),
+                field("plate"),
+                Fuel.of(field("fuel")),
+                field("currency").ifBlank { "EUR" },
+                false,
+            )
+        val entry =
+            Entry(
+                EntryId(0),
+                vehicle.id,
+                kind,
+                need(Day.parse(field("date"))),
+                field("odometer_km").ifBlank { null }?.let { need(it.toLongOrNull()) },
+                need(Numbers.parse(field("amount"), 2)),
+                field("category").ifBlank { null }?.takeUnless { refuel },
+                field("note"),
+                field("volume").ifBlank { null }?.let { need(Numbers.parse(it, VOLUME_PLACES)) }?.takeIf { refuel },
+                !refuel || field("full_tank") != "false",
+                refuel && field("missed_previous") == "true",
+            )
+        return Row(vehicle, entry)
+    }
+
+    private fun unquote(field: String): String =
+        if (field.length > 1 && field[0] == '\'' && field[1] in FORMULA) field.substring(1) else field
+
+    private class Records(private val text: String) {
+        private val records = mutableListOf<List<String>>()
+        private var fields = mutableListOf<String>()
+        private val field = StringBuilder()
+        private var quoted = false
+        private var index = 0
+
+        fun all(): List<List<String>> {
+            while (index < text.length) {
+                if (quoted) inQuotes(text[index]) else outside(text[index])
+                index++
+            }
+            if (field.isNotEmpty() || fields.isNotEmpty()) end()
+            return records
+        }
+
+        private fun inQuotes(char: Char) {
+            when {
+                char == '"' && text.getOrNull(index + 1) == '"' -> field.append('"').also { index++ }
+                char == '"' -> quoted = false
+                else -> field.append(char)
+            }
+        }
+
+        private fun outside(char: Char) {
+            when (char) {
+                '"' -> quoted = true
+                ',' -> fields += field.toString().also { field.clear() }
+                '\r' -> {
+                    if (text.getOrNull(index + 1) == '\n') index++
+                    end()
+                }
+                '\n' -> end()
+                else -> field.append(char)
+            }
+        }
+
+        private fun end() {
+            fields += field.toString()
+            field.clear()
+            records += fields
+            fields = mutableListOf()
+        }
+    }
+
+    private const val VOLUME_PLACES = 3
+    private val REQUIRED = listOf("vehicle", "date", "kind", "amount")
     private val FORMULA = setOf('=', '+', '-', '@', '\t', '\r')
     private val QUOTED = setOf(',', '"', '\n', '\r')
 }

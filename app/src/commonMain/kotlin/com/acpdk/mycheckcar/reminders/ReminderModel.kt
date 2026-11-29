@@ -32,7 +32,11 @@ internal data class ReminderForm(
     val saving: Boolean = false,
 )
 
-internal class ReminderModel(private val store: GarageStore, id: ReminderId?) : ViewModel() {
+internal class ReminderModel(
+    private val store: GarageStore,
+    id: ReminderId?,
+    private val dated: suspend () -> Unit = {},
+) : ViewModel() {
     private val current = MutableStateFlow(ReminderForm(id))
     val state: StateFlow<ReminderForm> = current.asStateFlow()
 
@@ -95,6 +99,7 @@ internal class ReminderModel(private val store: GarageStore, id: ReminderId?) : 
             )
         viewModelScope.launch {
             store.save(reminder)
+            if (reminder.dueDay != null) runCatching { dated() }
             then()
         }
     }

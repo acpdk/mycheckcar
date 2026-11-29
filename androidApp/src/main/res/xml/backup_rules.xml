@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<full-backup-content>
-    <include domain="database" path="app.db" />
-    <include domain="file" path="app.preferences_pb" />
-</full-backup-content>

@@ -4,9 +4,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.onAllNodesWithText
-import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -30,6 +28,7 @@ import com.acpdk.mycheckcar.community.KNOWLEDGE
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.messages.ProductEn
 import com.acpdk.mycheckcar.messages.ProductEs
+import com.acpdk.mycheckcar.messages.ProductMessages
 import dev.acpdk.core.i18n.LanguageChoice
 import dev.acpdk.core.shell.ShellPreferences
 import dev.acpdk.kit.Tema
@@ -82,25 +81,37 @@ class ScreenshotTest {
                     onRoot().captureRoboImage("screenshots/$name-community.png")
                 }
             }
-            onNodeWithContentDescription(words.settings).performClick()
-            settle()
-            onRoot().captureRoboImage("screenshots/$name-settings.png")
-            onNodeWithText(m.communityShare).performScrollTo().performClick()
-            settle()
-            onNodeWithText(m.communityShare).performClick()
-            settle()
-            onAllNodes(isRoot()).onLast().captureRoboImage("screenshots/$name-consent.png")
-            onNodeWithText(m.communityConfirm).performClick()
-            settle()
-            onNodeWithText(words.supporters).performScrollTo().performClick()
-            settle()
-            onRoot().captureRoboImage("screenshots/$name-supporters.png")
-            onNodeWithContentDescription(words.back).performClick()
-            settle()
-            onNodeWithText(words.about).performScrollTo().performClick()
-            settle()
-            onRoot().captureRoboImage("screenshots/$name-about.png")
+            settings(name, m, words)
         }
+
+    private fun SkikoComposeUiTest.settings(name: String, m: ProductMessages, words: Words) {
+        onNodeWithContentDescription(words.settings).performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-settings.png")
+        onNodeWithText(m.communityShare).performScrollTo().performClick()
+        settle()
+        onNodeWithText(m.communityShare).performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-consent.png")
+        onNodeWithText(m.shareAccept).performScrollTo().performClick()
+        settle()
+        onNodeWithText(m.sharedData).performScrollTo().performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-shared.png")
+        onNodeWithContentDescription(words.back).performClick()
+        settle()
+        onNodeWithText(m.dataDelete).performScrollTo()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-data.png")
+        onNodeWithText(words.supporters).performScrollTo().performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-supporters.png")
+        onNodeWithContentDescription(words.back).performClick()
+        settle()
+        onNodeWithText(words.about).performScrollTo().performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-about.png")
+    }
 
     private suspend fun fill(store: GarageStore) {
         val car = store.save(Vehicle(VehicleId(GarageStore.NEW), "León", "Seat", "Leon", 2016, "1234 KLM", Fuel.Diesel, "EUR", false))

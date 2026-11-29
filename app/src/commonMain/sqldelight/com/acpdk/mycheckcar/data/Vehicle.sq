@@ -28,3 +28,6 @@ UPDATE vehicle SET name = ?, make = ?, model = ?, year = ?, plate = ?, fuel = ?,
 
 delete:
 DELETE FROM vehicle WHERE id = ?;
+
+deleteAll:
+DELETE FROM vehicle;
