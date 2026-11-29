@@ -41,6 +41,8 @@ public class GarageStore(
 
     public val allEntries: Flow<List<Entry>> = entries.all(::entry).asFlow().mapToList(io)
 
+    public val allReminders: Flow<List<Reminder>> = reminders.all(::reminder).asFlow().mapToList(io)
+
     public val current: Flow<Vehicle?> =
         combine(allVehicles, preferences.value(SELECTED)) { list, selected ->
             val active = list.filterNot { it.archived }

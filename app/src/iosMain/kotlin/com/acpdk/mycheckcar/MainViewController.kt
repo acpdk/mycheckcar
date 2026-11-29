@@ -17,10 +17,16 @@ import platform.Foundation.localTimeZone
 import platform.Foundation.timeIntervalSince1970
 import platform.UIKit.UIDevice
 import platform.UIKit.UIViewController
+import platform.UserNotifications.UNUserNotificationCenter
 
 private val graph: AppGraph by lazy { iosGraph() }
 
-public fun mainViewController(): UIViewController = ComposeUIViewController { App(graph) }
+private val taps = NotificationTaps { graph.openLink(it) }
+
+public fun mainViewController(): UIViewController {
+    UNUserNotificationCenter.currentNotificationCenter().delegate = taps
+    return ComposeUIViewController { App(graph) }
+}
 
 public fun openLink(uri: String): Boolean = graph.openLink(uri)
 
@@ -33,6 +39,7 @@ private fun iosGraph(): AppGraph {
         Preferences.at(supportDirectory() + "/" + PREFERENCES),
         AppInfo(id, info(bundle, "CFBundleShortVersionString").orEmpty(), "${device.systemName} ${device.systemVersion}; ${device.model}"),
         IosSharing(),
+        IosNotifier(),
         ::today,
     )
 }

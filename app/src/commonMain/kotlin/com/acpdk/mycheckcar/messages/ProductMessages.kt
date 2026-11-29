@@ -1,5 +1,6 @@
 package com.acpdk.mycheckcar.messages
 
+import com.acpdk.mycheckcar.car.AlertKind
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
@@ -87,6 +88,10 @@ internal interface ProductMessages {
     val reminderNumberInvalid: String
     val remindersEmptyTitle: String
     val remindersEmptyText: String
+    val notifyTitle: String
+    val notifyReminders: String
+    val notifyHint: String
+    val notifyBlocked: String
 
     val statsEmptyTitle: String
     val statsEmptyText: String
@@ -144,4 +149,6 @@ internal interface ProductMessages {
     fun statsEntries(count: Int): String
 
     fun tier(tier: Int): String
+
+    fun alert(kind: AlertKind, vehicle: String): String
 }

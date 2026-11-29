@@ -2,6 +2,8 @@ package com.acpdk.mycheckcar
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.acpdk.mycheckcar.reminders.Notice
+import com.acpdk.mycheckcar.reminders.Notifier
 import dev.acpdk.core.AppInfo
 import dev.acpdk.core.platform.Sharing
 import dev.acpdk.core.storage.Preferences
@@ -21,5 +23,22 @@ class SharedFiles : Sharing {
 
 const val TODAY = 20_786L
 
-fun testGraph(driver: SqlDriver = memoryDriver(), sharing: Sharing = SharedFiles()): AppGraph =
-    AppGraph(driver, memoryPreferences(), AppInfo("com.acpdk.mycheckcar", "0.1.0", "Test"), sharing) { TODAY }
+class ScheduledNotices(var allowed: Boolean = true) : Notifier {
+    var notices: List<Notice> = emptyList()
+    var channel: String = ""
+
+    override suspend fun allowed(): Boolean = allowed
+
+    override suspend fun allow(): Boolean = allowed
+
+    override fun schedule(channel: String, notices: List<Notice>) {
+        this.channel = channel
+        this.notices = notices
+    }
+}
+
+fun testGraph(
+    driver: SqlDriver = memoryDriver(),
+    sharing: Sharing = SharedFiles(),
+    notifier: Notifier = ScheduledNotices(),
+): AppGraph = AppGraph(driver, memoryPreferences(), AppInfo("com.acpdk.mycheckcar", "0.1.0", "Test"), sharing, notifier) { TODAY }

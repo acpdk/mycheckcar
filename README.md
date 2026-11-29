@@ -9,7 +9,7 @@ Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin M
 - **Garage.** Several vehicles with make, model, year, plate, fuel (petrol, diesel, hybrid, plug-in hybrid, electric, LPG, CNG) and currency. Archive a sold car without losing its history.
 - **Log.** One timeline per vehicle with three kinds of entry: fill-up (litres or kWh, full tank, missed previous fill-up), service (18 types, from oil change to timing belt and inspection) and expense (insurance, tax, parking, tolls, washing, fines, financing, accessories, other). Deleting an entry can be undone.
 - **Statistics.** Total spent and spent by type, average and last consumption measured between full tanks (a missed fill-up resets the segment instead of skewing it), distance, cost per km and fuel cost per km, and the last six months as a chart.
-- **Reminders.** By date, by odometer or both, optionally repeating every N months or km. Saving a service of the same type reschedules the reminder from that service. Reminders due within 30 days or 1,000 km show on the log.
+- **Reminders.** By date, by odometer or both, optionally repeating every N months or km. Saving a service of the same type reschedules the reminder from that service. Reminders due within 30 days or 1,000 km show on the log. Optional notifications (Settings) arrive a week before a dated reminder and on the day, at 9:00, and open the reminders; they are rescheduled after a reboot or a time change.
 - **Your data.** Export every vehicle and entry to CSV (UTF-8, safe against spreadsheet formulas). The database and preferences are included in the system backup and device transfer, encrypted end to end where the platform supports it.
 - **Supporters.** A page in Settings with the Patreon link and the names of the supporters who want to be listed.
 - English and Spanish, light and dark, decimal comma or point by language.
@@ -74,7 +74,7 @@ On Linux the iOS sources compile to klibs (`kotlin.native.enableKlibsCrossCompil
 ## Next
 
 - Opt-in anonymous sharing with `mycheckcar-server`: real-world consumption and cost per km for the same model, typical service intervals and prices, with k-anonymity and no identifiers.
-- Local notifications for reminders, CSV import, custom categories, miles and gallons.
+- CSV import, custom categories, miles and gallons.
 - Final legal URLs in `product.properties` and the Patreon URL in `support/Supporters.kt`.
 
 ## Licence

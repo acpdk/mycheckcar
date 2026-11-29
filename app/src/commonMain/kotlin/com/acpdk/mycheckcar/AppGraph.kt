@@ -6,6 +6,7 @@ import com.acpdk.mycheckcar.car.Day
 import com.acpdk.mycheckcar.garage.GarageFeature
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.log.LogFeature
+import com.acpdk.mycheckcar.reminders.Notifier
 import com.acpdk.mycheckcar.reminders.RemindersFeature
 import com.acpdk.mycheckcar.stats.StatsFeature
 import com.acpdk.mycheckcar.support.SupportFeature
@@ -23,6 +24,7 @@ public class AppGraph(
     public val preferences: Preferences,
     public val info: AppInfo,
     sharing: Sharing,
+    notifier: Notifier,
     today: () -> Long,
 ) {
     public val links: Links = Links()
@@ -36,7 +38,7 @@ public class AppGraph(
             listOf(
                 LogFeature(store),
                 StatsFeature(store),
-                RemindersFeature(store),
+                RemindersFeature(store, preferences, notifier),
                 GarageFeature(store),
                 SupportFeature(),
                 BackupFeature(store, sharing),

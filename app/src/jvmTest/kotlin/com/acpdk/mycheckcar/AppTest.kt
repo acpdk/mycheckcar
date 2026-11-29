@@ -1,5 +1,12 @@
 package com.acpdk.mycheckcar
 
+import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Reminder
+import com.acpdk.mycheckcar.car.ReminderId
+import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Vehicle
+import com.acpdk.mycheckcar.car.VehicleId
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
@@ -15,6 +22,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
@@ -92,6 +100,39 @@ class AppTest {
             waitForText("Export to CSV")
             onNodeWithText("Export to CSV").performScrollTo().performClick()
             waitFor { sharing.files.containsKey("mycheckcar-2026-11-29.csv") }
+        }
+
+    @Test
+    fun turningOnNotificationsSchedulesTheDatedReminders() =
+        runComposeUiTest {
+            val notifier = ScheduledNotices()
+            val graph = testGraph(notifier = notifier)
+            runBlocking {
+                val car = graph.store.save(Vehicle(VehicleId(0), "León", "Seat", "León", null, "", Fuel.Petrol, "EUR", false))
+                graph.store.save(Reminder(ReminderId(0), car, "ITV", ServiceType.Inspection, Day(TODAY + 13), null, null, null))
+            }
+            setContent { Resumed { App(graph) } }
+            waitForText("ITV: in 13 days")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Reminder notifications")
+            onNodeWithText("Reminder notifications").performClick()
+            waitFor { notifier.notices.size == 2 }
+            assertEquals(listOf("León · due in a week", "León · due today"), notifier.notices.map { it.body })
+            assertEquals("Reminders", notifier.channel)
+            onNodeWithText("Reminder notifications").performClick()
+            waitFor { notifier.notices.isEmpty() }
+        }
+
+    @Test
+    fun blockedNotificationsStayOffAndSayWhy() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph(notifier = ScheduledNotices(allowed = false))) } }
+            waitForText("Start with your vehicle")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Reminder notifications")
+            mainClock.autoAdvance = false
+            onNodeWithText("Reminder notifications").performClick()
+            waitForText("Notifications are blocked for MyCheckCar. Allow them in the system settings.")
         }
 
     private companion object {
