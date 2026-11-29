@@ -43,6 +43,8 @@ public data class Entry(
     val expense: ExpenseType? get() = if (kind == EntryKind.Expense) ExpenseType.of(category) else null
 
     val income: IncomeType? get() = if (kind == EntryKind.Income) IncomeType.of(category) else null
+
+    val custom: Long? get() = Category.idOf(category)
 }
 
 public data class Reminder(
@@ -54,4 +56,5 @@ public data class Reminder(
     val dueOdometer: Long?,
     val everyMonths: Int?,
     val everyKm: Long?,
+    val expense: ExpenseType? = null,
 )

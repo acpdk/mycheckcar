@@ -64,6 +64,15 @@ internal interface ProductMessages {
     val entryAmountInvalid: String
     val entryFullTank: String
     val entryCharge: String
+    val categories: String
+    val categoriesHint: String
+    val categoriesEmpty: String
+    val categoryNew: String
+    val categoryName: String
+    val categoryRename: String
+    val categoryDelete: String
+    val categoryDeleteTitle: String
+    val categoryDeleteText: String
     val entryIncome: String
     val entryIncomeType: String
     val vehicleWork: String

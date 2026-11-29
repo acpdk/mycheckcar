@@ -10,11 +10,14 @@ import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.messages.productMessages
 import dev.acpdk.core.Feature
+import dev.acpdk.core.SettingsSlot
 import dev.acpdk.core.View
 import dev.acpdk.core.links.Link
 import dev.acpdk.core.navigation.Navigator
 import dev.acpdk.core.navigation.Route
 import dev.acpdk.kit.DkIcons
+import dev.acpdk.kit.Group
+import dev.acpdk.kit.linkRow
 
 public class LogFeature(private val store: GarageStore) : Feature {
     override val views: List<View> = listOf(View(LogRoute, DkIcons.Archive) { label() })
@@ -30,6 +33,7 @@ public class LogFeature(private val store: GarageStore) : Feature {
         composable<LogRoute> {
             LogScreen(viewModel { LogModel(store) }, navigator)
         }
+        composable<CategoriesRoute> { CategoriesScreen(store, navigator) }
         composable<EntryRoute> { entry ->
             val route = entry.toRoute<EntryRoute>()
             val decimal = productMessages().decimal
@@ -40,6 +44,15 @@ public class LogFeature(private val store: GarageStore) : Feature {
                 store::restore,
                 navigator,
             )
+        }
+    }
+
+    @Composable
+    override fun Settings(slot: SettingsSlot, navigator: Navigator) {
+        if (slot != SettingsSlot.Data) return
+        val m = productMessages()
+        Group(hint = m.categoriesHint) {
+            linkRow(m.categories, icon = DkIcons.Folder) { navigator.open(CategoriesRoute) }
         }
     }
 

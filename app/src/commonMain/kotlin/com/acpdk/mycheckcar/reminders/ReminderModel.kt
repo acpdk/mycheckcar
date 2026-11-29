@@ -3,10 +3,14 @@ package com.acpdk.mycheckcar.reminders
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.ExpenseType
+import com.acpdk.mycheckcar.car.Interval
 import com.acpdk.mycheckcar.car.Numbers
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Stats
+import com.acpdk.mycheckcar.car.Templates
 import com.acpdk.mycheckcar.car.VehicleId
 import com.acpdk.mycheckcar.garage.GarageStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -23,6 +27,8 @@ internal data class ReminderForm(
     val vehicle: VehicleId? = null,
     val title: String = "",
     val service: ServiceType? = null,
+    val expense: ExpenseType? = null,
+    val autoTitle: String = "",
     val dueDate: String = "",
     val dueOdometer: String = "",
     val everyMonths: String = "",
@@ -50,6 +56,7 @@ internal class ReminderModel(
                     vehicle = vehicle,
                     title = existing?.title.orEmpty(),
                     service = existing?.service,
+                    expense = existing?.expense,
                     dueDate = existing?.dueDay?.iso().orEmpty(),
                     dueOdometer = existing?.dueOdometer?.toString().orEmpty(),
                     everyMonths = existing?.everyMonths?.toString().orEmpty(),
@@ -61,8 +68,28 @@ internal class ReminderModel(
 
     fun edit(change: (ReminderForm) -> ReminderForm) = current.update { change(it).copy(problems = emptySet()) }
 
-    fun pick(service: ServiceType?, title: String) =
-        edit { form -> form.copy(service = service, title = if (form.title.isBlank() && service != null) title else form.title) }
+    fun pick(service: ServiceType?, expense: ExpenseType?, title: String) {
+        viewModelScope.launch {
+            val form = current.value
+            val interval = service?.let(Templates.services::get) ?: expense?.let(Templates.expenses::get) ?: Interval(null, null)
+            val history = form.vehicle?.let { store.entriesOf(it).first() }.orEmpty()
+            val last = history.filter { it.service == service && it.expense == expense }.maxByOrNull { it.day }
+            val from = last?.day ?: store.today()
+            val odometer = last?.odometer ?: Stats.odometer(history)
+            edit {
+                it.copy(
+                    service = service,
+                    expense = expense,
+                    title = if (it.title.isBlank() || it.title == it.autoTitle) title else it.title,
+                    autoTitle = title,
+                    everyMonths = it.everyMonths.ifBlank { interval.months?.toString().orEmpty() },
+                    everyKm = it.everyKm.ifBlank { interval.km?.toString().orEmpty() },
+                    dueDate = it.dueDate.ifBlank { interval.months?.let { months -> from.plusMonths(months).iso() }.orEmpty() },
+                    dueOdometer = it.dueOdometer.ifBlank { interval.km?.let { km -> odometer?.plus(km)?.toString() }.orEmpty() },
+                )
+            }
+        }
+    }
 
     fun save(then: () -> Unit) {
         val form = current.value
@@ -92,6 +119,7 @@ internal class ReminderModel(
                 vehicle = vehicle,
                 title = form.title.trim(),
                 service = form.service,
+                expense = form.expense,
                 dueDay = day as? Day,
                 dueOdometer = odometer as? Long,
                 everyMonths = months as? Int,

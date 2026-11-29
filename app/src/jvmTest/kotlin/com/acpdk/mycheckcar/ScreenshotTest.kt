@@ -4,7 +4,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -87,9 +89,27 @@ class ScreenshotTest {
                     onRoot().captureRoboImage("screenshots/$name-community.png")
                 }
             }
+            templates(name, m, words)
             electric(name, m, words)
             settings(name, m, words)
         }
+
+    private fun SkikoComposeUiTest.templates(name: String, m: ProductMessages, words: Words) {
+        onNodeWithContentDescription(words.menu).performClick()
+        settle()
+        onNodeWithText(words.reminders).performClick()
+        settle()
+        onNodeWithText(m.reminderNew).performClick()
+        settle()
+        onNodeWithText(m.reminderService).performClick()
+        settle()
+        onAllNodes(isRoot()).onLast().captureRoboImage("screenshots/$name-topics.png")
+        onAllNodesWithText(m.service(ServiceType.OilChange)).onFirst().performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-template.png")
+        onNodeWithContentDescription(words.back).performClick()
+        settle()
+    }
 
     private fun SkikoComposeUiTest.electric(name: String, m: ProductMessages, words: Words) {
         listOf(words.stats to "electric", m.log to "charges").forEach { (view, file) ->

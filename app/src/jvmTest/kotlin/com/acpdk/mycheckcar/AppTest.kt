@@ -259,6 +259,32 @@ class AppTest {
             waitForText("Balance")
         }
 
+    @Test
+    fun aReminderTemplateFillsTheUsualIntervalFromTheLastService() =
+        runComposeUiTest {
+            val graph = testGraph()
+            runBlocking {
+                val car = graph.store.save(Vehicle(VehicleId(0), "León", "Seat", "Leon", 2016, "", Fuel.Diesel, "EUR", false))
+                val day = Day.of(2026, 9, 14)
+                val oil = Entry(EntryId(0), car, EntryKind.Service, day, 60_400, 18_900, "oil_change", "", null, true, false)
+                graph.store.save(oil)
+            }
+            setContent { Resumed { App(graph) } }
+            waitForText("Oil change")
+            onNodeWithContentDescription("Menu").performClick()
+            waitForText("Reminders")
+            onNodeWithText("Reminders").performClick()
+            waitForText("New reminder")
+            onNodeWithText("New reminder").performClick()
+            waitForText("What is it?")
+            onNodeWithText("What is it?").performClick()
+            waitForText("Oil change")
+            onAllNodesWithText("Oil change").onFirst().performClick()
+            waitForText("2027-09-14")
+            waitForText("75400")
+            waitForText("15000")
+        }
+
     private companion object {
         const val TIMEOUT = 15_000L
         const val POLL = 50L

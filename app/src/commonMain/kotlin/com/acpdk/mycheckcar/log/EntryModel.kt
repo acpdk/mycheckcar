@@ -40,6 +40,7 @@ internal data class EntryForm(
     val service: ServiceType = ServiceType.OilChange,
     val expense: ExpenseType = ExpenseType.Insurance,
     val income: IncomeType = IncomeType.Rides,
+    val custom: String? = null,
     val note: String = "",
     val loading: Boolean = true,
     val problems: Set<EntryProblem> = emptySet(),
@@ -84,9 +85,19 @@ internal class EntryModel(
                     service = existing?.service ?: ServiceType.OilChange,
                     expense = existing?.expense ?: ExpenseType.Insurance,
                     income = existing?.income ?: IncomeType.Rides,
+                    custom = existing?.category?.takeIf { existing.custom != null },
                     note = existing?.note.orEmpty(),
                     loading = false,
                 )
+        }
+    }
+
+    val categories = store.categories
+
+    fun addCategory(name: String) {
+        viewModelScope.launch {
+            val category = store.addCategory(current.value.kind, name)
+            edit { it.copy(custom = category.key) }
         }
     }
 
@@ -138,8 +149,8 @@ internal class EntryModel(
             category =
                 when (form.kind) {
                     EntryKind.Refuel -> null
-                    EntryKind.Service -> form.service.id
-                    EntryKind.Expense -> form.expense.id
+                    EntryKind.Service -> form.custom ?: form.service.id
+                    EntryKind.Expense -> form.custom ?: form.expense.id
                     EntryKind.Income -> form.income.id
                 },
             note = form.note.trim(),

@@ -24,14 +24,21 @@ internal data class LogState(
     val entries: List<Entry>,
     val due: List<DueReminder>,
     val today: Day,
+    val names: Map<String, String> = emptyMap(),
 )
 
 internal class LogModel(private val store: GarageStore) : ViewModel() {
     val state: StateFlow<Load<LogState>> =
-        combine(store.allVehicles, store.current, store.currentEntries, store.currentReminders) { vehicles, current, entries, reminders ->
+        combine(
+            store.allVehicles,
+            store.current,
+            store.currentEntries,
+            store.currentReminders,
+            store.categories,
+        ) { vehicles, current, entries, reminders, categories ->
             val today = store.today()
             val due = Due.sorted(reminders, today, Stats.odometer(entries)).filter { it.urgency != Urgency.Later }
-            Load.Ready(LogState(vehicles, current, entries, due, today))
+            Load.Ready(LogState(vehicles, current, entries, due, today, categories.associate { it.key to it.name }))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), Load.Loading)
 
     fun select(id: VehicleId) {

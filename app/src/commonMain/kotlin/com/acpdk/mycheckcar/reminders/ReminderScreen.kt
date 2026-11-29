@@ -5,7 +5,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.text.input.KeyboardType
+import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Templates
 import com.acpdk.mycheckcar.messages.productMessages
 import dev.acpdk.core.navigation.Navigator
 import dev.acpdk.kit.Banner
@@ -33,11 +35,18 @@ internal fun ReminderScreen(model: ReminderModel, navigator: Navigator) {
         } else {
             val number = KeyboardOptions(keyboardType = KeyboardType.Number)
             Group {
+                val topics =
+                    listOf<Pair<Any?, String>>(null to m.reminderServiceNone) +
+                        ServiceType.entries.map { it to m.service(it) } +
+                        Templates.expenses.keys.map { it to m.expense(it) }
                 selectRow(
                     m.reminderService,
-                    listOf<ServiceType?>(null).map { it to m.reminderServiceNone } + ServiceType.entries.map { it to m.service(it) },
-                    form.service,
-                    { value -> model.pick(value, value?.let(m::service).orEmpty()) },
+                    topics,
+                    form.service ?: form.expense,
+                    { value ->
+                        val label = topics.first { it.first == value }.second
+                        model.pick(value as? ServiceType, value as? ExpenseType, if (value == null) "" else label)
+                    },
                     small = m.reminderServiceHint,
                 )
             }
