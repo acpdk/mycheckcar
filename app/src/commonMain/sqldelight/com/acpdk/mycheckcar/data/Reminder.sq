@@ -6,25 +6,26 @@ CREATE TABLE reminder (
     due_day INTEGER,
     due_odometer INTEGER,
     every_months INTEGER,
-    every_km INTEGER
+    every_km INTEGER,
+    expense TEXT
 );
 
 CREATE INDEX reminder_vehicle ON reminder(vehicle_id);
 
 forVehicle:
-SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder WHERE vehicle_id = ?;
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km, expense FROM reminder WHERE vehicle_id = ?;
 
 byId:
-SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder WHERE id = ?;
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km, expense FROM reminder WHERE id = ?;
 
 forService:
-SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder WHERE vehicle_id = ? AND service = ?;
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km, expense FROM reminder WHERE vehicle_id = ? AND service = ?;
 
 insert:
-INSERT INTO reminder(vehicle_id, title, service, due_day, due_odometer, every_months, every_km) VALUES (?, ?, ?, ?, ?, ?, ?);
+INSERT INTO reminder(vehicle_id, title, service, due_day, due_odometer, every_months, every_km, expense) VALUES (?, ?, ?, ?, ?, ?, ?, ?);
 
 update:
-UPDATE reminder SET title = ?, service = ?, due_day = ?, due_odometer = ?, every_months = ?, every_km = ? WHERE id = ?;
+UPDATE reminder SET title = ?, service = ?, due_day = ?, due_odometer = ?, every_months = ?, every_km = ?, expense = ? WHERE id = ?;
 
 reschedule:
 UPDATE reminder SET due_day = ?, due_odometer = ? WHERE id = ?;
@@ -36,7 +37,10 @@ deleteForVehicle:
 DELETE FROM reminder WHERE vehicle_id = ?;
 
 all:
-SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder ORDER BY due_day;
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km, expense FROM reminder ORDER BY due_day;
 
 deleteAll:
 DELETE FROM reminder;
+
+forExpense:
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km, expense FROM reminder WHERE vehicle_id = ? AND expense = ?;

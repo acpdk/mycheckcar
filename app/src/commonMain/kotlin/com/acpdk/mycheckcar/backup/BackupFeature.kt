@@ -86,7 +86,7 @@ public class BackupFeature(
     }
 
     private suspend fun export() {
-        val csv = Csv.export(store.allVehicles.first(), store.allEntries.first())
+        val csv = Csv.export(store.allVehicles.first(), store.allEntries.first(), store.categories.first())
         val name = "mycheckcar-${store.today().iso()}.csv"
         sharing.share(name, "text/csv", BOM + csv.encodeToByteArray())
     }

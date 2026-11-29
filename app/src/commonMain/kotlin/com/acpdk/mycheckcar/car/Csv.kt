@@ -22,16 +22,19 @@ public object Csv {
             "electric",
         )
 
-    public fun export(vehicles: List<Vehicle>, entries: List<Entry>): String {
+    public const val CUSTOM: String = "custom:"
+
+    public fun export(vehicles: List<Vehicle>, entries: List<Entry>, categories: List<Category> = emptyList()): String {
+        val names = categories.associate { it.key to CUSTOM + it.name }
         val byId = vehicles.associateBy { it.id }
         val rows =
             entries
                 .sortedWith(compareBy<Entry>({ it.vehicle.value }, { it.day }, { it.odometer ?: 0L }, { it.id.value }))
-                .mapNotNull { entry -> byId[entry.vehicle]?.let { row(it, entry) } }
+                .mapNotNull { entry -> byId[entry.vehicle]?.let { row(it, entry, names) } }
         return (listOf(HEADER) + rows).joinToString("\r\n", postfix = "\r\n") { fields -> fields.joinToString(",") { quote(it) } }
     }
 
-    private fun row(vehicle: Vehicle, entry: Entry): List<String> =
+    private fun row(vehicle: Vehicle, entry: Entry, names: Map<String, String>): List<String> =
         listOf(
             vehicle.name,
             vehicle.make,
@@ -39,7 +42,7 @@ public object Csv {
             vehicle.plate,
             entry.day.iso(),
             entry.kind.id,
-            entry.category.orEmpty(),
+            entry.category?.let { names[it] ?: it }.orEmpty(),
             entry.odometer?.toString().orEmpty(),
             Numbers.plain(entry.cents, 2),
             vehicle.currency,

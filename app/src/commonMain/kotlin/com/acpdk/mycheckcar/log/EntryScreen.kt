@@ -5,8 +5,12 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import com.acpdk.mycheckcar.car.Category
 import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
@@ -27,6 +31,7 @@ import dev.acpdk.kit.Group
 import dev.acpdk.kit.IconBtn
 import dev.acpdk.kit.Loading
 import dev.acpdk.kit.Page
+import dev.acpdk.kit.PromptSheet
 import dev.acpdk.kit.Seg
 import dev.acpdk.kit.selectRow
 import kotlinx.coroutines.launch
@@ -117,22 +122,22 @@ private fun KindField(model: EntryModel, form: EntryForm, numbers: KeyboardOptio
             )
         }
         EntryKind.Service ->
-            Group {
-                selectRow(
-                    m.entryServiceType,
-                    ServiceType.entries.map { it to m.service(it) },
-                    form.service,
-                    { value -> model.edit { it.copy(service = value) } },
-                )
+            CategoryPicker(
+                model,
+                m.entryServiceType,
+                ServiceType.entries.map { it.id to m.service(it) },
+                form.custom ?: form.service.id,
+            ) { id ->
+                model.edit { it.copy(service = ServiceType.of(id) ?: it.service, custom = null) }
             }
         EntryKind.Expense ->
-            Group {
-                selectRow(
-                    m.entryExpenseType,
-                    ExpenseType.entries.map { it to m.expense(it) },
-                    form.expense,
-                    { value -> model.edit { it.copy(expense = value) } },
-                )
+            CategoryPicker(
+                model,
+                m.entryExpenseType,
+                ExpenseType.entries.map { it.id to m.expense(it) },
+                form.custom ?: form.expense.id,
+            ) { id ->
+                model.edit { it.copy(expense = ExpenseType.of(id) ?: it.expense, custom = null) }
             }
         EntryKind.Income ->
             Group {
@@ -162,3 +167,35 @@ private fun RefuelChecks(model: EntryModel, form: EntryForm) {
         small = m.entryMissedHint,
     )
 }
+
+@Composable
+private fun CategoryPicker(
+    model: EntryModel,
+    label: String,
+    builtIn: List<Pair<String, String>>,
+    selected: String,
+    onBuiltIn: (String) -> Unit,
+) {
+    val m = productMessages()
+    val form by model.state.collectAsState()
+    val categories by model.categories.collectAsState(emptyList())
+    var naming by remember { mutableStateOf(false) }
+    val own = categories.filter { it.kind == form.kind }.map { it.key to it.name }
+    Group {
+        selectRow(
+            label,
+            builtIn + own + (NEW to m.categoryNew),
+            selected,
+            { key ->
+                when {
+                    key == NEW -> naming = true
+                    Category.idOf(key) != null -> model.edit { it.copy(custom = key) }
+                    else -> onBuiltIn(key)
+                }
+            },
+        )
+    }
+    if (naming) PromptSheet(m.categoryNew, m.categoryName, m.save, model::addCategory, { naming = false })
+}
+
+private const val NEW = "new"

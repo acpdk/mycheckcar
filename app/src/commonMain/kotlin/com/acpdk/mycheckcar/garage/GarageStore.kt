@@ -4,12 +4,14 @@ import app.cash.sqldelight.coroutines.asFlow
 import app.cash.sqldelight.coroutines.mapToList
 import app.cash.sqldelight.coroutines.mapToOneOrNull
 import com.acpdk.mycheckcar.AppDatabase
+import com.acpdk.mycheckcar.car.Category
 import com.acpdk.mycheckcar.car.Csv
 import com.acpdk.mycheckcar.car.Day
 import com.acpdk.mycheckcar.car.Due
 import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
@@ -38,10 +40,14 @@ public class GarageStore(
     private val vehicles = database.vehicleQueries
     private val entries = database.entryQueries
     private val reminders = database.reminderQueries
+    private val categoryQueries = database.categoryQueries
 
     public val allVehicles: Flow<List<Vehicle>> = vehicles.all(::vehicle).asFlow().mapToList(io)
 
     public val allEntries: Flow<List<Entry>> = entries.all(::entry).asFlow().mapToList(io)
+
+    public val categories: Flow<List<Category>> =
+        categoryQueries.all { id, kind, name -> Category(id, EntryKind.of(kind), name) }.asFlow().mapToList(io)
 
     public val allReminders: Flow<List<Reminder>> = reminders.all(::reminder).asFlow().mapToList(io)
 
@@ -117,13 +123,14 @@ public class GarageStore(
     public suspend fun import(rows: List<Csv.Row>): Int {
         val known = allVehicles.first().toMutableList()
         val existing = allEntries.first().map(::fingerprint).toMutableSet()
+        val custom = categories.first().toMutableList()
         var added = 0
         rows.forEach { (vehicle, entry) ->
             val id =
                 known.firstOrNull { it.name == vehicle.name && it.plate == vehicle.plate }?.id
                     ?: save(vehicle.copy(id = VehicleId(NEW))).also { known += vehicle.copy(id = it) }
             if (entry.kind == EntryKind.Income) markWork(id, known)
-            val imported = entry.copy(id = EntryId(NEW), vehicle = id)
+            val imported = entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
             if (existing.add(fingerprint(imported))) {
                 save(imported)
                 added++
@@ -132,15 +139,34 @@ public class GarageStore(
         return added
     }
 
+    public suspend fun addCategory(kind: EntryKind, name: String): Category =
+        withContext(io) {
+            categoryQueries.transactionWithResult {
+                categoryQueries.insert(kind.id, name.trim())
+                Category(categoryQueries.lastId().executeAsOne(), kind, name.trim())
+            }
+        }
+
+    public suspend fun rename(category: Category, name: String): Unit = withContext(io) { categoryQueries.rename(name.trim(), category.id) }
+
+    public suspend fun delete(category: Category): Unit = withContext(io) { categoryQueries.delete(category.id) }
+
     public suspend fun deleteAll(): Unit =
         withContext(io) {
             vehicles.transaction {
+                categoryQueries.deleteAll()
                 entries.deleteAll()
                 reminders.deleteAll()
                 vehicles.deleteAll()
             }
             preferences.set(SELECTED, 0L)
         }
+
+    private suspend fun resolve(entry: Entry, custom: MutableList<Category>): String? {
+        val name = entry.category?.takeIf { it.startsWith(Csv.CUSTOM) }?.removePrefix(Csv.CUSTOM)?.trim() ?: return entry.category
+        val found = custom.firstOrNull { it.kind == entry.kind && it.name.equals(name, ignoreCase = true) }
+        return (found ?: addCategory(entry.kind, name).also { custom += it }).key
+    }
 
     private suspend fun markWork(id: VehicleId, known: MutableList<Vehicle>) {
         val index = known.indexOfFirst { it.id == id }
@@ -187,7 +213,7 @@ public class GarageStore(
                         )
                         entry.id
                     }
-                entry.service?.let { reschedule(entry, it) }
+                reschedule(entry)
                 id
             }
         }
@@ -228,6 +254,7 @@ public class GarageStore(
                     reminder.dueOdometer,
                     reminder.everyMonths?.toLong(),
                     reminder.everyKm,
+                    reminder.expense?.id,
                 )
             } else {
                 reminders.update(
@@ -237,6 +264,7 @@ public class GarageStore(
                     reminder.dueOdometer,
                     reminder.everyMonths?.toLong(),
                     reminder.everyKm,
+                    reminder.expense?.id,
                     reminder.id.value,
                 )
             }
@@ -244,8 +272,11 @@ public class GarageStore(
 
     public suspend fun delete(id: ReminderId): Unit = withContext(io) { reminders.delete(id.value) }
 
-    private fun reschedule(done: Entry, service: ServiceType) {
-        reminders.forService(done.vehicle.value, service.id, ::reminder).executeAsList().forEach { reminder ->
+    private fun reschedule(done: Entry) {
+        val due =
+            done.service?.let { reminders.forService(done.vehicle.value, it.id, ::reminder).executeAsList() }
+                ?: done.expense?.let { reminders.forExpense(done.vehicle.value, it.id, ::reminder).executeAsList() }
+        due.orEmpty().forEach { reminder ->
             val next = Due.next(reminder, done)
             if (next.dueDay == null && next.dueOdometer == null) {
                 reminders.delete(reminder.id.value)
@@ -307,6 +338,7 @@ public class GarageStore(
         dueOdometer: Long?,
         everyMonths: Long?,
         everyKm: Long?,
+        expense: String?,
     ) = Reminder(
         ReminderId(id),
         VehicleId(vehicle),
@@ -316,6 +348,7 @@ public class GarageStore(
         dueOdometer,
         everyMonths?.toInt(),
         everyKm,
+        ExpenseType.of(expense),
     )
 
     public companion object {

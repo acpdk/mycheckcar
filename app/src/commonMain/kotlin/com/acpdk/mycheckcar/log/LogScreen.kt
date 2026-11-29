@@ -122,7 +122,7 @@ private fun LogList(
     items(log.entries, key = { it.id.value }) { entry ->
         Panel {
             RowItem(
-                title(entry, m),
+                title(entry, m, log.names),
                 sub = details(entry, f),
                 meta = (if (entry.kind == EntryKind.Income) "+" else "") + f.money(entry.cents, vehicle.currency),
                 onClick = { navigator.open(EntryRoute(id = entry.id.value)) },
@@ -131,8 +131,8 @@ private fun LogList(
     }
 }
 
-internal fun title(entry: Entry, m: ProductMessages): String =
-    when (entry.kind) {
+internal fun title(entry: Entry, m: ProductMessages, names: Map<String, String> = emptyMap()): String =
+    entry.category?.let(names::get) ?: when (entry.kind) {
         EntryKind.Refuel -> if (entry.electric) m.entryCharge else m.entryRefuel
         EntryKind.Service -> entry.service?.let(m::service) ?: m.entryService
         EntryKind.Expense -> entry.expense?.let(m::expense) ?: m.entryExpense

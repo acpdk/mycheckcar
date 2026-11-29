@@ -1,0 +1,23 @@
+CREATE TABLE category (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    kind TEXT NOT NULL,
+    name TEXT NOT NULL
+);
+
+all:
+SELECT id, kind, name FROM category ORDER BY kind, name COLLATE NOCASE;
+
+insert:
+INSERT INTO category(kind, name) VALUES (?, ?);
+
+lastId:
+SELECT last_insert_rowid();
+
+rename:
+UPDATE category SET name = ? WHERE id = ?;
+
+delete:
+DELETE FROM category WHERE id = ?;
+
+deleteAll:
+DELETE FROM category;

@@ -64,6 +64,15 @@ internal object ProductEn : ProductMessages {
     override val entryAmountInvalid = "Enter the amount, for example 45.30."
     override val entryFullTank = "Full tank"
     override val entryCharge = "Charge"
+    override val categories = "Your categories"
+    override val categoriesHint = "Add your own when logging a service or an expense."
+    override val categoriesEmpty = "No categories of your own yet."
+    override val categoryNew = "New category…"
+    override val categoryName = "Name"
+    override val categoryRename = "Rename"
+    override val categoryDelete = "Delete"
+    override val categoryDeleteTitle = "Delete this category?"
+    override val categoryDeleteText = "Its entries keep their amount and show the generic type."
     override val entryIncome = "Income"
     override val entryIncomeType = "Type"
     override val vehicleWork = "I use it for work"
@@ -90,8 +99,10 @@ internal object ProductEn : ProductMessages {
     override val reminderOverdue = "Overdue"
     override val reminderSoon = "Soon"
     override val reminderLater = "Later"
-    override val reminderService = "Service"
-    override val reminderServiceHint = "When you log this service, the reminder moves on by itself."
+    override val reminderService = "What is it?"
+    override val reminderServiceHint =
+        "Fills in the usual interval, which you can change. " +
+            "When you log it, the reminder moves on by itself."
     override val reminderServiceNone = "None"
     override val reminderTitle = "Title"
     override val reminderTitleMissing = "Enter a title."
@@ -254,11 +265,13 @@ internal object ProductEn : ProductMessages {
     @Suppress("CyclomaticComplexMethod")
     override fun service(type: ServiceType) =
         when (type) {
+            ServiceType.General -> "General service"
             ServiceType.OilChange -> "Oil change"
             ServiceType.AirFilter -> "Air filter"
             ServiceType.CabinFilter -> "Cabin filter"
             ServiceType.FuelFilter -> "Fuel filter"
             ServiceType.SparkPlugs -> "Spark plugs"
+            ServiceType.Fluids -> "Fluids top-up"
             ServiceType.BrakePads -> "Brake pads"
             ServiceType.BrakeDiscs -> "Brake discs"
             ServiceType.BrakeFluid -> "Brake fluid"
@@ -266,12 +279,13 @@ internal object ProductEn : ProductMessages {
             ServiceType.TimingBelt -> "Timing belt"
             ServiceType.Battery -> "Battery"
             ServiceType.Tyres -> "Tyres"
+            ServiceType.TyreRotation -> "Tyre rotation"
             ServiceType.Alignment -> "Wheel alignment"
             ServiceType.Clutch -> "Clutch"
             ServiceType.Suspension -> "Suspension"
             ServiceType.AirConditioning -> "Air conditioning"
-            ServiceType.Inspection -> "Roadworthiness test"
-            ServiceType.General -> "General service"
+            ServiceType.Inspection -> "Technical inspection"
+            ServiceType.Repair -> "Repair"
         }
 
     override fun expense(type: ExpenseType) =
@@ -282,7 +296,7 @@ internal object ProductEn : ProductMessages {
             ExpenseType.Tolls -> "Tolls"
             ExpenseType.Washing -> "Washing"
             ExpenseType.Fine -> "Fine"
-            ExpenseType.Financing -> "Financing"
+            ExpenseType.Financing -> "Financing or leasing"
             ExpenseType.Accessories -> "Accessories"
             ExpenseType.Other -> "Other"
         }
