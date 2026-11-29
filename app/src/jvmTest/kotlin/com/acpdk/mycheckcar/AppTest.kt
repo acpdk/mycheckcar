@@ -15,6 +15,8 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -156,6 +158,7 @@ class AppTest {
             onNodeWithContentDescription("Settings").performClick()
             waitForText("Reminder notifications")
             onNodeWithText("Reminder notifications").performClick()
+            waitFor { onAllNodes(isToggleable() and isOff()).fetchSemanticsNodes().isNotEmpty() }
             mainClock.autoAdvance = false
             onNodeWithText("Reminder notifications").performClick()
             waitForText("Notifications are blocked for MyCheckCar. Allow them in the system settings.")
