@@ -4,7 +4,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -23,7 +25,11 @@ import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.car.VehicleId
+import com.acpdk.mycheckcar.community.FakeServer
+import com.acpdk.mycheckcar.community.KNOWLEDGE
 import com.acpdk.mycheckcar.garage.GarageStore
+import com.acpdk.mycheckcar.messages.ProductEn
+import com.acpdk.mycheckcar.messages.ProductEs
 import dev.acpdk.core.i18n.LanguageChoice
 import dev.acpdk.core.shell.ShellPreferences
 import dev.acpdk.kit.Tema
@@ -41,8 +47,10 @@ class ScreenshotTest {
 
     private fun screens(name: String, language: LanguageChoice, theme: Tema) =
         runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
-            val graph = testGraph()
+            val graph = testGraph(community = FakeServer(KNOWLEDGE))
+            val community = requireNotNull(graph.community)
             val words = WORDS.getValue(language)
+            val m = if (language == LanguageChoice.Spanish) ProductEs else ProductEn
             runBlocking {
                 graph.preferences.set(ShellPreferences.language, language)
                 graph.preferences.set(ShellPreferences.theme, theme)
@@ -50,7 +58,11 @@ class ScreenshotTest {
             setContent { Resumed { App(graph) } }
             settle()
             onRoot().captureRoboImage("screenshots/$name-empty.png")
-            runBlocking { fill(graph.store) }
+            runBlocking {
+                fill(graph.store)
+                community.enable(true)
+                community.sync()
+            }
             settle()
             onRoot().captureRoboImage("screenshots/$name-log.png")
             onAllNodesWithText(words.fillUp).onFirst().performClick()
@@ -64,10 +76,22 @@ class ScreenshotTest {
                 onNodeWithText(view).performClick()
                 settle()
                 onRoot().captureRoboImage("screenshots/$name-$file.png")
+                if (file == "stats") {
+                    onNodeWithText(m.statsCommunity).performScrollTo()
+                    settle()
+                    onRoot().captureRoboImage("screenshots/$name-community.png")
+                }
             }
             onNodeWithContentDescription(words.settings).performClick()
             settle()
             onRoot().captureRoboImage("screenshots/$name-settings.png")
+            onNodeWithText(m.communityShare).performScrollTo().performClick()
+            settle()
+            onNodeWithText(m.communityShare).performClick()
+            settle()
+            onAllNodes(isRoot()).onLast().captureRoboImage("screenshots/$name-consent.png")
+            onNodeWithText(m.communityConfirm).performClick()
+            settle()
             onNodeWithText(words.supporters).performScrollTo().performClick()
             settle()
             onRoot().captureRoboImage("screenshots/$name-supporters.png")

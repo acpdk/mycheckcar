@@ -94,6 +94,23 @@ internal object ProductEn : ProductMessages {
         "A week before the date and on the day, at 9:00." +
             " Distance reminders show in the log when you record the odometer."
     override val notifyBlocked = "Notifications are blocked for MyCheckCar. Allow them in the system settings."
+    override val communityTitle = "Community"
+    override val communityShare = "Share anonymous data"
+    override val communityHint =
+        "Compare your car with others like it. Off by default;" +
+            " never the plate, notes or exact dates."
+    override val communityConfirmTitle = "Share anonymous data?"
+    override val communityConfirmText =
+        "MyCheckCar will send, with no account or identifier, the make, model, year and fuel of your vehicles," +
+            " monthly consumption, service prices and intervals and yearly costs," +
+            " with your country and currency." +
+            " In return you see how your car compares. You can turn it off at any time."
+    override val communityConfirm = "Share"
+    override val statsCommunity = "Drivers like you"
+    override val statsCommunityConsumption = "Usual consumption"
+    override val statsCommunityCost = "Usual cost per km"
+    override val statsCommunityFuel = "Fuel price"
+    override val statsCommunityEmpty = "Not enough data from cars like yours yet."
 
     override val statsEmptyTitle = "No data yet"
     override val statsEmptyText = "Once you log fill-ups and costs, your fuel use and cost per kilometre show up here."
@@ -210,4 +227,8 @@ internal object ProductEn : ProductMessages {
             AlertKind.WeekBefore -> "$vehicle · due in a week"
             AlertKind.OnTheDay -> "$vehicle · due today"
         }
+
+    override fun communityRange(low: String, high: String) = "Most between $low and $high"
+
+    override fun communityReports(count: Long) = if (count == 1L) "1 report" else "$count reports"
 }

@@ -92,6 +92,17 @@ internal interface ProductMessages {
     val notifyReminders: String
     val notifyHint: String
     val notifyBlocked: String
+    val communityTitle: String
+    val communityShare: String
+    val communityHint: String
+    val communityConfirmTitle: String
+    val communityConfirmText: String
+    val communityConfirm: String
+    val statsCommunity: String
+    val statsCommunityConsumption: String
+    val statsCommunityCost: String
+    val statsCommunityFuel: String
+    val statsCommunityEmpty: String
 
     val statsEmptyTitle: String
     val statsEmptyText: String
@@ -151,4 +162,8 @@ internal interface ProductMessages {
     fun tier(tier: Int): String
 
     fun alert(kind: AlertKind, vehicle: String): String
+
+    fun communityRange(low: String, high: String): String
+
+    fun communityReports(count: Long): String
 }

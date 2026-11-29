@@ -21,6 +21,13 @@ internal class Formats(private val m: ProductMessages) {
 
     fun consumption(value: Consumption, fuel: Fuel): String = "${Numbers.decimal(value.per100, 1, m.decimal)} ${unit(fuel)}/100 km"
 
+    fun per100(value: Double, fuel: Fuel): String = "${Numbers.decimal(value, 1, m.decimal)} ${unit(fuel)}/100 km"
+
+    fun perKm(value: Double, currency: String): String = "${Numbers.decimal(value, 3, m.decimal)} ${symbol(currency)}/km"
+
+    fun perUnit(value: Double, currency: String, fuel: Fuel): String =
+        "${Numbers.decimal(value, 3, m.decimal)} ${symbol(currency)}/${unit(fuel)}"
+
     fun unit(fuel: Fuel): String = if (fuel.electric) "kWh" else "l"
 
     private companion object {

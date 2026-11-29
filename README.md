@@ -2,7 +2,7 @@
 
 Free vehicle expense tracker for Android and iOS: fill-ups, services and every other cost of your cars, with consumption, cost per kilometre and maintenance reminders. No ads, no accounts, no subscriptions and no paid tier. It is funded by its supporters on Patreon, like OBDNex.
 
-Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin Multiplatform, Compose Multiplatform and the DK design system) in its standalone form: the app has no `INTERNET` permission and no third-party SDKs. The anonymous community statistics served by [`mycheckcar-server`](https://github.com/acpdk/mycheckcar-server) come later, as an opt-in feature.
+Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin Multiplatform, Compose Multiplatform and the DK design system) in its standalone form, with no accounts and no third-party SDKs. The only network use is the opt-in anonymous sharing with [`mycheckcar-server`](https://github.com/acpdk/mycheckcar-server).
 
 ## What it does
 
@@ -11,6 +11,7 @@ Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin M
 - **Statistics.** Total spent and spent by type, average and last consumption measured between full tanks (a missed fill-up resets the segment instead of skewing it), distance, cost per km and fuel cost per km, and the last six months as a chart.
 - **Reminders.** By date, by odometer or both, optionally repeating every N months or km. Saving a service of the same type reschedules the reminder from that service. Reminders due within 30 days or 1,000 km show on the log. Optional notifications (Settings) arrive a week before a dated reminder and on the day, at 9:00, and open the reminders; they are rescheduled after a reboot or a time change.
 - **Your data.** Export every vehicle and entry to CSV (UTF-8, safe against spreadsheet formulas). The database and preferences are included in the system backup and device transfer, encrypted end to end where the platform supports it.
+- **Drivers like you.** Opt-in in Settings, after a consent sheet. The app sends anonymous reports (monthly consumption between full tanks, service prices, intervals between services of the same type, yearly cost and distance) with the make, model, year and fuel, the country and the currency. It never sends the plate, the vehicle's name, notes or exact dates. Each report has a random id kept on the device, so a corrected month replaces the old one. In return, Statistics shows the usual consumption for the same model (or make, or fuel), the usual cost per km for its age and the local fuel price. The server URL is `community.url` in `product.properties`: while it is empty, the feature is hidden.
 - **Supporters.** A page in Settings with the Patreon link and the names of the supporters who want to be listed.
 - English and Spanish, light and dark, decimal comma or point by language.
 
@@ -66,14 +67,14 @@ On Linux the iOS sources compile to klibs (`kotlin.native.enableKlibsCrossCompil
 
 ## Privacy and security
 
-- Nothing leaves the device: no `INTERNET` permission, no analytics, no crash reporters, an empty privacy manifest. The only way data goes out is a CSV export the user shares themselves.
+- Nothing leaves the device unless the user turns on anonymous sharing: no accounts, no analytics, no crash reporters. Sharing sends only the anonymous reports described above, over HTTPS, without identifiers; the `INTERNET` permission exists for it alone. Otherwise the only way data goes out is a CSV export the user shares themselves.
 - Backups and device transfer are on for the database and preferences only (`data_extraction_rules.xml`, `backup_rules.xml`); cloud backup requires end-to-end encryption on Android.
 - Release builds use R8 with resource shrinking. The upload key is read from the environment, never from the repository.
 - Dependencies are adopted only after 14 days (60 for majors), through Renovate; GitHub Actions are pinned by commit.
 
 ## Next
 
-- Opt-in anonymous sharing with `mycheckcar-server`: real-world consumption and cost per km for the same model, typical service intervals and prices, with k-anonymity and no identifiers.
+- Show the community service prices and intervals next to each reminder.
 - CSV import, custom categories, miles and gallons.
 - Final legal URLs in `product.properties` and the Patreon URL in `support/Supporters.kt`.
 

@@ -1,6 +1,10 @@
 package com.acpdk.mycheckcar
 
 import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.Entry
+import com.acpdk.mycheckcar.car.EntryId
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.community.FakeServer
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
@@ -133,6 +137,27 @@ class AppTest {
             mainClock.autoAdvance = false
             onNodeWithText("Reminder notifications").performClick()
             waitForText("Notifications are blocked for MyCheckCar. Allow them in the system settings.")
+        }
+
+    @Test
+    fun sharingAsksForConsentAndThenSendsTheReports() =
+        runComposeUiTest {
+            val server = FakeServer()
+            val graph = testGraph(community = server)
+            runBlocking {
+                val car = graph.store.save(Vehicle(VehicleId(0), "León", "Seat", "Leon", 2016, "", Fuel.Diesel, "EUR", false))
+                val oil = Entry(EntryId(0), car, EntryKind.Service, Day(TODAY - 40), 60_400, 18_900, "oil_change", "", null, true, false)
+                graph.store.save(oil)
+            }
+            setContent { Resumed { App(graph) } }
+            waitForText("Oil change")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Share anonymous data")
+            onNodeWithText("Share anonymous data").performScrollTo().performClick()
+            waitForText("Share anonymous data?")
+            assertTrue(server.batches.isEmpty())
+            onNodeWithText("Share").performClick()
+            waitFor { server.reports().any { it.string("kind") == "service" } }
         }
 
     private companion object {

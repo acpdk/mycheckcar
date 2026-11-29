@@ -32,6 +32,8 @@ abstract class GenerateProductTask : DefaultTask() {
         val letters = value("brand.letters")
         val color = value("brand.color")
         val family = product.getProperty("brand.family")?.trim().orEmpty()
+        val community = product.getProperty("community.url")?.trim().orEmpty().removeSuffix("/")
+        if (community.isNotEmpty()) url(community)
         if (letters.length !in 1..2) throw GradleException("brand.letters must be one or two characters")
         if (!color.matches(Regex("[A-Z][A-Za-z]+"))) throw GradleException("brand.color must name a DkApp entry, such as Notes")
         val directory = output.get().asFile.resolve(packageName.get().replace('.', '/'))
@@ -47,6 +49,7 @@ abstract class GenerateProductTask : DefaultTask() {
             |
             |internal object ProductConfig {
             |    val brand: DkBrand = DkBrand(${quote(name)}, ${quote(letters)}, DkApp.$color.claro, DkApp.$color.oscuro, family = ${if (family.isEmpty()) "null" else quote(family)})
+            |    const val COMMUNITY_URL: String = ${quote(community)}
             |    const val PRIVACY_POLICY_VERSION: String = ${quote(value("privacy.policy.version"))}
             |    val legal: Legal = Legal(${quote(url(value("legal.privacy.url")))}, ${quote(url(value("legal.terms.url")))})
             |}
@@ -55,7 +58,7 @@ abstract class GenerateProductTask : DefaultTask() {
     }
 
     private fun url(text: String): String =
-        text.takeIf { it.startsWith("https://") } ?: throw GradleException("legal URLs must start with https://")
+        text.takeIf { it.startsWith("https://") } ?: throw GradleException("URLs in product.properties must start with https://")
 
     private fun quote(text: String): String = "\"" + text.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$") + "\""
 }

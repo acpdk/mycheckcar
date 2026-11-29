@@ -40,6 +40,7 @@ private fun iosGraph(): AppGraph {
         AppInfo(id, info(bundle, "CFBundleShortVersionString").orEmpty(), "${device.systemName} ${device.systemVersion}; ${device.model}"),
         IosSharing(),
         IosNotifier(),
+        ProductConfig.COMMUNITY_URL.takeIf { it.isNotEmpty() }?.let(::IosCommunityApi),
         ::today,
     )
 }

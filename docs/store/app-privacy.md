@@ -2,6 +2,10 @@
 
 Answers for App Store Connect → App Privacy. They match `iosApp/PrivacyInfo.xcprivacy`; change both together.
 
+## MyCheckCar
+
+**Data Not Linked to You → Other Data**, used for App Functionality: anonymous vehicle reports (consumption, service and yearly costs, make, model, year, fuel, country, currency), sent only after the user opts in. Not used for tracking. Declare the same type in `PrivacyInfo.xcprivacy` as not linked and not tracking.
+
 ## Standalone app
 
 **Data Not Collected.** Remove the collected data types from `PrivacyInfo.xcprivacy`.

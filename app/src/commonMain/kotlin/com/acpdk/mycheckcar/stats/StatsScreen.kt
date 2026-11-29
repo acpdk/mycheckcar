@@ -20,6 +20,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.Numbers
+import com.acpdk.mycheckcar.car.Vehicle
+import com.acpdk.mycheckcar.community.PeerGroup
+import com.acpdk.mycheckcar.community.Peers
 import com.acpdk.mycheckcar.garage.VehicleRoute
 import com.acpdk.mycheckcar.messages.ProductMessages
 import com.acpdk.mycheckcar.messages.productMessages
@@ -123,6 +126,7 @@ private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) 
                     )
                 }
             }
+            state.peers?.let { PeersPanel(it, vehicle, m, f) }
             Group(m.statsByKind) {
                 EntryKind.entries.forEach { kind ->
                     val cents = summary.byKind[kind] ?: 0L
@@ -134,6 +138,53 @@ private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) 
         }
     }
 }
+
+@Composable
+private fun PeersPanel(peers: Peers, vehicle: Vehicle, m: ProductMessages, f: Formats) {
+    Panel {
+        Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s4)) {
+            Text(m.statsCommunity, style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
+            if (peers.empty) {
+                Text(m.statsCommunityEmpty, style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.text)
+                return@Column
+            }
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
+                peers.consumption?.let { group ->
+                    val s = group.spread
+                    val range = m.communityRange(f.per100(s.low, vehicle.fuel), f.per100(s.high, vehicle.fuel))
+                    Kpi(
+                        m.statsCommunityConsumption,
+                        f.per100(s.middle, vehicle.fuel),
+                        Modifier.weight(1f),
+                        comparison = basis(group, vehicle, m) + " · " + range,
+                    )
+                }
+                peers.costPerKm?.let { s ->
+                    Kpi(
+                        m.statsCommunityCost,
+                        f.perKm(s.middle, vehicle.currency),
+                        Modifier.weight(1f),
+                        comparison = m.communityRange(f.perKm(s.low, vehicle.currency), f.perKm(s.high, vehicle.currency)),
+                    )
+                }
+            }
+            peers.fuelPrice?.let { price ->
+                Kpi(
+                    m.statsCommunityFuel,
+                    f.perUnit(price.perUnit, vehicle.currency, vehicle.fuel),
+                    comparison = m.communityReports(price.reports),
+                )
+            }
+        }
+    }
+}
+
+private fun basis(group: PeerGroup, vehicle: Vehicle, m: ProductMessages): String =
+    when (group.level) {
+        "model" -> "${vehicle.make.trim()} ${vehicle.model.trim()}"
+        "make" -> vehicle.make.trim()
+        else -> m.fuel(vehicle.fuel)
+    } + ", " + m.communityReports(group.spread.reports)
 
 private fun share(part: Long, total: Long, m: ProductMessages): String? =
     if (total <= 0) null else "${Numbers.decimal(part * PERCENT / total.toDouble(), 0, m.decimal)} %"
