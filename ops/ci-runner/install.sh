@@ -16,7 +16,12 @@ case "$VERSION_ID" in 24.04|24.10|25.04|25.10|26.04) ;; *) echo "probado en Ubun
 
 mem_mb="$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo)"
 cpus="$(nproc)"
-[ "$mem_mb" -ge 7000 ] || echo "aviso: ${mem_mb} MB de RAM; Gradle + Kotlin necesitan unos 6 GB, la compilación puede fallar o ir lenta" >&2
+[ "$mem_mb" -ge 3500 ] || { echo "${mem_mb} MB de RAM no bastan ni en modo pequeño (mínimo 4 GB)" >&2; exit 1; }
+small=0
+[ "$mem_mb" -ge 7000 ] || small=1
+if [ "$small" = 1 ]; then
+  echo "modo pequeño (${mem_mb} MB, ${cpus} CPU): 1 núcleo, Gradle con 1 worker y 1,5 GB de heap, swap de apoyo"
+fi
 free_gb="$(df -BG --output=avail /home | tail -1 | tr -dc 0-9)"
 [ "$free_gb" -ge 20 ] || echo "aviso: ${free_gb} GB libres en /home; las cachés ocupan 10-15 GB" >&2
 
@@ -42,6 +47,37 @@ i=0; while [ ! -d "/run/user/${uid}" ] && [ "$i" -lt 20 ]; do sleep 1; i=$((i + 
 for d in gradle konan android-sdk toolcache; do
   install -d -o ghrunner -g ghrunner -m 700 "/home/ghrunner/cache/$d"
 done
+
+if [ "$small" = 1 ]; then
+  echo "== swap y Gradle para poca memoria"
+  swap_mb="$(awk '/SwapTotal/ {print int($2/1024)}' /proc/meminfo)"
+  if [ "$swap_mb" -lt 3000 ] && [ ! -e /swapfile-ci ]; then
+    fallocate -l 4G /swapfile-ci && chmod 600 /swapfile-ci && mkswap -q /swapfile-ci
+    grep -q '^/swapfile-ci ' /etc/fstab || echo '/swapfile-ci none swap sw 0 0' >> /etc/fstab
+  fi
+  swapon /swapfile-ci 2>/dev/null || true
+  echo 'vm.swappiness=10' > /etc/sysctl.d/90-ci-runner.conf && sysctl -q -p /etc/sysctl.d/90-ci-runner.conf
+  # Gana a gradle.properties del proyecto porque vive en GRADLE_USER_HOME.
+  cat > /home/ghrunner/cache/gradle/gradle.properties <<PROPS
+org.gradle.jvmargs=-Xmx1536m -XX:MaxMetaspaceSize=512m -XX:+UseSerialGC -Dfile.encoding=UTF-8
+org.gradle.workers.max=1
+org.gradle.parallel=false
+org.gradle.daemon=false
+kotlin.compiler.execution.strategy=in-process
+kotlin.native.disableCompilerDaemon=true
+PROPS
+  chown ghrunner:ghrunner /home/ghrunner/cache/gradle/gradle.properties
+  mem_max=$((mem_mb - 1200))
+  mem_high=$((mem_max - 200))
+  cpu_quota=100
+  swap_max=4G
+else
+  rm -f /home/ghrunner/cache/gradle/gradle.properties
+  mem_max=$((mem_mb * 70 / 100))
+  mem_high=$mem_max
+  cpu_quota=$((cpus * 80))
+  swap_max=0
+fi
 
 echo "== configuración en /etc/ci-runner"
 install -d -m 755 /etc/ci-runner /etc/ci-runner/image
@@ -78,9 +114,11 @@ After=user@${uid}.service
 Wants=user@${uid}.service
 
 [Service]
-MemoryMax=$((mem_mb * 70 / 100))M
-MemorySwapMax=0
-CPUQuota=$((cpus * 80))%
+MemoryHigh=${mem_high}M
+MemoryMax=${mem_max}M
+MemorySwapMax=${swap_max}
+CPUQuota=${cpu_quota}%
+CPUWeight=20
 UNIT
 systemctl daemon-reload
 systemctl enable --now ci-runner-egress.service

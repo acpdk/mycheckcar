@@ -12,7 +12,7 @@ Runner autoalojado de GitHub Actions para los jobs Linux de `acpdk/mycheckcar` (
 | Llegar a ObdNex, a cloudflared o a la red interna | Filtro nftables por usuario: lo que sale de `ghrunner` no puede ir a 127.0.0.0/8, redes privadas, 169.254.169.254 (metadatos del proveedor) ni a SSH/SMTP. El contenedor tampoco ve el loopback del host |
 | Código de terceros en el runner | Solo `acpdk/mycheckcar`; el bucle se niega a arrancar si el repo deja de ser privado y los jobs no corren en PRs que vengan de forks |
 | Puertos abiertos | Ninguno: el runner solo hace conexiones salientes a GitHub (HTTPS) |
-| Comerse la RAM o la CPU de ObdNex | systemd limita el runner al 70 % de la RAM sin swap y al 80 % de la CPU, con prioridad baja de CPU y disco |
+| Comerse la RAM o la CPU de ObdNex | systemd limita la RAM y la CPU del runner (ver Requisitos) y le da prioridad baja de CPU y disco; si se pasa, el OOM mata el job, no ObdNex |
 | Software desactualizado | Un timer reconstruye la imagen cada domingo con la última versión del runner (SHA-256 verificado) y los parches de Ubuntu |
 
 ## Qué lo hace rápido
@@ -22,7 +22,8 @@ Las cachés viven fuera del contenedor en `/home/ghrunner/cache` y sobreviven en
 ## Requisitos
 
 - Ubuntu 24.04 o posterior, **x86_64** (aapt2 y Kotlin/Native no tienen build para ARM Linux).
-- 8 GB de RAM recomendados (con menos de 7 GB avisa) y unos 20 GB libres en `/home`.
+- Unos 20 GB libres en `/home`.
+- Con 8 GB de RAM o más usa el modo normal. Con 4-7 GB entra en **modo pequeño**: crea 4 GB de swap (`/swapfile-ci`, swappiness 10), deja ~1,2 GB de RAM libres para ObdNex y el sistema, limita el runner a 1 núcleo con peso de CPU bajo, y fuerza Gradle a 1 worker, sin daemon, compilador de Kotlin en proceso y 1,5 GB de heap (`/home/ghrunner/cache/gradle/gradle.properties`, que gana al del proyecto). Compila, pero lento: cuenta con 40-90 minutos la primera vez y 15-30 después, y un pico de uso de swap mientras R8 genera el release. Con menos de 4 GB no se instala.
 
 ## Instalación
 
