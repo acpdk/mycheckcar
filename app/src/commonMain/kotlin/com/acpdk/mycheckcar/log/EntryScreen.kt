@@ -17,6 +17,9 @@ import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Package
+import com.acpdk.mycheckcar.car.Maintenance
+import com.acpdk.mycheckcar.car.Item
 import com.acpdk.mycheckcar.messages.productMessages
 import com.acpdk.mycheckcar.ui.Formats
 import dev.acpdk.core.i18n.coreMessages
@@ -34,6 +37,9 @@ import dev.acpdk.kit.Page
 import dev.acpdk.kit.PromptSheet
 import dev.acpdk.kit.Seg
 import dev.acpdk.kit.selectRow
+import dev.acpdk.kit.switchRow
+import dev.acpdk.kit.BtnSize
+import dev.acpdk.kit.BtnKind
 import kotlinx.coroutines.launch
 
 @Composable
@@ -121,15 +127,18 @@ private fun KindField(model: EntryModel, form: EntryForm, numbers: KeyboardOptio
                 keyboardOptions = numbers,
             )
         }
-        EntryKind.Service ->
+        EntryKind.Service -> {
+            val packages = Package.entries.filter { it.fits(form.fuel) }
+            val loose = ServiceType.entries.filter { service -> packages.none { it.id == service.id } }
             CategoryPicker(
                 model,
                 m.entryServiceType,
-                ServiceType.entries.map { it.id to m.service(it) },
-                form.custom ?: form.service.id,
-            ) { id ->
-                model.edit { it.copy(service = ServiceType.of(id) ?: it.service, custom = null) }
-            }
+                packages.map { it.id to m.pkg(it) } + loose.map { it.id to m.service(it) },
+                form.custom ?: form.pkg?.id ?: form.service.id,
+                model::choose,
+            )
+            Checklist(model, form)
+        }
         EntryKind.Expense ->
             CategoryPicker(
                 model,
@@ -199,3 +208,34 @@ private fun CategoryPicker(
 }
 
 private const val NEW = "new"
+
+@Composable
+private fun Checklist(model: EntryModel, form: EntryForm) {
+    val m = productMessages()
+    val pkg = form.pkg
+    val applicable = Maintenance.defaults(form.fuel).keys
+    val listed = (pkg?.required.orEmpty() + pkg?.optional(form.fuel).orEmpty().map { it.first } + form.items).distinct()
+    Group(m.serviceDone, hint = m.serviceDoneHint) {
+        listed.forEach { item ->
+            val fixed = pkg != null && item in pkg.required
+            switchRow(
+                m.item(item),
+                item in form.items || fixed,
+                { on -> if (!fixed) model.toggle(item, on) },
+                small = if (fixed) m.serviceAlways else null,
+            )
+        }
+        val others = applicable.filterNot { it in listed }
+        if (others.isNotEmpty()) {
+            selectRow(
+                m.serviceAdd,
+                listOf<Pair<Item?, String>>(null to "—") + others.map { it to m.item(it) },
+                null,
+                { item -> item?.let { model.toggle(it, true) } },
+            )
+        }
+    }
+    if (pkg != null && pkg.optional.isNotEmpty()) {
+        DkButton(m.serviceStandard, model::saveStandard, kind = BtnKind.Ghost, size = BtnSize.Sm)
+    }
+}

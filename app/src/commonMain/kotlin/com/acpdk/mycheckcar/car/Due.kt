@@ -37,3 +37,18 @@ public object Due {
                     ?: reminder.dueOdometer?.takeIf { due -> done.odometer == null || due > done.odometer },
         )
 }
+
+public data class DueGroup(val items: List<Item>, val urgency: Urgency, val daysLeft: Long?, val kmLeft: Long?)
+
+public object Groups {
+    public fun of(parts: List<Reminder>, today: Day, odometer: Long?): DueGroup? {
+        val due = parts.map { Due.of(it, today, odometer) }.filter { it.urgency != Urgency.Later }
+        if (due.isEmpty()) return null
+        return DueGroup(
+            due.mapNotNull { it.reminder.item },
+            due.maxOf { it.urgency },
+            due.mapNotNull { it.daysLeft }.minOrNull(),
+            due.mapNotNull { it.kmLeft }.minOrNull(),
+        )
+    }
+}

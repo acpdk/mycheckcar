@@ -78,7 +78,7 @@ internal class ReminderModel(
     fun pick(service: ServiceType?, expense: ExpenseType?, title: String) {
         viewModelScope.launch {
             val form = current.value
-            val interval = service?.let(Templates.services::get) ?: expense?.let(Templates.expenses::get) ?: Interval(null, null)
+            val interval = expense?.let(Templates.expenses::get) ?: Interval(null, null)
             val history = form.vehicle?.let { store.entriesOf(it).first() }.orEmpty()
             val last = history.filter { it.service == service && it.expense == expense }.maxByOrNull { it.day }
             val from = last?.day ?: store.today()

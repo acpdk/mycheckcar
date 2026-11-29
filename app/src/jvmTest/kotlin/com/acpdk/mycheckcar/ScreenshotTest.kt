@@ -20,6 +20,9 @@ import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.IncomeType
+import com.acpdk.mycheckcar.car.Item
+import com.acpdk.mycheckcar.car.ItemPlan
+import com.acpdk.mycheckcar.car.Package
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
@@ -96,10 +99,36 @@ class ScreenshotTest {
             onRoot().captureRoboImage("screenshots/$name-units.png")
             onNodeWithContentDescription(words.back).performClick()
             settle()
+            maintenance(name, m, words)
             templates(name, m, words)
             electric(name, m, words)
             settings(name, m, words)
         }
+
+    private fun SkikoComposeUiTest.maintenance(name: String, m: ProductMessages, words: Words) {
+        onNodeWithContentDescription(words.menu).performClick()
+        settle()
+        onNodeWithText(words.reminders).performClick()
+        settle()
+        onNodeWithText(m.maintenancePlan).performScrollTo().performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-plan.png")
+        onNodeWithContentDescription(words.back).performClick()
+        settle()
+        onNodeWithContentDescription(words.menu).performClick()
+        settle()
+        onNodeWithText(m.log).performClick()
+        settle()
+        onNodeWithText(m.entryNew).performClick()
+        settle()
+        onAllNodesWithText(m.entryService).onLast().performClick()
+        settle()
+        onNodeWithText(m.serviceDone).performScrollTo()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-service.png")
+        onNodeWithContentDescription(words.back).performClick()
+        settle()
+    }
 
     private fun SkikoComposeUiTest.templates(name: String, m: ProductMessages, words: Words) {
         onNodeWithContentDescription(words.menu).performClick()
@@ -111,7 +140,7 @@ class ScreenshotTest {
         onNodeWithText(m.reminderService).performClick()
         settle()
         onAllNodes(isRoot()).onLast().captureRoboImage("screenshots/$name-topics.png")
-        onAllNodesWithText(m.service(ServiceType.OilChange)).onFirst().performClick()
+        onAllNodesWithText(m.expense(ExpenseType.Insurance)).onLast().performClick()
         settle()
         onRoot().captureRoboImage("screenshots/$name-template.png")
         onNodeWithContentDescription(words.back).performClick()
@@ -210,10 +239,12 @@ class ScreenshotTest {
             store.save(entry(car, EntryKind.Refuel, Day.of(2026, if (n == 0) 10 else 11, day), km, ml * 3 / 20, null, ml))
         }
         store.save(entry(car, EntryKind.Service, Day.of(2026, 9, 14), 60_400, 18_900, ServiceType.OilChange.id, null))
+        val full = setOf(Item.EngineOil, Item.OilFilter, Item.AirFilter, Item.CabinFilter, Item.FuelFilter, Item.Checkup)
+        store.save(entry(car, EntryKind.Service, Day.of(2025, 11, 20), 49_000, 34_500, Package.Full.id, null).copy(items = full))
         store.save(entry(car, EntryKind.Expense, Day.of(2026, 8, 2), null, 41_250, ExpenseType.Insurance.id, null))
         store.save(entry(car, EntryKind.Expense, Day.of(2026, 11, 26), null, 1_250, ExpenseType.Parking.id, null))
-        store.save(Reminder(ReminderId(GarageStore.NEW), car, "ITV", ServiceType.Inspection, Day.of(2026, 12, 12), null, 24, null))
-        store.save(Reminder(ReminderId(GarageStore.NEW), car, "Aceite", ServiceType.OilChange, Day.of(2027, 9, 14), 75_400, 12, 15_000))
+        store.save(ItemPlan(car, Item.Inspection, 24, null, lastDay = Day.of(2024, 12, 12)))
+        store.save(Reminder(ReminderId(GarageStore.NEW), car, "Seguro", null, Day.of(2027, 8, 2), null, 12, null, ExpenseType.Insurance))
     }
 
     private fun entry(vehicle: VehicleId, kind: EntryKind, day: Day, odometer: Long?, cents: Long, category: String?, volume: Long?) =

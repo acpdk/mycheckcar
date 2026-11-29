@@ -7,6 +7,8 @@ import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.IncomeType
+import com.acpdk.mycheckcar.car.Item
+import com.acpdk.mycheckcar.car.Package
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.VolumeUnit
 
@@ -67,6 +69,30 @@ internal object ProductEs : ProductMessages {
     override val entryAmountInvalid = "Escribe el importe, por ejemplo 45,30."
     override val entryFullTank = "Depósito lleno"
     override val entryCharge = "Carga"
+    override val serviceDone = "Qué se hizo"
+    override val serviceDoneHint = "Cada pieza programa su propio aviso a partir de este mantenimiento."
+    override val serviceAlways = "Siempre incluido"
+    override val serviceAdd = "Añadir pieza"
+    override val serviceStandard = "Guardar como mi estándar"
+    override val serviceNext = "Próximo mantenimiento"
+    override val serviceNothingDue = "Nada pendiente en el próximo mes ni en 1.000 km."
+    override val serviceLog = "Anotar este mantenimiento"
+    override val maintenancePlan = "Plan de mantenimiento"
+    override val maintenanceScheduled = "Programado"
+    override val maintenanceUnknown = "Sin registrar"
+    override val maintenanceUnknownHint =
+        "Anota un mantenimiento con estas piezas, o indica cuándo se hicieron por última vez, para " +
+            "recibir avisos."
+    override val maintenanceOff = "Sin avisos"
+    override val maintenanceNoInterval = "Sin intervalo"
+    override val maintenanceItemHint = "Intervalo habitual para este vehículo. Deja vacío lo que no aplique."
+    override val maintenanceRemind = "Avisarme"
+    override val maintenanceLastDate = "Última vez"
+    override val maintenanceLastHint = "Solo si se hizo antes de anotarlo aquí."
+    override val maintenanceReset = "Restablecer los valores habituales"
+    override val packages = "Paquetes de mantenimiento"
+    override val packagesHint = "Qué incluye por defecto cada mantenimiento."
+    override val packagesIntro = "Marca las piezas que tu taller suele hacer en cada mantenimiento. Podrás cambiarlas cada vez."
     override val vehicleDistance = "Distancia"
     override val vehicleVolume = "Volumen"
     override val vehicleEconomy = "Consumo en"
@@ -106,7 +132,9 @@ internal object ProductEs : ProductMessages {
     override val reminderSoon = "Pronto"
     override val reminderLater = "Más adelante"
     override val reminderService = "¿Qué es?"
-    override val reminderServiceHint = "Rellena el intervalo habitual, que puedes cambiar. Al anotarlo, el recordatorio se reprograma solo."
+    override val reminderServiceHint =
+        "Seguro, impuesto o financiación rellenan el intervalo habitual. " +
+            "Los mantenimientos se avisan pieza a pieza desde el plan de mantenimiento."
     override val reminderServiceNone = "Ninguno"
     override val reminderTitle = "Título"
     override val reminderTitleMissing = "Escribe un título."
@@ -382,4 +410,52 @@ internal object ProductEs : ProductMessages {
             Economy.MpgUs -> "mpg (EE. UU.)"
             Economy.MpgUk -> "mpg (R. U.)"
         }
+
+    @Suppress("CyclomaticComplexMethod")
+    override fun item(item: Item) =
+        when (item) {
+            Item.EngineOil -> "Aceite de motor"
+            Item.OilFilter -> "Filtro de aceite"
+            Item.AirFilter -> "Filtro de aire"
+            Item.CabinFilter -> "Filtro de habitáculo"
+            Item.FuelFilter -> "Filtro de combustible"
+            Item.SparkPlugs -> "Bujías"
+            Item.BrakeFluid -> "Líquido de frenos"
+            Item.Coolant -> "Refrigerante"
+            Item.TimingBelt -> "Correa de distribución"
+            Item.AccessoryBelt -> "Correa de accesorios"
+            Item.BrakePads -> "Pastillas de freno"
+            Item.BrakeDiscs -> "Discos de freno"
+            Item.Tyres -> "Neumáticos"
+            Item.TyreRotation -> "Rotación de neumáticos"
+            Item.Alignment -> "Alineación"
+            Item.Battery -> "Batería de 12 V"
+            Item.Wipers -> "Escobillas"
+            Item.TransmissionOil -> "Aceite de caja de cambios"
+            Item.AirConditioning -> "Aire acondicionado"
+            Item.Inspection -> "Inspección técnica"
+            Item.Checkup -> "Revisión general"
+        }
+
+    override fun pkg(pkg: Package) =
+        when (pkg) {
+            Package.OilChange -> "Cambio de aceite"
+            Package.Basic -> "Mantenimiento básico"
+            Package.Intermediate -> "Mantenimiento intermedio"
+            Package.Full -> "Mantenimiento completo"
+            Package.Electric -> "Mantenimiento de eléctrico"
+            Package.Brakes -> "Frenos"
+            Package.Tyres -> "Neumáticos"
+            Package.TimingBelt -> "Kit de distribución"
+            Package.Inspection -> "Inspección técnica"
+            Package.Battery -> "Batería"
+            Package.AirConditioning -> "Aire acondicionado"
+            Package.Repair -> "Reparación"
+        }
+
+    override fun serviceDue(items: String, due: String) = "Próximo mantenimiento: $items · $due"
+
+    override fun everyMonths(months: Int) = if (months == 1) "Cada mes" else "Cada $months meses"
+
+    override fun maintenanceNext(next: String) = "próximo: $next"
 }

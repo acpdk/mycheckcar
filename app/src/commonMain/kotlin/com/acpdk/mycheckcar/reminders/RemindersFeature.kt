@@ -12,6 +12,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.acpdk.mycheckcar.car.Alert
 import com.acpdk.mycheckcar.car.Alerts
+import com.acpdk.mycheckcar.car.Item
 import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.messages.ProductMessages
@@ -40,9 +41,17 @@ public class RemindersFeature(
 
     override fun route(link: Link): Route? = RemindersRoute.takeIf { link.path == PATH }
 
+    override suspend fun start(): Unit = store.migrateReminders()
+
     override fun NavGraphBuilder.destinations(navigator: Navigator) {
         composable<RemindersRoute> {
             RemindersScreen(viewModel { RemindersModel(store) }, navigator)
+        }
+        composable<MaintenanceRoute> { MaintenanceScreen(store, navigator) }
+        composable<PackagesRoute> { PackagesScreen(store, navigator) }
+        composable<ItemRoute> { entry ->
+            val item = Item.of(entry.toRoute<ItemRoute>().item) ?: Item.Checkup
+            ItemScreen(viewModel { ItemModel(store, item) }, item, navigator)
         }
         composable<ReminderRoute> { entry ->
             val id = entry.toRoute<ReminderRoute>().id?.let(::ReminderId)
@@ -56,11 +65,12 @@ public class RemindersFeature(
         val enabled by preferences.value(NOTIFY).collectAsState(null)
         val vehicles by store.allVehicles.collectAsState(null)
         val reminders by store.allReminders.collectAsState(null)
+        val parts by store.allMaintenance.collectAsState(null)
         val notices =
-            remember(enabled, vehicles, reminders, m) {
+            remember(enabled, vehicles, reminders, parts, m) {
                 val on = enabled ?: return@remember null
                 val loadedVehicles = vehicles ?: return@remember null
-                val loadedReminders = reminders ?: return@remember null
+                val loadedReminders = (reminders ?: return@remember null) + (parts ?: return@remember null)
                 if (on) Alerts.plan(loadedVehicles, loadedReminders, store.today()).map { notice(it, m) } else emptyList()
             }
         LaunchedEffect(notices) { notices?.let { notifier.schedule(m.reminders, it) } }
@@ -93,7 +103,12 @@ public class RemindersFeature(
     }
 
     private fun notice(alert: Alert, m: ProductMessages) =
-        Notice(alert.key, alert.day.epochDay, alert.reminder.title, m.alert(alert.kind, alert.vehicle.name))
+        Notice(
+            alert.key,
+            alert.day.epochDay,
+            if (alert.items.isEmpty()) alert.reminder.title else alert.items.joinToString(", ") { m.item(it) },
+            m.alert(alert.kind, alert.vehicle.name),
+        )
 
     @Composable
     private fun label() = productMessages().reminders

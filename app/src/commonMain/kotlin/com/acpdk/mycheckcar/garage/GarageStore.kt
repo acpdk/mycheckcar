@@ -15,6 +15,11 @@ import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Item
+import com.acpdk.mycheckcar.car.ItemPlan
+import com.acpdk.mycheckcar.car.ItemStatus
+import com.acpdk.mycheckcar.car.Maintenance
+import com.acpdk.mycheckcar.car.Package
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.car.ServiceType
@@ -24,14 +29,14 @@ import com.acpdk.mycheckcar.car.VehicleId
 import com.acpdk.mycheckcar.car.VolumeUnit
 import dev.acpdk.core.storage.PreferenceKey
 import dev.acpdk.core.storage.Preferences
+import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.CoroutineContext
 
 @Suppress("TooManyFunctions")
 public class GarageStore(
@@ -45,10 +50,20 @@ public class GarageStore(
     private val entries = database.entryQueries
     private val reminders = database.reminderQueries
     private val categoryQueries = database.categoryQueries
+    private val planQueries = database.planQueries
 
     public val allVehicles: Flow<List<Vehicle>> = vehicles.all(::vehicle).asFlow().mapToList(io)
 
     public val allEntries: Flow<List<Entry>> = entries.all(::entry).asFlow().mapToList(io)
+
+    public val allPlans: Flow<List<ItemPlan>> = planQueries.all(::plan).asFlow().mapToList(io)
+
+    public val allMaintenance: Flow<List<Reminder>> =
+        combine(allVehicles, allEntries, allPlans) { vehicles, entries, plans ->
+            vehicles.filterNot { it.archived }.flatMap { vehicle ->
+                Maintenance.reminders(vehicle, Maintenance.status(vehicle, plans.filter { it.vehicle == vehicle.id }, entries))
+            }
+        }
 
     public val categories: Flow<List<Category>> =
         categoryQueries.all { id, kind, name -> Category(id, EntryKind.of(kind), name) }.asFlow().mapToList(io)
@@ -68,6 +83,54 @@ public class GarageStore(
     @OptIn(ExperimentalCoroutinesApi::class)
     public val currentReminders: Flow<List<Reminder>> =
         current.flatMapLatest { vehicle -> vehicle?.let { remindersOf(it.id) } ?: flowOf(emptyList()) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    public val currentMaintenance: Flow<List<ItemStatus>> =
+        current.flatMapLatest { vehicle ->
+            if (vehicle == null) {
+                flowOf(emptyList())
+            } else {
+                combine(entriesOf(vehicle.id), plansOf(vehicle.id)) { entries, plans -> Maintenance.status(vehicle, plans, entries) }
+            }
+        }
+
+    public fun plansOf(id: VehicleId): Flow<List<ItemPlan>> = planQueries.forVehicle(id.value, ::plan).asFlow().mapToList(io)
+
+    public suspend fun save(plan: ItemPlan): Unit =
+        withContext(io) {
+            planQueries.upsert(
+                plan.vehicle.value,
+                plan.item.id,
+                plan.months?.toLong(),
+                plan.km,
+                flag(plan.enabled),
+                plan.lastDay?.epochDay,
+                plan.lastKm,
+            )
+        }
+
+    public suspend fun reset(vehicle: VehicleId, item: Item): Unit = withContext(io) { planQueries.reset(vehicle.value, item.id) }
+
+    public fun standard(pkg: Package): Flow<Set<Item>?> = preferences.value(standardKey(pkg))
+
+    public suspend fun saveStandard(pkg: Package, items: Set<Item>): Unit = preferences.set(standardKey(pkg), items)
+
+    public suspend fun migrateReminders() {
+        if (preferences.value(MIGRATED).first()) return
+        withContext(io) {
+            vehicles.transaction {
+                reminders.all(::reminder).executeAsList().forEach { old ->
+                    val items = old.service?.let(Maintenance::legacy).orEmpty()
+                    if (items.isEmpty() || (old.everyMonths == null && old.everyKm == null)) return@forEach
+                    items.forEach { item ->
+                        planQueries.upsert(old.vehicle.value, item.id, old.everyMonths?.toLong(), old.everyKm, 1L, null, null)
+                    }
+                    reminders.delete(old.id.value)
+                }
+            }
+        }
+        preferences.set(MIGRATED, true)
+    }
 
     public fun vehicle(id: VehicleId): Flow<Vehicle?> = vehicles.byId(id.value, ::vehicle).asFlow().mapToOneOrNull(io)
 
@@ -126,6 +189,7 @@ public class GarageStore(
             vehicles.transaction {
                 entries.deleteForVehicle(id.value)
                 reminders.deleteForVehicle(id.value)
+                planQueries.deleteForVehicle(id.value)
                 vehicles.delete(id.value)
             }
         }
@@ -165,6 +229,7 @@ public class GarageStore(
         withContext(io) {
             vehicles.transaction {
                 categoryQueries.deleteAll()
+                planQueries.deleteAll()
                 entries.deleteAll()
                 reminders.deleteAll()
                 vehicles.deleteAll()
@@ -205,6 +270,7 @@ public class GarageStore(
                             flag(entry.fullTank),
                             flag(entry.missedPrevious),
                             flag(entry.electric),
+                            Item.join(entry.items),
                         )
                         EntryId(entries.lastId().executeAsOne())
                     } else {
@@ -219,6 +285,7 @@ public class GarageStore(
                             flag(entry.fullTank),
                             flag(entry.missedPrevious),
                             flag(entry.electric),
+                            Item.join(entry.items),
                             entry.id.value,
                         )
                         entry.id
@@ -250,6 +317,7 @@ public class GarageStore(
                 flag(entry.fullTank),
                 flag(entry.missedPrevious),
                 flag(entry.electric),
+                Item.join(entry.items),
             )
         }
 
@@ -298,6 +366,19 @@ public class GarageStore(
 
     private fun flag(value: Boolean) = if (value) 1L else 0L
 
+    private fun plan(
+        vehicle: Long,
+        item: String,
+        months: Long?,
+        km: Long?,
+        enabled: Long,
+        lastDay: Long?,
+        lastKm: Long?,
+    ) = ItemPlan(VehicleId(vehicle), Item.of(item) ?: Item.Checkup, months?.toInt(), km, enabled != 0L, lastDay?.let(::Day), lastKm)
+
+    private fun standardKey(pkg: Package) =
+        PreferenceKey<Set<Item>?>("package.${pkg.id}", null, { it?.let(Item::join) ?: "" }, { text -> Item.parse(text) })
+
     private fun vehicle(
         id: Long,
         name: String,
@@ -339,6 +420,7 @@ public class GarageStore(
         fullTank: Long,
         missedPrevious: Long,
         electric: Long,
+        items: String,
     ) = Entry(
         EntryId(id),
         VehicleId(vehicle),
@@ -352,6 +434,7 @@ public class GarageStore(
         fullTank != 0L,
         missedPrevious != 0L,
         electric != 0L,
+        Item.parse(items),
     )
 
     private fun reminder(
@@ -379,5 +462,6 @@ public class GarageStore(
     public companion object {
         public const val NEW: Long = 0L
         private val SELECTED = PreferenceKey("vehicle", 0L, { it.toString() }, { it.toLongOrNull() })
+        private val MIGRATED = PreferenceKey("maintenance.migrated", false, { it.toString() }, { it.toBooleanStrictOrNull() })
     }
 }

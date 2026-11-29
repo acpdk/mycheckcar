@@ -37,8 +37,8 @@ internal fun ReminderScreen(model: ReminderModel, navigator: Navigator) {
             Group {
                 val topics =
                     listOf<Pair<Any?, String>>(null to m.reminderServiceNone) +
-                        ServiceType.entries.map { it to m.service(it) } +
-                        Templates.expenses.keys.map { it to m.expense(it) }
+                        Templates.expenses.keys.map { it to m.expense(it) } +
+                        listOfNotNull(form.service?.let { it to m.service(it) })
                 selectRow(
                     m.reminderService,
                     topics,

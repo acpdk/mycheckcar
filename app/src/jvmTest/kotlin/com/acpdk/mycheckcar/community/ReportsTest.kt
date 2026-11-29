@@ -67,11 +67,11 @@ class ReportsTest {
                 service(2, Day.of(2026, 1, 20), 75_000, 11_000),
                 fill(3, Day.of(2026, 11, 20), 82_000, 40, 6000),
             ).filter { it.key.startsWith("interval/") }.associateBy { it.key }
-        val done = body(drafts.getValue("interval/1"))
+        val done = body(drafts.getValue("interval/1/engine_oil"))
         assertEquals(15_000L, done.long("km"))
         assertEquals(12L, done.long("months"))
         assertEquals(true, done.bool("done"))
-        val open = drafts.getValue("interval/2")
+        val open = drafts.getValue("interval/2/engine_oil")
         assertTrue(open.open)
         assertEquals(7_000L, body(open).long("km"))
         assertEquals(10L, body(open).long("months"))
