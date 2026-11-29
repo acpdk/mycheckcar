@@ -1,0 +1,144 @@
+package com.acpdk.mycheckcar.log
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.Entry
+import com.acpdk.mycheckcar.car.EntryId
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.ExpenseType
+import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Numbers
+import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Stats
+import com.acpdk.mycheckcar.car.VehicleId
+import com.acpdk.mycheckcar.garage.GarageStore
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+internal enum class EntryProblem { Date, Odometer, Amount, Volume }
+
+internal data class EntryForm(
+    val id: EntryId?,
+    val vehicle: VehicleId?,
+    val fuel: Fuel = Fuel.Petrol,
+    val currency: String = "EUR",
+    val kind: EntryKind = EntryKind.Refuel,
+    val date: String = "",
+    val odometer: String = "",
+    val lastOdometer: Long? = null,
+    val amount: String = "",
+    val volume: String = "",
+    val fullTank: Boolean = true,
+    val missedPrevious: Boolean = false,
+    val service: ServiceType = ServiceType.OilChange,
+    val expense: ExpenseType = ExpenseType.Insurance,
+    val note: String = "",
+    val loading: Boolean = true,
+    val problems: Set<EntryProblem> = emptySet(),
+    val saving: Boolean = false,
+)
+
+internal class EntryModel(
+    private val store: GarageStore,
+    id: EntryId?,
+    kind: EntryKind,
+    private val decimal: Char,
+) : ViewModel() {
+    private val current = MutableStateFlow(EntryForm(id, null, kind = kind))
+    val state: StateFlow<EntryForm> = current.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val existing = id?.let { store.entry(it).first() }
+            val vehicle = existing?.let { store.vehicle(it.vehicle).first() } ?: store.current.first()
+            val history = vehicle?.let { store.entriesOf(it.id).first() }.orEmpty().filter { it.id != existing?.id }
+            current.value =
+                EntryForm(
+                    id = existing?.id,
+                    vehicle = vehicle?.id,
+                    fuel = vehicle?.fuel ?: Fuel.Petrol,
+                    currency = vehicle?.currency ?: "EUR",
+                    kind = existing?.kind ?: kind,
+                    date = (existing?.day ?: store.today()).iso(),
+                    odometer = existing?.odometer?.toString().orEmpty(),
+                    lastOdometer = Stats.odometer(history),
+                    amount = existing?.let { input(it.cents, 2) }.orEmpty(),
+                    volume = existing?.volume?.let { input(it, VOLUME_PLACES) }.orEmpty(),
+                    fullTank = existing?.fullTank ?: true,
+                    missedPrevious = existing?.missedPrevious ?: false,
+                    service = existing?.service ?: ServiceType.OilChange,
+                    expense = existing?.expense ?: ExpenseType.Insurance,
+                    note = existing?.note.orEmpty(),
+                    loading = false,
+                )
+        }
+    }
+
+    fun edit(change: (EntryForm) -> EntryForm) = current.update { change(it).copy(problems = emptySet()) }
+
+    fun save(then: () -> Unit) {
+        val form = current.value
+        val vehicle = form.vehicle
+        if (form.loading || form.saving || vehicle == null) return
+        val day = Day.parse(form.date)
+        val odometer = form.odometer.takeIf { it.isNotBlank() }?.let(Numbers::whole)
+        val cents = Numbers.parse(form.amount, 2)
+        val volume = if (form.kind == EntryKind.Refuel) Numbers.parse(form.volume, VOLUME_PLACES) else null
+        val problems = problems(form, day, odometer, cents, volume)
+        if (problems.isNotEmpty() || day == null || cents == null) {
+            current.update { it.copy(problems = problems) }
+            return
+        }
+        current.update { it.copy(saving = true) }
+        val entry = entry(form, vehicle, day, odometer, cents, volume)
+        viewModelScope.launch {
+            store.save(entry)
+            then()
+        }
+    }
+
+    fun delete(then: (Entry?) -> Unit) {
+        val id = current.value.id ?: return then(null)
+        viewModelScope.launch { then(store.delete(id)) }
+    }
+
+    private fun problems(form: EntryForm, day: Day?, odometer: Long?, cents: Long?, volume: Long?): Set<EntryProblem> =
+        buildSet {
+            if (day == null) add(EntryProblem.Date)
+            if (form.odometer.isNotBlank() && odometer == null) add(EntryProblem.Odometer)
+            if (form.kind == EntryKind.Refuel && odometer == null) add(EntryProblem.Odometer)
+            if (cents == null) add(EntryProblem.Amount)
+            if (form.kind == EntryKind.Refuel && (volume == null || volume == 0L)) add(EntryProblem.Volume)
+        }
+
+    private fun entry(form: EntryForm, vehicle: VehicleId, day: Day, odometer: Long?, cents: Long, volume: Long?) =
+        Entry(
+            id = form.id ?: EntryId(GarageStore.NEW),
+            vehicle = vehicle,
+            kind = form.kind,
+            day = day,
+            odometer = odometer,
+            cents = cents,
+            category =
+                when (form.kind) {
+                    EntryKind.Refuel -> null
+                    EntryKind.Service -> form.service.id
+                    EntryKind.Expense -> form.expense.id
+                },
+            note = form.note.trim(),
+            volume = volume,
+            fullTank = form.kind != EntryKind.Refuel || form.fullTank,
+            missedPrevious = form.kind == EntryKind.Refuel && form.missedPrevious,
+        )
+
+    private fun input(value: Long, places: Int) = Numbers.fixed(value, places, decimal).filter { it.isDigit() || it == decimal }
+
+    private companion object {
+        const val VOLUME_PLACES = 3
+    }
+}

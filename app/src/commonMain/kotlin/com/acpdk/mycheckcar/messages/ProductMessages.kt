@@ -1,0 +1,147 @@
+package com.acpdk.mycheckcar.messages
+
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.ExpenseType
+import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.ServiceType
+
+@Suppress("TooManyFunctions")
+internal interface ProductMessages {
+    val decimal: Char
+    val months: List<String>
+    val save: String
+
+    val log: String
+    val stats: String
+    val reminders: String
+    val vehicles: String
+
+    val vehiclePick: String
+    val vehicleNew: String
+    val vehicle: String
+    val vehiclesEmptyTitle: String
+    val vehiclesEmptyText: String
+    val vehicleCurrent: String
+    val vehicleArchived: String
+    val vehicleName: String
+    val vehicleNameHint: String
+    val vehicleNameMissing: String
+    val vehicleMake: String
+    val vehicleModel: String
+    val vehicleYear: String
+    val vehicleYearInvalid: String
+    val vehiclePlate: String
+    val vehiclePlateHint: String
+    val vehicleFuel: String
+    val vehicleCurrency: String
+    val vehicleArchive: String
+    val vehicleArchiveHint: String
+    val vehicleDelete: String
+    val vehicleDeleteTitle: String
+    val vehicleDeleteText: String
+
+    val logNoVehicleTitle: String
+    val logNoVehicleText: String
+    val logEmptyTitle: String
+    val logEmptyText: String
+
+    val entryNew: String
+    val entryRefuel: String
+    val entryService: String
+    val entryExpense: String
+    val entryDelete: String
+    val entryDeleted: String
+    val entryDate: String
+    val entryDateHint: String
+    val entryDateInvalid: String
+    val entryOdometer: String
+    val entryOdometerInvalid: String
+    val entryVolumeInvalid: String
+    val entryServiceType: String
+    val entryExpenseType: String
+    val entryAmountInvalid: String
+    val entryFullTank: String
+    val entryFullTankHint: String
+    val entryMissed: String
+    val entryMissedHint: String
+    val entryNote: String
+
+    val reminder: String
+    val reminderNew: String
+    val reminderDelete: String
+    val reminderOpen: String
+    val reminderOverdue: String
+    val reminderSoon: String
+    val reminderLater: String
+    val reminderService: String
+    val reminderServiceHint: String
+    val reminderServiceNone: String
+    val reminderTitle: String
+    val reminderTitleMissing: String
+    val reminderDueMissing: String
+    val reminderDate: String
+    val reminderOdometer: String
+    val reminderEveryMonths: String
+    val reminderEveryKm: String
+    val reminderRepeatHint: String
+    val reminderNumberInvalid: String
+    val remindersEmptyTitle: String
+    val remindersEmptyText: String
+
+    val statsEmptyTitle: String
+    val statsEmptyText: String
+    val statsConsumption: String
+    val statsConsumptionHint: String
+    val statsCostPerKm: String
+    val statsSpent: String
+    val statsDistance: String
+    val statsMonthly: String
+    val statsByKind: String
+    val statsNone: String
+
+    val dataTitle: String
+    val dataHint: String
+    val dataExport: String
+    val dataExportHint: String
+    val dataExportFailed: String
+
+    val supportTitle: String
+    val supporters: String
+    val supportersRow: String
+    val supportersTitle: String
+    val supportersIntro: String
+    val supportPatreon: String
+    val supportersNames: String
+    val supportersHint: String
+    val supportersEmpty: String
+
+    fun fuel(fuel: Fuel): String
+
+    fun kind(kind: EntryKind): String
+
+    fun service(type: ServiceType): String
+
+    fun expense(type: ExpenseType): String
+
+    fun entryOdometerLast(km: String): String
+
+    fun entryVolume(unit: String): String
+
+    fun entryAmount(currency: String): String
+
+    fun daysLeft(days: Long): String
+
+    fun daysLate(days: Long): String
+
+    fun kmLeft(km: String): String
+
+    fun kmLate(km: String): String
+
+    fun statsLast(value: String): String
+
+    fun statsFuelPerKm(value: String): String
+
+    fun statsEntries(count: Int): String
+
+    fun tier(tier: Int): String
+}

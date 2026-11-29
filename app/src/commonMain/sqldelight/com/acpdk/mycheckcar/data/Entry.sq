@@ -1,0 +1,46 @@
+CREATE TABLE entry (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vehicle_id INTEGER NOT NULL REFERENCES vehicle(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    day INTEGER NOT NULL,
+    odometer INTEGER,
+    cents INTEGER NOT NULL,
+    category TEXT,
+    note TEXT NOT NULL,
+    volume INTEGER,
+    full_tank INTEGER NOT NULL DEFAULT 1,
+    missed_previous INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE INDEX entry_vehicle_day ON entry(vehicle_id, day DESC, id DESC);
+
+all:
+SELECT id, vehicle_id, kind, day, odometer, cents, category, note, volume, full_tank, missed_previous FROM entry ORDER BY vehicle_id, day, id;
+
+forVehicle:
+SELECT id, vehicle_id, kind, day, odometer, cents, category, note, volume, full_tank, missed_previous
+FROM entry WHERE vehicle_id = ? ORDER BY day DESC, id DESC;
+
+byId:
+SELECT id, vehicle_id, kind, day, odometer, cents, category, note, volume, full_tank, missed_previous FROM entry WHERE id = ?;
+
+insert:
+INSERT INTO entry(vehicle_id, kind, day, odometer, cents, category, note, volume, full_tank, missed_previous)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+lastId:
+SELECT last_insert_rowid();
+
+update:
+UPDATE entry SET kind = ?, day = ?, odometer = ?, cents = ?, category = ?, note = ?, volume = ?, full_tank = ?, missed_previous = ?
+WHERE id = ?;
+
+restore:
+INSERT INTO entry(id, vehicle_id, kind, day, odometer, cents, category, note, volume, full_tank, missed_previous)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
+
+delete:
+DELETE FROM entry WHERE id = ?;
+
+deleteForVehicle:
+DELETE FROM entry WHERE vehicle_id = ?;

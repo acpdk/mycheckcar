@@ -1,0 +1,103 @@
+package com.acpdk.mycheckcar
+
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalTestApi::class)
+class AppTest {
+    private fun ComposeUiTest.waitForText(text: String) = waitFor { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+
+    private fun ComposeUiTest.waitFor(condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + TIMEOUT
+        while (true) {
+            if (mainClock.autoAdvance) waitForIdle() else mainClock.advanceTimeBy(FRAME)
+            if (condition()) return
+            check(System.currentTimeMillis() < deadline) { "Condition not met within $TIMEOUT ms" }
+            Thread.sleep(POLL)
+        }
+    }
+
+    @Test
+    fun addAVehicleLogAFillUpDeleteItAndUndo() =
+        runComposeUiTest {
+            val graph = testGraph()
+            setContent { Resumed { App(graph) } }
+            waitForText("Start with your vehicle")
+            onNodeWithText("Add vehicle").performClick()
+            waitForText("Make")
+            onAllNodes(hasSetTextAction())[0].performTextInput("Golf")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitForText("No entries yet")
+            onNodeWithText("Add").performClick()
+            waitForText("Fill-up")
+            onNodeWithText("Fill-up").performClick()
+            waitForText("Litres")
+            val fields = onAllNodes(hasSetTextAction())
+            fields[1].performTextInput("12000")
+            fields[2].performTextInput("40")
+            fields[3].performTextInput("60.5")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitForText("60.50 €")
+            assertTrue(onAllNodesWithText("29 Nov 2026", substring = true).fetchSemanticsNodes().isNotEmpty())
+            onAllNodesWithText("Fill-up").onFirst().performClick()
+            waitFor { runCatching { onNodeWithContentDescription("Delete entry").assertExists() }.isSuccess }
+            mainClock.autoAdvance = false
+            onNodeWithContentDescription("Delete entry").performClick()
+            waitForText("Entry deleted")
+            onNodeWithText("Undo").performClick()
+            waitForText("60.50 €")
+            assertTrue(runBlocking { graph.store.allEntries.first() }.size == 1)
+        }
+
+    @Test
+    fun settingsSwitchTheLanguageAndShowTheSupporters() =
+        runComposeUiTest {
+            setContent { Resumed { App(testGraph()) } }
+            waitForText("Start with your vehicle")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Appearance")
+            onNode(hasText("Same as the device")).performClick()
+            onNodeWithText("Español").performClick()
+            waitForText("Apariencia")
+            onNodeWithText("Mecenas").performScrollTo().performClick()
+            waitForText("Gratis, sin trampa")
+            waitForText("Aún no hay nombres. El tuyo puede ser el primero.")
+            onNodeWithContentDescription(ATRAS).performClick()
+            waitForText("Exportar a CSV")
+            onNodeWithText("Acerca de").performScrollTo().performClick()
+            waitForText("Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.")
+        }
+
+    @Test
+    fun exportWritesACsvThroughTheShareSheet() =
+        runComposeUiTest {
+            val sharing = SharedFiles()
+            setContent { Resumed { App(testGraph(sharing = sharing)) } }
+            waitForText("Start with your vehicle")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Export to CSV")
+            onNodeWithText("Export to CSV").performScrollTo().performClick()
+            waitFor { sharing.files.containsKey("mycheckcar-2026-11-29.csv") }
+        }
+
+    private companion object {
+        const val TIMEOUT = 15_000L
+        const val POLL = 50L
+        const val FRAME = 16L
+        const val ATRAS = "Atrás"
+    }
+}

@@ -1,0 +1,143 @@
+package com.acpdk.mycheckcar.stats
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.Numbers
+import com.acpdk.mycheckcar.garage.VehicleRoute
+import com.acpdk.mycheckcar.messages.ProductMessages
+import com.acpdk.mycheckcar.messages.productMessages
+import com.acpdk.mycheckcar.ui.Formats
+import com.acpdk.mycheckcar.ui.VehiclePicker
+import dev.acpdk.core.Load
+import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.core.shell.LocalBrand
+import dev.acpdk.core.shell.ViewFrame
+import dev.acpdk.kit.BarChart
+import dev.acpdk.kit.DkSpace
+import dev.acpdk.kit.DkTheme
+import dev.acpdk.kit.Empty
+import dev.acpdk.kit.Group
+import dev.acpdk.kit.Kpi
+import dev.acpdk.kit.Loading
+import dev.acpdk.kit.Panel
+import dev.acpdk.kit.infoRow
+
+@Composable
+internal fun StatsScreen(model: StatsModel, navigator: Navigator) {
+    val m = productMessages()
+    val state by model.state.collectAsState()
+    ViewFrame(StatsRoute) {
+        when (val load = state) {
+            Load.Loading -> Loading(modifier = Modifier.padding(DkSpace.s5))
+            is Load.Failed -> throw load.error
+            is Load.Ready ->
+                when {
+                    load.value.current == null ->
+                        Empty(
+                            m.logNoVehicleTitle,
+                            m.logNoVehicleText,
+                            brand = LocalBrand.current,
+                            action = m.vehicleNew,
+                            onAction = { navigator.open(VehicleRoute()) },
+                        )
+                    load.value.entries == 0 -> {
+                        Column(Modifier.fillMaxSize().padding(DkSpace.s4)) {
+                            VehiclePicker(load.value.vehicles, load.value.current, model::select)
+                            Empty(m.statsEmptyTitle, m.statsEmptyText, brand = LocalBrand.current)
+                        }
+                    }
+                    else -> StatsBody(load.value, m, model)
+                }
+        }
+    }
+}
+
+@Composable
+private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) {
+    val f = Formats(m)
+    val vehicle = state.current ?: return
+    val summary = state.summary
+    Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
+        Column(
+            Modifier
+                .widthIn(max = MAX_WIDTH)
+                .fillMaxWidth()
+                .padding(start = DkSpace.s4, end = DkSpace.s4, top = DkSpace.s4, bottom = DkSpace.s8),
+            Arrangement.spacedBy(DkSpace.s5),
+        ) {
+            VehiclePicker(state.vehicles, vehicle, model::select)
+            Panel {
+                Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s4)) {
+                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
+                        Kpi(
+                            m.statsConsumption,
+                            summary.consumption?.let { f.consumption(it, vehicle.fuel) } ?: m.statsNone,
+                            Modifier.weight(1f),
+                            comparison =
+                                summary.lastConsumption?.let { m.statsLast(f.consumption(it, vehicle.fuel)) } ?: m.statsConsumptionHint,
+                        )
+                        Kpi(
+                            m.statsCostPerKm,
+                            summary.costPerKm?.let { f.moneyPerKm(it, vehicle.currency) } ?: m.statsNone,
+                            Modifier.weight(1f),
+                            comparison = summary.fuelPerKm?.let { m.statsFuelPerKm(f.moneyPerKm(it, vehicle.currency)) },
+                        )
+                    }
+                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
+                        Kpi(
+                            m.statsSpent,
+                            f.money(summary.spent, vehicle.currency),
+                            Modifier.weight(1f),
+                            comparison = m.statsEntries(state.entries),
+                        )
+                        Kpi(m.statsDistance, summary.distance?.let(f::km) ?: m.statsNone, Modifier.weight(1f))
+                    }
+                }
+            }
+            Panel {
+                Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s3)) {
+                    Text(m.statsMonthly, style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
+                    BarChart(
+                        summary.months.map { it.cents / CENTS },
+                        summary.months.map { f.month(it.monthIndex) },
+                        highlight = summary.months.lastIndex,
+                        format = { f.money((it * CENTS).toLong(), vehicle.currency) },
+                        description = m.statsMonthly,
+                    )
+                }
+            }
+            Group(m.statsByKind) {
+                EntryKind.entries.forEach { kind ->
+                    val cents = summary.byKind[kind] ?: 0L
+                    infoRow(m.kind(kind), small = share(cents, summary.spent, m)) {
+                        Text(f.money(cents, vehicle.currency), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.text)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun share(part: Long, total: Long, m: ProductMessages): String? =
+    if (total <= 0) null else "${Numbers.decimal(part * PERCENT / total.toDouble(), 0, m.decimal)} %"
+
+private const val CENTS = 100f
+private const val PERCENT = 100.0
+private val MAX_WIDTH = 720.dp
