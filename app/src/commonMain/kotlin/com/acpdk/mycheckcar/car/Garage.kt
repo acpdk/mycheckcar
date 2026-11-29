@@ -35,6 +35,7 @@ public data class Entry(
     val volume: Long?,
     val fullTank: Boolean,
     val missedPrevious: Boolean,
+    val electric: Boolean = false,
 ) {
     val service: ServiceType? get() = if (kind == EntryKind.Service) ServiceType.of(category) else null
 

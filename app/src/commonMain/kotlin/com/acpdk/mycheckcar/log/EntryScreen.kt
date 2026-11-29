@@ -1,13 +1,16 @@
 package com.acpdk.mycheckcar.log
 
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
+import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.messages.productMessages
 import com.acpdk.mycheckcar.ui.Formats
@@ -23,6 +26,7 @@ import dev.acpdk.kit.Group
 import dev.acpdk.kit.IconBtn
 import dev.acpdk.kit.Loading
 import dev.acpdk.kit.Page
+import dev.acpdk.kit.Seg
 import dev.acpdk.kit.selectRow
 import kotlinx.coroutines.launch
 
@@ -36,7 +40,7 @@ internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, na
     val form by model.state.collectAsState()
     val title =
         when (form.kind) {
-            EntryKind.Refuel -> m.entryRefuel
+            EntryKind.Refuel -> if (form.electric) m.entryCharge else m.entryRefuel
             EntryKind.Service -> m.entryService
             EntryKind.Expense -> m.entryExpense
         }
@@ -81,15 +85,7 @@ internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, na
                 error = if (EntryProblem.Amount in form.problems) m.entryAmountInvalid else null,
                 keyboardOptions = numbers,
             )
-            if (form.kind == EntryKind.Refuel) {
-                CheckRow(m.entryFullTank, form.fullTank, { value -> model.edit { it.copy(fullTank = value) } }, small = m.entryFullTankHint)
-                CheckRow(
-                    m.entryMissed,
-                    form.missedPrevious,
-                    { value -> model.edit { it.copy(missedPrevious = value) } },
-                    small = m.entryMissedHint,
-                )
-            }
+            if (form.kind == EntryKind.Refuel) RefuelChecks(model, form)
             Field(m.entryNote, form.note, { value -> model.edit { it.copy(note = value) } }, singleLine = false)
             DkButton(m.save, { model.save(navigator::back) }, loading = form.saving, block = true)
         }
@@ -101,14 +97,23 @@ private fun KindField(model: EntryModel, form: EntryForm, numbers: KeyboardOptio
     val m = productMessages()
     val f = Formats(m)
     when (form.kind) {
-        EntryKind.Refuel ->
+        EntryKind.Refuel -> {
+            if (form.fuel == Fuel.PlugInHybrid) {
+                Seg(
+                    listOf(false to m.entryEnergyFuel, true to m.entryEnergyElectric),
+                    form.electric,
+                    { value -> model.edit { it.copy(electric = value) } },
+                    Modifier.fillMaxWidth(),
+                )
+            }
             Field(
-                m.entryVolume(f.unit(form.fuel)),
+                m.entryVolume(f.unit(form.electric)),
                 form.volume,
                 { value -> model.edit { it.copy(volume = value) } },
                 error = if (EntryProblem.Volume in form.problems) m.entryVolumeInvalid else null,
                 keyboardOptions = numbers,
             )
+        }
         EntryKind.Service ->
             Group {
                 selectRow(
@@ -128,4 +133,21 @@ private fun KindField(model: EntryModel, form: EntryForm, numbers: KeyboardOptio
                 )
             }
     }
+}
+
+@Composable
+private fun RefuelChecks(model: EntryModel, form: EntryForm) {
+    val m = productMessages()
+    CheckRow(
+        if (form.electric) m.entryFullCharge else m.entryFullTank,
+        form.fullTank,
+        { value -> model.edit { it.copy(fullTank = value) } },
+        small = if (form.electric) m.entryFullChargeHint else m.entryFullTankHint,
+    )
+    CheckRow(
+        if (form.electric) m.entryMissedCharge else m.entryMissed,
+        form.missedPrevious,
+        { value -> model.edit { it.copy(missedPrevious = value) } },
+        small = m.entryMissedHint,
+    )
 }

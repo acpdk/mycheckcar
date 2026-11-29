@@ -158,6 +158,7 @@ public class GarageStore(
                             entry.volume,
                             flag(entry.fullTank),
                             flag(entry.missedPrevious),
+                            flag(entry.electric),
                         )
                         EntryId(entries.lastId().executeAsOne())
                     } else {
@@ -171,6 +172,7 @@ public class GarageStore(
                             entry.volume,
                             flag(entry.fullTank),
                             flag(entry.missedPrevious),
+                            flag(entry.electric),
                             entry.id.value,
                         )
                         entry.id
@@ -201,6 +203,7 @@ public class GarageStore(
                 entry.volume,
                 flag(entry.fullTank),
                 flag(entry.missedPrevious),
+                flag(entry.electric),
             )
         }
 
@@ -268,6 +271,7 @@ public class GarageStore(
         volume: Long?,
         fullTank: Long,
         missedPrevious: Long,
+        electric: Long,
     ) = Entry(
         EntryId(id),
         VehicleId(vehicle),
@@ -280,6 +284,7 @@ public class GarageStore(
         volume,
         fullTank != 0L,
         missedPrevious != 0L,
+        electric != 0L,
     )
 
     private fun reminder(

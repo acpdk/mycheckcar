@@ -25,7 +25,9 @@ public class LogFeature(private val store: GarageStore) : Feature {
             val route = entry.toRoute<EntryRoute>()
             val decimal = productMessages().decimal
             EntryScreen(
-                viewModel { EntryModel(store, route.id?.let(::EntryId), EntryKind.of(route.kind ?: EntryKind.Refuel.id), decimal) },
+                viewModel {
+                    EntryModel(store, route.id?.let(::EntryId), EntryKind.of(route.kind ?: EntryKind.Refuel.id), decimal, route.electric)
+                },
                 store::restore,
                 navigator,
             )

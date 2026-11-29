@@ -86,8 +86,28 @@ class ScreenshotTest {
                     onRoot().captureRoboImage("screenshots/$name-community.png")
                 }
             }
+            electric(name, m, words)
             settings(name, m, words)
         }
+
+    private fun SkikoComposeUiTest.electric(name: String, m: ProductMessages, words: Words) {
+        listOf(words.stats to "electric", m.log to "charges").forEach { (view, file) ->
+            onNodeWithContentDescription(words.menu).performClick()
+            settle()
+            onNodeWithText(view).performClick()
+            settle()
+            onNodeWithText("Ioniq").performClick()
+            settle()
+            onRoot().captureRoboImage("screenshots/$name-$file.png")
+        }
+        onAllNodesWithText(m.entryCharge).onFirst().performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-charge.png")
+        onNodeWithContentDescription(words.back).performClick()
+        settle()
+        onNodeWithText("León").performClick()
+        settle()
+    }
 
     private fun SkikoComposeUiTest.settings(name: String, m: ProductMessages, words: Words) {
         onNodeWithContentDescription(words.settings).performClick()
@@ -121,6 +141,20 @@ class ScreenshotTest {
     private suspend fun fill(store: GarageStore) {
         val car = store.save(Vehicle(VehicleId(GarageStore.NEW), "León", "Seat", "Leon", 2016, "1234 KLM", Fuel.Diesel, "EUR", false))
         store.save(Vehicle(VehicleId(GarageStore.NEW), "Moto", "Honda", "CB500F", 2021, "", Fuel.Petrol, "EUR", false))
+        val ioniq = store.save(Vehicle(VehicleId(GarageStore.NEW), "Ioniq", "Hyundai", "Ioniq 5", 2023, "", Fuel.Electric, "EUR", false))
+        val charges =
+            listOf(
+                Triple(Day.of(2026, 9, 2), 18_200L, 52_000L) to 9,
+                Triple(Day.of(2026, 9, 19), 18_520L, 55_400L) to 9,
+                Triple(Day.of(2026, 10, 4), 18_830L, 54_100L) to 45,
+                Triple(Day.of(2026, 10, 22), 19_160L, 59_800L) to 9,
+                Triple(Day.of(2026, 11, 8), 19_470L, 58_000L) to 9,
+                Triple(Day.of(2026, 11, 25), 19_790L, 61_200L) to 39,
+            )
+        charges.forEach { (charge, cents) ->
+            val (day, km, wh) = charge
+            store.save(entry(ioniq, EntryKind.Refuel, day, km, wh * cents / 1000, null, wh).copy(electric = true))
+        }
         store.select(car)
         val history =
             listOf(

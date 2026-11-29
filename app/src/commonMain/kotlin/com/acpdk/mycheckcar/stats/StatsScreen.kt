@@ -20,8 +20,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Numbers
 import com.acpdk.mycheckcar.car.Point
+import com.acpdk.mycheckcar.car.Summary
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.community.PeerGroup
 import com.acpdk.mycheckcar.community.Peers
@@ -90,43 +92,67 @@ private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) 
             Arrangement.spacedBy(DkSpace.s5),
         ) {
             VehiclePicker(state.vehicles, vehicle, model::select)
-            Panel {
-                Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s4)) {
-                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
-                        Kpi(
-                            m.statsConsumption,
-                            summary.consumption?.let { f.consumption(it, vehicle.fuel) } ?: m.statsNone,
-                            Modifier.weight(1f),
-                            comparison =
-                                summary.lastConsumption?.let { m.statsLast(f.consumption(it, vehicle.fuel)) } ?: m.statsConsumptionHint,
-                        )
-                        Kpi(
-                            m.statsCostPerKm,
-                            summary.costPerKm?.let { f.moneyPerKm(it, vehicle.currency) } ?: m.statsNone,
-                            Modifier.weight(1f),
-                            comparison = summary.fuelPerKm?.let { m.statsFuelPerKm(f.moneyPerKm(it, vehicle.currency)) },
-                        )
-                    }
-                    Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
-                        Kpi(
-                            m.statsSpent,
-                            f.money(summary.spent, vehicle.currency),
-                            Modifier.weight(1f),
-                            comparison = m.statsEntries(state.entries),
-                        )
-                        Kpi(m.statsDistance, summary.distance?.let(f::km) ?: m.statsNone, Modifier.weight(1f))
-                    }
-                }
-            }
+            SummaryPanel(state, vehicle, m, f)
             state.trends?.let { TrendPanels(it, vehicle, m, f, model) }
             state.peers?.let { PeersPanel(it, vehicle, m, f) }
-            Group(m.statsByKind) {
-                EntryKind.entries.forEach { kind ->
-                    val cents = summary.byKind[kind] ?: 0L
-                    infoRow(m.kind(kind), small = share(cents, summary.spent, m)) {
-                        Text(f.money(cents, vehicle.currency), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.text)
-                    }
-                }
+            ByKind(summary, vehicle, m, f)
+        }
+    }
+}
+
+@Composable
+private fun SummaryPanel(state: StatsState, vehicle: Vehicle, m: ProductMessages, f: Formats) {
+    val summary = state.summary
+    val electric = vehicle.fuel.electric
+    val (main, last) = if (electric) summary.charging to summary.lastCharging else summary.consumption to summary.lastConsumption
+    val energy: (String) -> String = if (electric) m::statsEnergyPerKm else m::statsFuelPerKm
+    Panel {
+        Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s4)) {
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
+                Kpi(
+                    m.statsConsumption,
+                    main?.let { f.consumption(it, electric) } ?: m.statsNone,
+                    Modifier.weight(1f),
+                    comparison =
+                        last?.let { m.statsLast(f.consumption(it, electric)) } ?: m.statsConsumptionHint,
+                )
+                Kpi(
+                    m.statsCostPerKm,
+                    summary.costPerKm?.let { f.moneyPerKm(it, vehicle.currency) } ?: m.statsNone,
+                    Modifier.weight(1f),
+                    comparison = summary.fuelPerKm?.let { energy(f.moneyPerKm(it, vehicle.currency)) },
+                )
+            }
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
+                Kpi(
+                    m.statsSpent,
+                    f.money(summary.spent, vehicle.currency),
+                    Modifier.weight(1f),
+                    comparison = m.statsEntries(state.entries),
+                )
+                Kpi(m.statsDistance, summary.distance?.let(f::km) ?: m.statsNone, Modifier.weight(1f))
+            }
+            if (vehicle.fuel == Fuel.PlugInHybrid) ElectricKpi(summary, m, f)
+        }
+    }
+}
+
+@Composable
+private fun ElectricKpi(summary: Summary, m: ProductMessages, f: Formats) =
+    Kpi(
+        m.statsElectric,
+        summary.charging?.let { f.consumption(it, true) } ?: m.statsNone,
+        comparison = summary.lastCharging?.let { m.statsLast(f.consumption(it, true)) } ?: m.statsChargingHint,
+    )
+
+@Composable
+private fun ByKind(summary: Summary, vehicle: Vehicle, m: ProductMessages, f: Formats) {
+    Group(m.statsByKind) {
+        EntryKind.entries.forEach { kind ->
+            val cents = summary.byKind[kind] ?: 0L
+            val label = if (kind == EntryKind.Refuel && vehicle.fuel.electric) m.entryEnergyElectric else m.kind(kind)
+            infoRow(label, small = share(cents, summary.spent, m)) {
+                Text(f.money(cents, vehicle.currency), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.text)
             }
         }
     }
@@ -163,8 +189,8 @@ private fun TrendPanels(trends: Trends, vehicle: Vehicle, m: ProductMessages, f:
             }
         }
     }
-    TrendPanel(m.statsConsumptionTrend, m.statsTrendEmpty, trends.consumption, f) { f.per100(it, vehicle.fuel) }
-    TrendPanel(m.statsPriceTrend, m.statsPriceEmpty, trends.prices, f) { f.perUnit(it / CENTS, vehicle.currency, vehicle.fuel) }
+    TrendPanel(m.statsConsumptionTrend, m.statsTrendEmpty, trends.consumption, f) { f.per100(it, vehicle.fuel.electric) }
+    TrendPanel(m.statsPriceTrend, m.statsPriceEmpty, trends.prices, f) { f.perUnit(it / CENTS, vehicle.currency, vehicle.fuel.electric) }
 }
 
 @Composable
@@ -199,10 +225,10 @@ private fun PeersPanel(peers: Peers, vehicle: Vehicle, m: ProductMessages, f: Fo
             Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
                 peers.consumption?.let { group ->
                     val s = group.spread
-                    val range = m.communityRange(f.per100(s.low, vehicle.fuel), f.per100(s.high, vehicle.fuel))
+                    val range = m.communityRange(f.per100(s.low, vehicle.fuel.electric), f.per100(s.high, vehicle.fuel.electric))
                     Kpi(
                         m.statsCommunityConsumption,
-                        f.per100(s.middle, vehicle.fuel),
+                        f.per100(s.middle, vehicle.fuel.electric),
                         Modifier.weight(1f),
                         comparison = basis(group, vehicle, m) + " · " + range,
                     )
@@ -219,7 +245,7 @@ private fun PeersPanel(peers: Peers, vehicle: Vehicle, m: ProductMessages, f: Fo
             peers.fuelPrice?.let { price ->
                 Kpi(
                     m.statsCommunityFuel,
-                    f.perUnit(price.perUnit, vehicle.currency, vehicle.fuel),
+                    f.perUnit(price.perUnit, vehicle.currency, vehicle.fuel.electric),
                     comparison = m.communityReports(price.reports),
                 )
             }

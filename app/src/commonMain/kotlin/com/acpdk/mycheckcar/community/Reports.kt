@@ -60,7 +60,7 @@ public object Reports {
     }
 
     private fun fuel(context: Context, entries: List<Entry>, today: Day): List<Draft> {
-        val segments = Stats.dated(entries)
+        val segments = Stats.dated(entries.filter { it.electric == context.vehicle.fuel.electric })
         return segments
             .filter { it.day.monthIndex < today.monthIndex }
             .groupBy { it.day.monthIndex }
