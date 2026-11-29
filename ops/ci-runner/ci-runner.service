@@ -1,0 +1,19 @@
+[Unit]
+Description=Runner efímero de GitHub Actions (MyCheckCar)
+Wants=network-online.target
+After=network-online.target ci-runner-egress.service
+Requires=ci-runner-egress.service
+
+[Service]
+Type=simple
+ExecStart=/usr/local/sbin/ci-runner-loop
+Restart=always
+RestartSec=10
+EnvironmentFile=/etc/ci-runner/env
+TasksMax=4096
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=7
+
+[Install]
+WantedBy=multi-user.target

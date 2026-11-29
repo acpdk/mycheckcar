@@ -1,0 +1,6 @@
+[Unit]
+Description=Reconstruir la imagen del runner de CI (runner y paquetes al día)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/ci-runner-build

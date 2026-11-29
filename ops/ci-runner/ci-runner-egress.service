@@ -1,0 +1,12 @@
+[Unit]
+Description=Filtro de salida del runner de CI
+Before=ci-runner.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/ci-runner/egress.nft
+ExecStop=/usr/sbin/nft delete table inet ci_runner
+
+[Install]
+WantedBy=multi-user.target

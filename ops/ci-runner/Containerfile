@@ -1,0 +1,44 @@
+FROM docker.io/library/ubuntu:24.04
+
+ARG RUNNER_VERSION
+ARG RUNNER_SHA256
+ARG CMDLINE_TOOLS_BUILD=11076708
+ARG CMDLINE_TOOLS_SHA256=2d2d50857e4eb553af5a6dc3ad507a17adf43d115264b1afc116f95c92e5e258
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 \
+    JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 \
+    ANDROID_HOME=/opt/android-sdk \
+    ANDROID_SDK_ROOT=/opt/android-sdk \
+    RUNNER_TOOL_CACHE=/opt/hostedtoolcache \
+    GRADLE_OPTS=-Dorg.gradle.daemon=false
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      ca-certificates curl git unzip zip xz-utils jq python3 openjdk-21-jdk-headless \
+ && rm -rf /var/lib/apt/lists/*
+
+RUN mkdir -p /opt/android-cmdline-tools \
+ && curl -fsSLo /tmp/clt.zip "https://dl.google.com/android/repository/commandlinetools-linux-${CMDLINE_TOOLS_BUILD}_latest.zip" \
+ && echo "${CMDLINE_TOOLS_SHA256}  /tmp/clt.zip" | sha256sum -c - \
+ && unzip -q /tmp/clt.zip -d /opt/android-cmdline-tools \
+ && mv /opt/android-cmdline-tools/cmdline-tools /opt/android-cmdline-tools/latest \
+ && rm /tmp/clt.zip
+
+RUN useradd --create-home --uid 1001 --shell /bin/bash runner \
+ && mkdir -p /opt/android-sdk /opt/hostedtoolcache /home/runner/.gradle /home/runner/.konan \
+ && chown runner:runner /opt/android-sdk /opt/hostedtoolcache /home/runner/.gradle /home/runner/.konan
+
+WORKDIR /home/runner/actions-runner
+RUN test -n "${RUNNER_VERSION}" && test -n "${RUNNER_SHA256}" \
+ && curl -fsSLo /tmp/runner.tgz "https://github.com/actions/runner/releases/download/v${RUNNER_VERSION}/actions-runner-linux-x64-${RUNNER_VERSION}.tar.gz" \
+ && echo "${RUNNER_SHA256}  /tmp/runner.tgz" | sha256sum -c - \
+ && tar xzf /tmp/runner.tgz \
+ && rm /tmp/runner.tgz \
+ && ./bin/installdependencies.sh \
+ && rm -rf /var/lib/apt/lists/* \
+ && chown -R runner:runner /home/runner
+
+ENV PATH=/opt/android-cmdline-tools/latest/bin:/opt/android-sdk/platform-tools:$PATH
+USER runner
+ENTRYPOINT ["/bin/sh", "-c", "exec ./run.sh --jitconfig \"$JIT_CONFIG\""]

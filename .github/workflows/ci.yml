@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -15,7 +15,8 @@ concurrency:
 
 jobs:
   android:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64, mycheckcar]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -27,6 +28,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
+        with:
+          cache-disabled: true
       - run: scripts/dk-check.sh
       - run: scripts/api-check.sh
       - run: ./gradlew check verifyRoborazziJvm :androidApp:assembleRelease
@@ -34,6 +37,7 @@ jobs:
       - run: scripts/size-budget.sh
 
   ios:
+    if: vars.HOSTED_RUNNERS == 'true'
     runs-on: macos-15
     timeout-minutes: 45
     steps:
@@ -51,6 +55,7 @@ jobs:
       - run: xcodebuild -project iosApp/App.xcodeproj -scheme App -sdk iphonesimulator -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
 
   e2e-android:
+    if: vars.HOSTED_RUNNERS == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -77,6 +82,7 @@ jobs:
           script: adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk && "$HOME/.maestro/bin/maestro" test e2e/standalone
 
   e2e-ios:
+    if: vars.HOSTED_RUNNERS == 'true'
     runs-on: macos-15
     timeout-minutes: 60
     steps:
@@ -100,7 +106,8 @@ jobs:
           "$HOME/.maestro/bin/maestro" --device "$device" test e2e/standalone
 
   supply-chain:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, x64, mycheckcar]
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
