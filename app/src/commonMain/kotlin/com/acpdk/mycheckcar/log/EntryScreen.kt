@@ -73,34 +73,7 @@ internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, na
                 error = if (EntryProblem.Odometer in form.problems) m.entryOdometerInvalid else null,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
-            when (form.kind) {
-                EntryKind.Refuel ->
-                    Field(
-                        m.entryVolume(f.unit(form.fuel)),
-                        form.volume,
-                        { value -> model.edit { it.copy(volume = value) } },
-                        error = if (EntryProblem.Volume in form.problems) m.entryVolumeInvalid else null,
-                        keyboardOptions = numbers,
-                    )
-                EntryKind.Service ->
-                    Group {
-                        selectRow(
-                            m.entryServiceType,
-                            ServiceType.entries.map { it to m.service(it) },
-                            form.service,
-                            { value -> model.edit { it.copy(service = value) } },
-                        )
-                    }
-                EntryKind.Expense ->
-                    Group {
-                        selectRow(
-                            m.entryExpenseType,
-                            ExpenseType.entries.map { it to m.expense(it) },
-                            form.expense,
-                            { value -> model.edit { it.copy(expense = value) } },
-                        )
-                    }
-            }
+            KindField(model, form, numbers)
             Field(
                 m.entryAmount(form.currency),
                 form.amount,
@@ -120,5 +93,39 @@ internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, na
             Field(m.entryNote, form.note, { value -> model.edit { it.copy(note = value) } }, singleLine = false)
             DkButton(m.save, { model.save(navigator::back) }, loading = form.saving, block = true)
         }
+    }
+}
+
+@Composable
+private fun KindField(model: EntryModel, form: EntryForm, numbers: KeyboardOptions) {
+    val m = productMessages()
+    val f = Formats(m)
+    when (form.kind) {
+        EntryKind.Refuel ->
+            Field(
+                m.entryVolume(f.unit(form.fuel)),
+                form.volume,
+                { value -> model.edit { it.copy(volume = value) } },
+                error = if (EntryProblem.Volume in form.problems) m.entryVolumeInvalid else null,
+                keyboardOptions = numbers,
+            )
+        EntryKind.Service ->
+            Group {
+                selectRow(
+                    m.entryServiceType,
+                    ServiceType.entries.map { it to m.service(it) },
+                    form.service,
+                    { value -> model.edit { it.copy(service = value) } },
+                )
+            }
+        EntryKind.Expense ->
+            Group {
+                selectRow(
+                    m.entryExpenseType,
+                    ExpenseType.entries.map { it to m.expense(it) },
+                    form.expense,
+                    { value -> model.edit { it.copy(expense = value) } },
+                )
+            }
     }
 }

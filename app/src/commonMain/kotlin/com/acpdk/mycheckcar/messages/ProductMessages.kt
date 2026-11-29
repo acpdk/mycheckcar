@@ -5,6 +5,7 @@ import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.ServiceType
 
+@Suppress("TooManyFunctions")
 internal interface ProductMessages {
     val decimal: Char
     val months: List<String>

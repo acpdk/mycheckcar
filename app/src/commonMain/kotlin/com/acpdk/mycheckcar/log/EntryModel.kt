@@ -89,38 +89,13 @@ internal class EntryModel(
         val odometer = form.odometer.takeIf { it.isNotBlank() }?.let(Numbers::whole)
         val cents = Numbers.parse(form.amount, 2)
         val volume = if (form.kind == EntryKind.Refuel) Numbers.parse(form.volume, VOLUME_PLACES) else null
-        val problems =
-            buildSet {
-                if (day == null) add(EntryProblem.Date)
-                if (form.odometer.isNotBlank() && odometer == null) add(EntryProblem.Odometer)
-                if (form.kind == EntryKind.Refuel && odometer == null) add(EntryProblem.Odometer)
-                if (cents == null) add(EntryProblem.Amount)
-                if (form.kind == EntryKind.Refuel && (volume == null || volume == 0L)) add(EntryProblem.Volume)
-            }
+        val problems = problems(form, day, odometer, cents, volume)
         if (problems.isNotEmpty() || day == null || cents == null) {
             current.update { it.copy(problems = problems) }
             return
         }
         current.update { it.copy(saving = true) }
-        val entry =
-            Entry(
-                id = form.id ?: EntryId(GarageStore.NEW),
-                vehicle = vehicle,
-                kind = form.kind,
-                day = day,
-                odometer = odometer,
-                cents = cents,
-                category =
-                    when (form.kind) {
-                        EntryKind.Refuel -> null
-                        EntryKind.Service -> form.service.id
-                        EntryKind.Expense -> form.expense.id
-                    },
-                note = form.note.trim(),
-                volume = volume,
-                fullTank = form.kind != EntryKind.Refuel || form.fullTank,
-                missedPrevious = form.kind == EntryKind.Refuel && form.missedPrevious,
-            )
+        val entry = entry(form, vehicle, day, odometer, cents, volume)
         viewModelScope.launch {
             store.save(entry)
             then()
@@ -131,6 +106,35 @@ internal class EntryModel(
         val id = current.value.id ?: return then(null)
         viewModelScope.launch { then(store.delete(id)) }
     }
+
+    private fun problems(form: EntryForm, day: Day?, odometer: Long?, cents: Long?, volume: Long?): Set<EntryProblem> =
+        buildSet {
+            if (day == null) add(EntryProblem.Date)
+            if (form.odometer.isNotBlank() && odometer == null) add(EntryProblem.Odometer)
+            if (form.kind == EntryKind.Refuel && odometer == null) add(EntryProblem.Odometer)
+            if (cents == null) add(EntryProblem.Amount)
+            if (form.kind == EntryKind.Refuel && (volume == null || volume == 0L)) add(EntryProblem.Volume)
+        }
+
+    private fun entry(form: EntryForm, vehicle: VehicleId, day: Day, odometer: Long?, cents: Long, volume: Long?) =
+        Entry(
+            id = form.id ?: EntryId(GarageStore.NEW),
+            vehicle = vehicle,
+            kind = form.kind,
+            day = day,
+            odometer = odometer,
+            cents = cents,
+            category =
+                when (form.kind) {
+                    EntryKind.Refuel -> null
+                    EntryKind.Service -> form.service.id
+                    EntryKind.Expense -> form.expense.id
+                },
+            note = form.note.trim(),
+            volume = volume,
+            fullTank = form.kind != EntryKind.Refuel || form.fullTank,
+            missedPrevious = form.kind == EntryKind.Refuel && form.missedPrevious,
+        )
 
     private fun input(value: Long, places: Int) = Numbers.fixed(value, places, decimal).filter { it.isDigit() || it == decimal }
 

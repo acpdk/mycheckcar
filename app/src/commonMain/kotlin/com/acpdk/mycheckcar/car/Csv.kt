@@ -48,8 +48,9 @@ public object Csv {
 
     public fun quote(field: String): String {
         val safe = if (field.isNotEmpty() && field[0] in FORMULA) "'$field" else field
-        return if (safe.any { it == ',' || it == '"' || it == '\n' || it == '\r' }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
+        return if (safe.any { it in QUOTED }) "\"" + safe.replace("\"", "\"\"") + "\"" else safe
     }
 
     private val FORMULA = setOf('=', '+', '-', '@', '\t', '\r')
+    private val QUOTED = setOf(',', '"', '\n', '\r')
 }

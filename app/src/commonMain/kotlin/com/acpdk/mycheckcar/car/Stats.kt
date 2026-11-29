@@ -64,9 +64,8 @@ public object Stats {
 
     private fun distance(entries: List<Entry>): Long? {
         val readings = entries.mapNotNull { it.odometer }
-        val first = readings.minOrNull() ?: return null
-        val last = readings.maxOrNull() ?: return null
-        return (last - first).takeIf { it > 0 }
+        if (readings.isEmpty()) return null
+        return (readings.max() - readings.min()).takeIf { it > 0 }
     }
 
     private fun monthly(entries: List<Entry>, today: Day, months: Int): List<MonthTotal> {

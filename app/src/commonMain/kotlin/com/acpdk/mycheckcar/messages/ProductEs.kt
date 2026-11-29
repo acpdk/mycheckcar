@@ -5,6 +5,7 @@ import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.ServiceType
 
+@Suppress("TooManyFunctions")
 internal object ProductEs : ProductMessages {
     override val decimal = ','
     override val months = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic")
@@ -134,6 +135,7 @@ internal object ProductEs : ProductMessages {
             EntryKind.Expense -> "Otros gastos"
         }
 
+    @Suppress("CyclomaticComplexMethod")
     override fun service(type: ServiceType) =
         when (type) {
             ServiceType.OilChange -> "Cambio de aceite"

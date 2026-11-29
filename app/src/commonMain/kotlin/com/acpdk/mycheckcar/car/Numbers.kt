@@ -8,12 +8,10 @@ public object Numbers {
 
     public fun parse(text: String, places: Int): Long? {
         val clean = text.trim().replace(" ", "")
-        if (!DECIMAL.matches(clean)) return null
         val parts = clean.replace(',', '.').split('.')
-        val whole = parts[0].toLong()
         val fraction = parts.getOrNull(1).orEmpty()
-        if (fraction.length > places) return null
-        return whole * scale(places) + fraction.padEnd(places, '0').ifEmpty { "0" }.toLong()
+        if (!DECIMAL.matches(clean) || fraction.length > places) return null
+        return parts[0].toLong() * scale(places) + fraction.padEnd(places, '0').ifEmpty { "0" }.toLong()
     }
 
     public fun whole(text: String): Long? {
