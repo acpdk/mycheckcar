@@ -4,6 +4,7 @@ import com.acpdk.mycheckcar.car.Day
 import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Stats
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.community.Json.Raw
 
@@ -58,40 +59,14 @@ public object Reports {
             )
     }
 
-    private class Segment(val day: Day, val km: Long, val volume: Long, val cents: Long)
-
     private fun fuel(context: Context, entries: List<Entry>, today: Day): List<Draft> {
-        val fills =
-            entries
-                .filter { it.kind == EntryKind.Refuel && it.odometer != null && it.volume != null }
-                .sortedWith(compareBy<Entry>({ it.odometer }, { it.day }, { it.id.value }))
-        val segments = mutableListOf<Segment>()
-        var start: Long? = null
-        var volume = 0L
-        var cents = 0L
-        for (fill in fills) {
-            val odometer = fill.odometer ?: continue
-            if (fill.missedPrevious) {
-                start = null
-                volume = 0L
-                cents = 0L
-            }
-            volume += fill.volume ?: 0L
-            cents += fill.cents
-            if (fill.fullTank) {
-                val from = start
-                if (from != null && odometer > from) segments += Segment(fill.day, odometer - from, volume, cents)
-                start = odometer
-                volume = 0L
-                cents = 0L
-            }
-        }
+        val segments = Stats.dated(entries)
         return segments
             .filter { it.day.monthIndex < today.monthIndex }
             .groupBy { it.day.monthIndex }
             .mapNotNull { (month, list) ->
-                val km = list.sumOf { it.km }
-                val litres = list.sumOf { it.volume }
+                val km = list.sumOf { it.consumption.km }
+                val litres = list.sumOf { it.consumption.volume }
                 val spent = list.sumOf { it.cents }
                 if (km !in FUEL_KM || litres <= 0) return@mapNotNull null
                 val body = Json.obj("month" to month % MONTHS + 1, "km" to km, "volume" to litres, "cents" to spent.takeIf { it > 0 })

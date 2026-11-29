@@ -6,6 +6,10 @@ public data class Consumption(val volume: Long, val km: Long) {
 
 public data class MonthTotal(val monthIndex: Int, val cents: Long)
 
+public data class Segment(val day: Day, val consumption: Consumption, val cents: Long)
+
+public data class Point(val day: Day, val value: Double)
+
 public data class Summary(
     val spent: Long,
     val byKind: Map<EntryKind, Long>,
@@ -35,29 +39,51 @@ public object Stats {
         )
     }
 
-    public fun segments(entries: List<Entry>): List<Consumption> {
+    public fun segments(entries: List<Entry>): List<Consumption> = dated(entries).map { it.consumption }
+
+    public fun dated(entries: List<Entry>): List<Segment> {
         val fills =
             entries
                 .filter { it.kind == EntryKind.Refuel && it.odometer != null && it.volume != null }
                 .sortedWith(compareBy<Entry>({ it.odometer }, { it.day }, { it.id.value }))
-        val result = mutableListOf<Consumption>()
+        val result = mutableListOf<Segment>()
         var start: Long? = null
         var volume = 0L
+        var cents = 0L
         for (fill in fills) {
             val odometer = fill.odometer ?: continue
             if (fill.missedPrevious) {
                 start = null
                 volume = 0L
+                cents = 0L
             }
             volume += fill.volume ?: 0L
+            cents += fill.cents
             if (fill.fullTank) {
                 val from = start
-                if (from != null && odometer > from) result += Consumption(volume, odometer - from)
+                if (from != null && odometer > from) result += Segment(fill.day, Consumption(volume, odometer - from), cents)
                 start = odometer
                 volume = 0L
+                cents = 0L
             }
         }
         return result
+    }
+
+    public fun consumptionTrend(entries: List<Entry>, from: Day): List<Point> =
+        dated(entries).filter { it.day >= from }.map { Point(it.day, it.consumption.per100) }
+
+    public fun priceTrend(entries: List<Entry>, from: Day): List<Point> =
+        entries
+            .filter { it.kind == EntryKind.Refuel && it.day >= from && it.cents > 0 && (it.volume ?: 0L) > 0 }
+            .sortedWith(compareBy<Entry>({ it.day }, { it.odometer ?: 0L }))
+            .map { Point(it.day, it.cents * VOLUME_UNIT / (it.volume ?: 1L).toDouble()) }
+
+    public fun monthly(entries: List<Entry>, today: Day, months: Int): List<MonthTotal> {
+        val last = today.monthIndex
+        val first = last - months + 1
+        val totals = entries.filter { it.day.monthIndex in first..last }.groupBy { it.day.monthIndex }
+        return (first..last).map { index -> MonthTotal(index, totals[index].orEmpty().sumOf { it.cents }) }
     }
 
     public fun odometer(entries: List<Entry>): Long? = entries.mapNotNull { it.odometer }.maxOrNull()
@@ -68,12 +94,6 @@ public object Stats {
         return (readings.max() - readings.min()).takeIf { it > 0 }
     }
 
-    private fun monthly(entries: List<Entry>, today: Day, months: Int): List<MonthTotal> {
-        val last = today.monthIndex
-        val first = last - months + 1
-        val totals = entries.filter { it.day.monthIndex in first..last }.groupBy { it.day.monthIndex }
-        return (first..last).map { index -> MonthTotal(index, totals[index].orEmpty().sumOf { it.cents }) }
-    }
-
     private const val DEFAULT_MONTHS = 6
+    private const val VOLUME_UNIT = 1000.0
 }
