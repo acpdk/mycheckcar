@@ -1,11 +1,14 @@
 package com.acpdk.mycheckcar.messages
 
 import com.acpdk.mycheckcar.car.AlertKind
+import com.acpdk.mycheckcar.car.DistanceUnit
+import com.acpdk.mycheckcar.car.Economy
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.VolumeUnit
 
 @Suppress("TooManyFunctions")
 internal object ProductEn : ProductMessages {
@@ -64,6 +67,9 @@ internal object ProductEn : ProductMessages {
     override val entryAmountInvalid = "Enter the amount, for example 45.30."
     override val entryFullTank = "Full tank"
     override val entryCharge = "Charge"
+    override val vehicleDistance = "Distance"
+    override val vehicleVolume = "Volume"
+    override val vehicleEconomy = "Fuel economy"
     override val categories = "Your categories"
     override val categoriesHint = "Add your own when logging a service or an expense."
     override val categoriesEmpty = "No categories of your own yet."
@@ -108,9 +114,7 @@ internal object ProductEn : ProductMessages {
     override val reminderTitleMissing = "Enter a title."
     override val reminderDueMissing = "Set a date, a mileage or both."
     override val reminderDate = "Date"
-    override val reminderOdometer = "At kilometres"
     override val reminderEveryMonths = "Repeat every (months)"
-    override val reminderEveryKm = "Repeat every (km)"
     override val reminderRepeatHint = "Leave it empty if it doesn't repeat."
     override val reminderNumberInvalid = "Enter a whole number."
     override val remindersEmptyTitle = "No reminders"
@@ -303,7 +307,7 @@ internal object ProductEn : ProductMessages {
 
     override fun entryOdometerLast(km: String) = "The last entry showed $km."
 
-    override fun entryVolume(unit: String) = if (unit == "kWh") "Energy (kWh)" else "Litres"
+    override fun entryVolume(unit: String) = if (unit == "kWh") "Energy (kWh)" else if (unit == "gal") "Gallons" else "Litres"
 
     override fun entryAmount(currency: String) = "Amount ($currency)"
 
@@ -353,4 +357,28 @@ internal object ProductEn : ProductMessages {
             IncomeType.Other -> "Other income"
         }
 
+    override fun reminderOdometer(unit: String) = "At odometer ($unit)"
+
+    override fun reminderEveryDistance(unit: String) = "Repeat every ($unit)"
+
+    override fun distanceUnit(unit: DistanceUnit) =
+        when (unit) {
+            DistanceUnit.Km -> "Kilometres"
+            DistanceUnit.Mi -> "Miles"
+        }
+
+    override fun volumeUnit(unit: VolumeUnit) =
+        when (unit) {
+            VolumeUnit.Litre -> "Litres"
+            VolumeUnit.UsGallon -> "US gallons"
+            VolumeUnit.ImperialGallon -> "Imperial gallons"
+        }
+
+    override fun economy(economy: Economy) =
+        when (economy) {
+            Economy.LitresPer100 -> "l/100 km"
+            Economy.KmPerLitre -> "km/l"
+            Economy.MpgUs -> "mpg (US)"
+            Economy.MpgUk -> "mpg (UK)"
+        }
 }

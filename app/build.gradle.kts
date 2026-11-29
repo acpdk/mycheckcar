@@ -88,6 +88,6 @@ tasks.register<LicencesTask>("licences") {
 
 tasks.withType<Test>().configureEach {
     systemProperty("user.language", "en")
-    systemProperty("user.country", "US")
+    systemProperty("user.country", "IE")
     systemProperty("user.timezone", "UTC")
 }

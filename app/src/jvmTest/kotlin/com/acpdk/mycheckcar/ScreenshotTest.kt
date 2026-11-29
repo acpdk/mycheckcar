@@ -89,6 +89,13 @@ class ScreenshotTest {
                     onRoot().captureRoboImage("screenshots/$name-community.png")
                 }
             }
+            onAllNodesWithText("León").onFirst().performClick()
+            settle()
+            onNodeWithText(m.vehicleEconomy).performScrollTo()
+            settle()
+            onRoot().captureRoboImage("screenshots/$name-units.png")
+            onNodeWithContentDescription(words.back).performClick()
+            settle()
             templates(name, m, words)
             electric(name, m, words)
             settings(name, m, words)

@@ -7,7 +7,9 @@ import com.acpdk.mycheckcar.AppDatabase
 import com.acpdk.mycheckcar.car.Category
 import com.acpdk.mycheckcar.car.Csv
 import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.DistanceUnit
 import com.acpdk.mycheckcar.car.Due
+import com.acpdk.mycheckcar.car.Economy
 import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
@@ -16,8 +18,10 @@ import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Units
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.car.VehicleId
+import com.acpdk.mycheckcar.car.VolumeUnit
 import dev.acpdk.core.storage.PreferenceKey
 import dev.acpdk.core.storage.Preferences
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -90,6 +94,9 @@ public class GarageStore(
                         vehicle.fuel.id,
                         vehicle.currency,
                         flag(vehicle.work),
+                        vehicle.units.distance.id,
+                        vehicle.units.volume.id,
+                        vehicle.units.economy.id,
                         now(),
                     )
                     VehicleId(vehicles.lastId().executeAsOne())
@@ -104,6 +111,9 @@ public class GarageStore(
                         vehicle.currency,
                         flag(vehicle.archived),
                         flag(vehicle.work),
+                        vehicle.units.distance.id,
+                        vehicle.units.volume.id,
+                        vehicle.units.economy.id,
                         vehicle.id.value,
                     )
                     vehicle.id
@@ -299,7 +309,22 @@ public class GarageStore(
         currency: String,
         archived: Long,
         work: Long,
-    ) = Vehicle(VehicleId(id), name, make, model, year?.toInt(), plate, Fuel.of(fuel), currency, archived != 0L, work != 0L)
+        distance: String,
+        volume: String,
+        economy: String,
+    ) = Vehicle(
+        VehicleId(id),
+        name,
+        make,
+        model,
+        year?.toInt(),
+        plate,
+        Fuel.of(fuel),
+        currency,
+        archived != 0L,
+        work != 0L,
+        Units(DistanceUnit.of(distance), VolumeUnit.of(volume), Economy.of(economy)),
+    )
 
     private fun entry(
         id: Long,

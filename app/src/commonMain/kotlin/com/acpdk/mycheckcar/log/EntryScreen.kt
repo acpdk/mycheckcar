@@ -39,11 +39,11 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, navigator: Navigator) {
     val m = productMessages()
-    val f = Formats(m)
+    val form by model.state.collectAsState()
+    val f = Formats(m, form.units)
     val undo = coreMessages().undo
     val toast = LocalToast.current
     val scope = LocalAppScope.current
-    val form by model.state.collectAsState()
     val title =
         when (form.kind) {
             EntryKind.Refuel -> if (form.electric) m.entryCharge else m.entryRefuel
@@ -77,7 +77,7 @@ internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, na
                 error = if (EntryProblem.Date in form.problems) m.entryDateInvalid else null,
             )
             Field(
-                m.entryOdometer,
+                "${m.entryOdometer} (${f.distanceUnit()})",
                 form.odometer,
                 { value -> model.edit { it.copy(odometer = value) } },
                 hint = form.lastOdometer?.let { m.entryOdometerLast(f.km(it)) },
@@ -102,7 +102,7 @@ internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, na
 @Composable
 private fun KindField(model: EntryModel, form: EntryForm, numbers: KeyboardOptions) {
     val m = productMessages()
-    val f = Formats(m)
+    val f = Formats(m, form.units)
     when (form.kind) {
         EntryKind.Refuel -> {
             if (form.fuel == Fuel.PlugInHybrid) {

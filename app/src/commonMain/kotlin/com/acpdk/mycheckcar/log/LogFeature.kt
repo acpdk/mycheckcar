@@ -9,6 +9,7 @@ import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.messages.productMessages
+import com.acpdk.mycheckcar.ui.decimalFor
 import dev.acpdk.core.Feature
 import dev.acpdk.core.SettingsSlot
 import dev.acpdk.core.View
@@ -36,7 +37,7 @@ public class LogFeature(private val store: GarageStore) : Feature {
         composable<CategoriesRoute> { CategoriesScreen(store, navigator) }
         composable<EntryRoute> { entry ->
             val route = entry.toRoute<EntryRoute>()
-            val decimal = productMessages().decimal
+            val decimal = decimalFor(productMessages())
             EntryScreen(
                 viewModel {
                     EntryModel(store, route.id?.let(::EntryId), EntryKind.of(route.kind ?: EntryKind.Refuel.id), decimal, route.electric)

@@ -67,7 +67,7 @@ internal fun LogScreen(model: LogModel, navigator: Navigator) {
                             action = m.vehicleNew,
                             onAction = { navigator.open(VehicleRoute()) },
                         )
-                    else -> LogList(log, vehicle, m, f, model::select, navigator)
+                    else -> LogList(log, vehicle, m, f.with(vehicle.units), model::select, navigator)
                 }
             }
         }

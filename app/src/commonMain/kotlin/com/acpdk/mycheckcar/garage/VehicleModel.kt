@@ -1,8 +1,12 @@
 package com.acpdk.mycheckcar.garage
 
+import androidx.compose.ui.text.intl.Locale
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.acpdk.mycheckcar.car.Currencies
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Regions
+import com.acpdk.mycheckcar.car.Units
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.car.VehicleId
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,16 +26,18 @@ internal data class VehicleForm(
     val year: String = "",
     val plate: String = "",
     val fuel: Fuel = Fuel.Petrol,
-    val currency: String = DEFAULT_CURRENCY,
+    val currency: String = Regions.currency(region()),
     val archived: Boolean = false,
     val work: Boolean = false,
+    val units: Units = Regions.units(region()),
     val loading: Boolean = false,
     val problems: Set<VehicleProblem> = emptySet(),
     val saving: Boolean = false,
 ) {
     companion object {
-        const val DEFAULT_CURRENCY = "EUR"
-        val CURRENCIES = listOf("EUR", "USD", "GBP", "MXN", "ARS", "COP", "CLP", "PEN", "BRL", "CHF")
+        val CURRENCIES: List<String> = Currencies.all
+
+        fun region(): String = Locale.current.region
     }
 }
 
@@ -58,6 +64,7 @@ internal class VehicleModel(private val store: GarageStore, id: VehicleId?) : Vi
                             vehicle.currency,
                             vehicle.archived,
                             vehicle.work,
+                            vehicle.units,
                         )
                     }
             }
@@ -93,6 +100,7 @@ internal class VehicleModel(private val store: GarageStore, id: VehicleId?) : Vi
                     form.currency,
                     form.archived,
                     form.work,
+                    form.units,
                 )
             val id = store.save(vehicle)
             if (form.id == null) store.select(id)

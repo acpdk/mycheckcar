@@ -70,8 +70,8 @@ internal class Launchers(private val context: Context) {
     private fun detail(vehicle: Vehicle, entries: List<Entry>): String {
         val summary = Stats.summary(entries, Day(LocalDate.now().toEpochDay()))
         val electric = vehicle.fuel.electric
-        val consumption = (if (electric) summary.charging else summary.consumption)?.per100
-        val unit = if (electric) "kWh/100 km" else "l/100 km"
+        val consumption = (if (electric) summary.charging else summary.consumption)?.per100?.let { vehicle.units.economy(it, electric) }
+        val unit = vehicle.units.economyLabel(electric)
         val last = entries.filter { it.kind == EntryKind.Refuel }.maxByOrNull { it.day }?.day
         val parts =
             listOfNotNull(
