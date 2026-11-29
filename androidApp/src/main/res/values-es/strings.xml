@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Repostaje rápido</string>
+    <string name="widget_description">El consumo de tu coche y un botón para anotar un repostaje o una carga.</string>
+    <string name="widget_refuel">Repostar</string>
+    <string name="widget_charge">Cargar</string>
+    <string name="widget_empty">Añade tu vehículo</string>
+    <string name="widget_no_consumption">Anota dos depósitos llenos para ver el consumo</string>
+    <string name="widget_last">último %1$s</string>
+    <string name="shortcut_refuel">Nuevo repostaje</string>
+    <string name="shortcut_charge">Nueva carga</string>
+</resources>

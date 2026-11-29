@@ -5,15 +5,21 @@ import android.app.Application
 import android.os.Bundle
 import com.acpdk.mycheckcar.AppGraph
 import com.acpdk.mycheckcar.androidGraph
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import java.lang.ref.WeakReference
 
 class MainApplication : Application() {
     private var foreground = WeakReference<Activity>(null)
 
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     val graph: AppGraph by lazy { androidGraph(this, { foreground.get() }, AndroidNotifier(this) { foreground.get() }) }
 
     override fun onCreate() {
         super.onCreate()
+        Launchers(this).follow(graph, scope)
         registerActivityLifecycleCallbacks(
             object : ActivityLifecycleCallbacks {
                 override fun onActivityResumed(activity: Activity) {

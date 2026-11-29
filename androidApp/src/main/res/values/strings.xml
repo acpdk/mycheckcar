@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Quick fill-up</string>
+    <string name="widget_description">Your car\'s consumption and a button to log a fill-up or a charge.</string>
+    <string name="widget_refuel">Fill-up</string>
+    <string name="widget_charge">Charge</string>
+    <string name="widget_empty">Add your vehicle</string>
+    <string name="widget_no_consumption">Log two full tanks to see consumption</string>
+    <string name="widget_last">last %1$s</string>
+    <string name="shortcut_refuel">New fill-up</string>
+    <string name="shortcut_charge">New charge</string>
+</resources>

@@ -11,11 +11,20 @@ import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.messages.productMessages
 import dev.acpdk.core.Feature
 import dev.acpdk.core.View
+import dev.acpdk.core.links.Link
 import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.core.navigation.Route
 import dev.acpdk.kit.DkIcons
 
 public class LogFeature(private val store: GarageStore) : Feature {
     override val views: List<View> = listOf(View(LogRoute, DkIcons.Archive) { label() })
+
+    override fun route(link: Link): Route? =
+        if (link.path == QuickAdd.PATH) {
+            EntryRoute(kind = link.query["kind"] ?: EntryKind.Refuel.id, electric = link.query["electric"] == "true")
+        } else {
+            null
+        }
 
     override fun NavGraphBuilder.destinations(navigator: Navigator) {
         composable<LogRoute> {
