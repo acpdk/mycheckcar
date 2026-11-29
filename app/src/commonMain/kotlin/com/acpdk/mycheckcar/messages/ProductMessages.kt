@@ -7,6 +7,8 @@ import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.IncomeType
+import com.acpdk.mycheckcar.car.Item
+import com.acpdk.mycheckcar.car.Package
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.VolumeUnit
 
@@ -67,6 +69,28 @@ internal interface ProductMessages {
     val entryAmountInvalid: String
     val entryFullTank: String
     val entryCharge: String
+    val serviceDone: String
+    val serviceDoneHint: String
+    val serviceAlways: String
+    val serviceAdd: String
+    val serviceStandard: String
+    val serviceNext: String
+    val serviceNothingDue: String
+    val serviceLog: String
+    val maintenancePlan: String
+    val maintenanceScheduled: String
+    val maintenanceUnknown: String
+    val maintenanceUnknownHint: String
+    val maintenanceOff: String
+    val maintenanceNoInterval: String
+    val maintenanceItemHint: String
+    val maintenanceRemind: String
+    val maintenanceLastDate: String
+    val maintenanceLastHint: String
+    val maintenanceReset: String
+    val packages: String
+    val packagesHint: String
+    val packagesIntro: String
     val vehicleDistance: String
     val vehicleVolume: String
     val vehicleEconomy: String
@@ -223,6 +247,16 @@ internal interface ProductMessages {
     fun service(type: ServiceType): String
 
     fun expense(type: ExpenseType): String
+
+    fun item(item: Item): String
+
+    fun pkg(pkg: Package): String
+
+    fun serviceDue(items: String, due: String): String
+
+    fun everyMonths(months: Int): String
+
+    fun maintenanceNext(next: String): String
 
     fun reminderOdometer(unit: String): String
 

@@ -3,6 +3,9 @@ package com.acpdk.mycheckcar.reminders
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acpdk.mycheckcar.car.Due
+import com.acpdk.mycheckcar.car.DueGroup
+import com.acpdk.mycheckcar.car.Groups
+import com.acpdk.mycheckcar.car.Maintenance
 import com.acpdk.mycheckcar.car.DueReminder
 import com.acpdk.mycheckcar.car.Stats
 import com.acpdk.mycheckcar.car.Vehicle
@@ -20,13 +23,22 @@ internal data class RemindersState(
     val current: Vehicle?,
     val reminders: List<DueReminder>,
     val odometer: Long?,
+    val service: DueGroup? = null,
 )
 
 internal class RemindersModel(private val store: GarageStore) : ViewModel() {
     val state: StateFlow<Load<RemindersState>> =
-        combine(store.allVehicles, store.current, store.currentEntries, store.currentReminders) { vehicles, current, entries, reminders ->
+        combine(
+            store.allVehicles,
+            store.current,
+            store.currentEntries,
+            store.currentReminders,
+            store.currentMaintenance,
+        ) { vehicles, current, entries, reminders, parts ->
             val odometer = Stats.odometer(entries)
-            Load.Ready(RemindersState(vehicles, current, Due.sorted(reminders, store.today(), odometer), odometer))
+            val today = store.today()
+            val service = current?.let { Groups.of(Maintenance.reminders(it, parts), today, odometer) }
+            Load.Ready(RemindersState(vehicles, current, Due.sorted(reminders, today, odometer), odometer, service))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), Load.Loading)
 
     fun select(id: VehicleId) {

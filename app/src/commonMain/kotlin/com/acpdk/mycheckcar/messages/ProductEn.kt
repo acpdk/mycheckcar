@@ -7,6 +7,8 @@ import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.IncomeType
+import com.acpdk.mycheckcar.car.Item
+import com.acpdk.mycheckcar.car.Package
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.VolumeUnit
 
@@ -67,6 +69,28 @@ internal object ProductEn : ProductMessages {
     override val entryAmountInvalid = "Enter the amount, for example 45.30."
     override val entryFullTank = "Full tank"
     override val entryCharge = "Charge"
+    override val serviceDone = "What was done"
+    override val serviceDoneHint = "Each part schedules its own reminder from this service."
+    override val serviceAlways = "Always included"
+    override val serviceAdd = "Add a part"
+    override val serviceStandard = "Save as my standard"
+    override val serviceNext = "Next service"
+    override val serviceNothingDue = "Nothing due in the next month or 1,000 km."
+    override val serviceLog = "Log this service"
+    override val maintenancePlan = "Maintenance plan"
+    override val maintenanceScheduled = "Scheduled"
+    override val maintenanceUnknown = "Not logged yet"
+    override val maintenanceUnknownHint = "Log a service with these parts, or enter when they were last done, to get reminders."
+    override val maintenanceOff = "Reminders off"
+    override val maintenanceNoInterval = "No interval"
+    override val maintenanceItemHint = "Usual interval for this vehicle. Leave a field empty if it does not apply."
+    override val maintenanceRemind = "Remind me"
+    override val maintenanceLastDate = "Last done"
+    override val maintenanceLastHint = "Only if it was done before you logged it here."
+    override val maintenanceReset = "Restore the usual values"
+    override val packages = "Service packages"
+    override val packagesHint = "What each service includes by default."
+    override val packagesIntro = "Tick the parts your workshop usually does in each service. You can still change them each time."
     override val vehicleDistance = "Distance"
     override val vehicleVolume = "Volume"
     override val vehicleEconomy = "Fuel economy"
@@ -107,8 +131,8 @@ internal object ProductEn : ProductMessages {
     override val reminderLater = "Later"
     override val reminderService = "What is it?"
     override val reminderServiceHint =
-        "Fills in the usual interval, which you can change. " +
-            "When you log it, the reminder moves on by itself."
+        "Insurance, road tax or financing fill in the usual interval. " +
+            "Services are reminded part by part from the maintenance plan."
     override val reminderServiceNone = "None"
     override val reminderTitle = "Title"
     override val reminderTitleMissing = "Enter a title."
@@ -381,4 +405,52 @@ internal object ProductEn : ProductMessages {
             Economy.MpgUs -> "mpg (US)"
             Economy.MpgUk -> "mpg (UK)"
         }
+
+    @Suppress("CyclomaticComplexMethod")
+    override fun item(item: Item) =
+        when (item) {
+            Item.EngineOil -> "Engine oil"
+            Item.OilFilter -> "Oil filter"
+            Item.AirFilter -> "Air filter"
+            Item.CabinFilter -> "Cabin filter"
+            Item.FuelFilter -> "Fuel filter"
+            Item.SparkPlugs -> "Spark plugs"
+            Item.BrakeFluid -> "Brake fluid"
+            Item.Coolant -> "Coolant"
+            Item.TimingBelt -> "Timing belt"
+            Item.AccessoryBelt -> "Accessory belt"
+            Item.BrakePads -> "Brake pads"
+            Item.BrakeDiscs -> "Brake discs"
+            Item.Tyres -> "Tyres"
+            Item.TyreRotation -> "Tyre rotation"
+            Item.Alignment -> "Wheel alignment"
+            Item.Battery -> "12 V battery"
+            Item.Wipers -> "Wiper blades"
+            Item.TransmissionOil -> "Gearbox oil"
+            Item.AirConditioning -> "Air conditioning"
+            Item.Inspection -> "Technical inspection"
+            Item.Checkup -> "General check-up"
+        }
+
+    override fun pkg(pkg: Package) =
+        when (pkg) {
+            Package.OilChange -> "Oil change"
+            Package.Basic -> "Basic service"
+            Package.Intermediate -> "Intermediate service"
+            Package.Full -> "Full service"
+            Package.Electric -> "Electric car service"
+            Package.Brakes -> "Brakes"
+            Package.Tyres -> "Tyres"
+            Package.TimingBelt -> "Timing belt kit"
+            Package.Inspection -> "Technical inspection"
+            Package.Battery -> "Battery"
+            Package.AirConditioning -> "Air conditioning"
+            Package.Repair -> "Repair"
+        }
+
+    override fun serviceDue(items: String, due: String) = "Next service: $items · $due"
+
+    override fun everyMonths(months: Int) = if (months == 1) "Every month" else "Every $months months"
+
+    override fun maintenanceNext(next: String) = "next $next"
 }

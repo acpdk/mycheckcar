@@ -38,8 +38,9 @@ public data class Entry(
     val fullTank: Boolean,
     val missedPrevious: Boolean,
     val electric: Boolean = false,
+    val items: Set<Item> = emptySet(),
 ) {
-    val service: ServiceType? get() = if (kind == EntryKind.Service) ServiceType.of(category) else null
+    val service: ServiceType? get() = if (kind == EntryKind.Service) ServiceType.of(category) ?: Package.of(category)?.service else null
 
     val expense: ExpenseType? get() = if (kind == EntryKind.Expense) ExpenseType.of(category) else null
 
@@ -58,4 +59,5 @@ public data class Reminder(
     val everyMonths: Int?,
     val everyKm: Long?,
     val expense: ExpenseType? = null,
+    val item: Item? = null,
 )

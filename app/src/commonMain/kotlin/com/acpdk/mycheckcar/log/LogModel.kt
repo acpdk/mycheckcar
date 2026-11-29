@@ -4,8 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acpdk.mycheckcar.car.Day
 import com.acpdk.mycheckcar.car.Due
+import com.acpdk.mycheckcar.car.DueGroup
 import com.acpdk.mycheckcar.car.DueReminder
 import com.acpdk.mycheckcar.car.Entry
+import com.acpdk.mycheckcar.car.Groups
+import com.acpdk.mycheckcar.car.Maintenance
 import com.acpdk.mycheckcar.car.Stats
 import com.acpdk.mycheckcar.car.Urgency
 import com.acpdk.mycheckcar.car.Vehicle
@@ -25,6 +28,7 @@ internal data class LogState(
     val due: List<DueReminder>,
     val today: Day,
     val names: Map<String, String> = emptyMap(),
+    val service: DueGroup? = null,
 )
 
 internal class LogModel(private val store: GarageStore) : ViewModel() {
@@ -34,11 +38,13 @@ internal class LogModel(private val store: GarageStore) : ViewModel() {
             store.current,
             store.currentEntries,
             store.currentReminders,
-            store.categories,
-        ) { vehicles, current, entries, reminders, categories ->
+            combine(store.categories, store.currentMaintenance) { categories, parts -> categories to parts },
+        ) { vehicles, current, entries, reminders, (categories, parts) ->
             val today = store.today()
-            val due = Due.sorted(reminders, today, Stats.odometer(entries)).filter { it.urgency != Urgency.Later }
-            Load.Ready(LogState(vehicles, current, entries, due, today, categories.associate { it.key to it.name }))
+            val odometer = Stats.odometer(entries)
+            val due = Due.sorted(reminders, today, odometer).filter { it.urgency != Urgency.Later }
+            val service = current?.let { Groups.of(Maintenance.reminders(it, parts), today, odometer) }
+            Load.Ready(LogState(vehicles, current, entries, due, today, categories.associate { it.key to it.name }, service))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), Load.Loading)
 
     fun select(id: VehicleId) {

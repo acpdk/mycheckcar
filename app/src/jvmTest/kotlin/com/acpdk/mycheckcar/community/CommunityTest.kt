@@ -71,7 +71,7 @@ class CommunityTest {
             server.status = 500
             community.enable(true)
             community.sync()
-            assertEquals(3L, community.pending.first())
+            assertEquals(4L, community.pending.first())
             community.enable(false)
             assertEquals(0L, community.pending.first())
             assertFalse(community.enabled.first())
@@ -87,7 +87,7 @@ class CommunityTest {
             server.status = CommunityApi.ACCEPTED
             community.sync()
             assertEquals(2, server.batches.size)
-            assertEquals(server.reports().take(3).map { it.string("id") }, server.reports().drop(3).map { it.string("id") })
+            assertEquals(server.reports().take(4).map { it.string("id") }, server.reports().drop(4).map { it.string("id") })
         }
 
     @Test

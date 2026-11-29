@@ -2,8 +2,15 @@ package com.acpdk.mycheckcar.car
 
 public enum class AlertKind { WeekBefore, OnTheDay }
 
-public data class Alert(val reminder: Reminder, val vehicle: Vehicle, val kind: AlertKind, val day: Day) {
-    val key: String get() = "${reminder.id.value}-${kind.name}"
+public data class Alert(
+    val reminder: Reminder,
+    val vehicle: Vehicle,
+    val kind: AlertKind,
+    val day: Day,
+    val items: List<Item> = emptyList(),
+) {
+    val key: String
+        get() = if (items.isEmpty()) "${reminder.id.value}-${kind.name}" else "m${vehicle.id.value}-${day.epochDay}-${kind.name}"
 }
 
 public object Alerts {
@@ -26,7 +33,17 @@ public object Alerts {
                 }
             }
             .filter { it.day >= today }
+            .let(::grouped)
             .sortedBy { it.day }
             .take(MAX)
+    }
+
+    private fun grouped(alerts: List<Alert>): List<Alert> {
+        val (parts, others) = alerts.partition { it.reminder.item != null }
+        val groups =
+            parts.groupBy { Triple(it.vehicle.id, it.kind, it.day) }.values.map { same ->
+                same.first().copy(items = same.mapNotNull { it.reminder.item })
+            }
+        return others + groups
     }
 }

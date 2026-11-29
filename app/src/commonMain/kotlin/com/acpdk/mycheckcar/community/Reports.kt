@@ -3,6 +3,7 @@ package com.acpdk.mycheckcar.community
 import com.acpdk.mycheckcar.car.Day
 import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.Maintenance
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.Stats
 import com.acpdk.mycheckcar.car.Vehicle
@@ -92,17 +93,17 @@ public object Reports {
         val odometer = entries.mapNotNull { it.odometer }.maxOrNull()
         return entries
             .filter { it.kind == EntryKind.Service && it.odometer != null }
-            .groupBy { it.category }
-            .filterKeys { ServiceType.of(it) != null }
-            .flatMap { (service, list) ->
+            .flatMap { entry -> Maintenance.itemsOf(entry).map { it to entry } }
+            .groupBy({ it.first }, { it.second })
+            .flatMap { (item, list) ->
                 val done = list.sortedWith(compareBy<Entry>({ it.day }, { it.odometer }))
                 done.mapIndexedNotNull { index, from ->
                     val to = done.getOrNull(index + 1)
                     val km = (to?.odometer ?: odometer ?: return@mapIndexedNotNull null) - (from.odometer ?: 0L)
                     val months = months(from.day, to?.day ?: today)
                     if (km !in INTERVAL_KM || months !in INTERVAL_MONTHS) return@mapIndexedNotNull null
-                    val body = Json.obj("service" to service, "km" to km, "months" to months, "done" to (to != null))
-                    Draft("interval/${from.id.value}", context.report("interval", body, false), open = to == null)
+                    val body = Json.obj("service" to item.id, "km" to km, "months" to months, "done" to (to != null))
+                    Draft("interval/${from.id.value}/${item.id}", context.report("interval", body, false), open = to == null)
                 }
             }
     }

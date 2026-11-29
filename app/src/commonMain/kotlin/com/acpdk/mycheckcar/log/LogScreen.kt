@@ -108,6 +108,16 @@ private fun LogList(
     verticalArrangement = Arrangement.spacedBy(DkSpace.s2),
 ) {
     item(key = "picker") { VehiclePicker(log.vehicles, vehicle, onSelect, Modifier.padding(bottom = DkSpace.s2)) }
+    log.service?.let { group ->
+        item(key = "service") {
+            Banner(
+                m.serviceDue(group.items.joinToString(", ") { m.item(it) }, dueText(group.daysLeft, group.kmLeft, m, f)),
+                tone = if (group.urgency == Urgency.Overdue) Tone.Danger else Tone.Warn,
+                action = m.reminderOpen,
+                onAction = { navigator.open(RemindersRoute) },
+            )
+        }
+    }
     items(log.due, key = { "due-${it.reminder.id.value}" }) { due ->
         Banner(
             "${due.reminder.title}: ${dueText(due, m, f)}",

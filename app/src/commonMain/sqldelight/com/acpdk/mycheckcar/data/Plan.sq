@@ -1,0 +1,28 @@
+CREATE TABLE item_plan (
+    vehicle_id INTEGER NOT NULL,
+    item TEXT NOT NULL,
+    months INTEGER,
+    km INTEGER,
+    enabled INTEGER NOT NULL DEFAULT 1,
+    last_day INTEGER,
+    last_km INTEGER,
+    PRIMARY KEY (vehicle_id, item)
+);
+
+all:
+SELECT vehicle_id, item, months, km, enabled, last_day, last_km FROM item_plan;
+
+forVehicle:
+SELECT vehicle_id, item, months, km, enabled, last_day, last_km FROM item_plan WHERE vehicle_id = ?;
+
+upsert:
+INSERT OR REPLACE INTO item_plan(vehicle_id, item, months, km, enabled, last_day, last_km) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+reset:
+DELETE FROM item_plan WHERE vehicle_id = ? AND item = ?;
+
+deleteForVehicle:
+DELETE FROM item_plan WHERE vehicle_id = ?;
+
+deleteAll:
+DELETE FROM item_plan;

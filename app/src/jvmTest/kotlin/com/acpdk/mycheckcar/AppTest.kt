@@ -7,6 +7,7 @@ import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.community.FakeServer
 import com.acpdk.mycheckcar.log.QuickAdd
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Item
 import com.acpdk.mycheckcar.car.Regions
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
@@ -262,17 +263,16 @@ class AppTest {
         }
 
     @Test
-    fun aReminderTemplateFillsTheUsualIntervalFromTheLastService() =
+    fun anInsuranceReminderStartsFromTheLastPayment() =
         runComposeUiTest {
             val graph = testGraph()
             runBlocking {
                 val car = graph.store.save(Vehicle(VehicleId(0), "León", "Seat", "Leon", 2016, "", Fuel.Diesel, "EUR", false))
-                val day = Day.of(2026, 9, 14)
-                val oil = Entry(EntryId(0), car, EntryKind.Service, day, 60_400, 18_900, "oil_change", "", null, true, false)
-                graph.store.save(oil)
+                val day = Day.of(2026, 3, 1)
+                graph.store.save(Entry(EntryId(0), car, EntryKind.Expense, day, null, 40_000, "insurance", "", null, true, false))
             }
             setContent { Resumed { App(graph) } }
-            waitForText("Oil change")
+            waitForText("Insurance")
             onNodeWithContentDescription("Menu").performClick()
             waitForText("Reminders")
             onNodeWithText("Reminders").performClick()
@@ -280,11 +280,39 @@ class AppTest {
             onNodeWithText("New reminder").performClick()
             waitForText("What is it?")
             onNodeWithText("What is it?").performClick()
-            waitForText("Oil change")
-            onAllNodesWithText("Oil change").onFirst().performClick()
-            waitForText("2027-09-14")
-            waitForText("75400")
-            waitForText("15000")
+            waitFor { onAllNodesWithText("Insurance").fetchSemanticsNodes().isNotEmpty() }
+            onAllNodesWithText("Insurance").onLast().performClick()
+            waitForText("2027-03-01")
+            waitForText("12")
+        }
+
+    @Test
+    fun aServiceTicksItsPartsAndTheNextServiceFollows() =
+        runComposeUiTest {
+            val graph = testGraph()
+            runBlocking { graph.store.save(Vehicle(VehicleId(0), "León", "Seat", "Leon", 2016, "", Fuel.Diesel, "EUR", false)) }
+            setContent { Resumed { App(graph) } }
+            waitForText("No entries yet")
+            onNodeWithText("Add").performClick()
+            waitForText("Service")
+            onAllNodesWithText("Service").onLast().performClick()
+            waitForText("What was done")
+            onNodeWithText("Air filter").performScrollTo().performClick()
+            val fields = onAllNodes(hasSetTextAction())
+            fields[1].performTextInput("60000")
+            fields[2].performTextInput("150")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitFor { runBlocking { graph.store.allEntries.first() }.size == 1 }
+            val saved = runBlocking { graph.store.allEntries.first() }.single()
+            assertEquals("oil_change", saved.category)
+            assertEquals(setOf(Item.EngineOil, Item.OilFilter, Item.AirFilter), saved.items)
+            onNodeWithContentDescription("Menu").performClick()
+            waitForText("Reminders")
+            onNodeWithText("Reminders").performClick()
+            waitForText("Next service")
+            onNodeWithText("Maintenance plan").performScrollTo().performClick()
+            waitForText("Scheduled")
+            waitForText("Engine oil")
         }
 
     @Test

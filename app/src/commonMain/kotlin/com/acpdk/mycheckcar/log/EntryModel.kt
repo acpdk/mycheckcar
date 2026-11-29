@@ -9,7 +9,10 @@ import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.IncomeType
+import com.acpdk.mycheckcar.car.Item
+import com.acpdk.mycheckcar.car.Maintenance
 import com.acpdk.mycheckcar.car.Numbers
+import com.acpdk.mycheckcar.car.Package
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.Stats
 import com.acpdk.mycheckcar.car.Units
@@ -44,6 +47,8 @@ internal data class EntryForm(
     val expense: ExpenseType = ExpenseType.Insurance,
     val income: IncomeType = IncomeType.Rides,
     val custom: String? = null,
+    val pkg: Package? = null,
+    val items: Set<Item> = emptySet(),
     val note: String = "",
     val loading: Boolean = true,
     val problems: Set<EntryProblem> = emptySet(),
@@ -56,6 +61,8 @@ internal class EntryModel(
     kind: EntryKind,
     private val decimal: Char,
     electric: Boolean = false,
+    private val category: String? = null,
+    private val preset: Set<Item>? = null,
 ) : ViewModel() {
     private val current = MutableStateFlow(EntryForm(id, null, kind = kind))
     val state: StateFlow<EntryForm> = current.asStateFlow()
@@ -92,13 +99,44 @@ internal class EntryModel(
                     expense = existing?.expense ?: ExpenseType.Insurance,
                     income = existing?.income ?: IncomeType.Rides,
                     custom = existing?.category?.takeIf { existing.custom != null },
+                    pkg = Package.of(existing?.category ?: category),
+                    items = existing?.let(Maintenance::itemsOf).orEmpty(),
                     note = existing?.note.orEmpty(),
                     loading = false,
                 )
+            if (existing == null && kind == EntryKind.Service) {
+                val fuel = vehicle?.fuel ?: Fuel.Petrol
+                val pkg = Package.of(category) ?: if (fuel.electric) Package.Electric else Package.OilChange
+                val items = preset ?: pkg.defaults(fuel, store.standard(pkg).first())
+                current.update { it.copy(pkg = pkg, service = pkg.service, items = items) }
+            }
         }
     }
 
     val categories = store.categories
+
+    fun choose(key: String) {
+        viewModelScope.launch {
+            val form = current.value
+            val pkg = Package.of(key)
+            val service = ServiceType.of(key)
+            val items =
+                when {
+                    pkg != null -> pkg.defaults(form.fuel, store.standard(pkg).first())
+                    service != null -> Maintenance.legacy(service)
+                    else -> form.items
+                }
+            edit { it.copy(pkg = pkg, service = pkg?.service ?: service ?: it.service, custom = null, items = items) }
+        }
+    }
+
+    fun toggle(item: Item, on: Boolean) = edit { it.copy(items = if (on) it.items + item else it.items - item) }
+
+    fun saveStandard() {
+        val form = current.value
+        val pkg = form.pkg ?: return
+        viewModelScope.launch { store.saveStandard(pkg, form.items.filterTo(linkedSetOf()) { it !in pkg.required }) }
+    }
 
     fun addCategory(name: String) {
         viewModelScope.launch {
@@ -156,7 +194,7 @@ internal class EntryModel(
             category =
                 when (form.kind) {
                     EntryKind.Refuel -> null
-                    EntryKind.Service -> form.custom ?: form.service.id
+                    EntryKind.Service -> form.custom ?: form.pkg?.id ?: form.service.id
                     EntryKind.Expense -> form.custom ?: form.expense.id
                     EntryKind.Income -> form.income.id
                 },
@@ -165,6 +203,7 @@ internal class EntryModel(
             fullTank = form.kind != EntryKind.Refuel || form.fullTank,
             missedPrevious = form.kind == EntryKind.Refuel && form.missedPrevious,
             electric = form.kind == EntryKind.Refuel && form.electric,
+            items = if (form.kind == EntryKind.Service) form.items else emptySet(),
         )
 
     private fun input(value: Long, places: Int) = Numbers.fixed(value, places, decimal).filter { it.isDigit() || it == decimal }

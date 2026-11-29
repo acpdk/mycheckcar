@@ -7,6 +7,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.Item
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.messages.productMessages
 import com.acpdk.mycheckcar.ui.decimalFor
@@ -40,7 +41,15 @@ public class LogFeature(private val store: GarageStore) : Feature {
             val decimal = decimalFor(productMessages())
             EntryScreen(
                 viewModel {
-                    EntryModel(store, route.id?.let(::EntryId), EntryKind.of(route.kind ?: EntryKind.Refuel.id), decimal, route.electric)
+                    EntryModel(
+                        store,
+                        route.id?.let(::EntryId),
+                        EntryKind.of(route.kind ?: EntryKind.Refuel.id),
+                        decimal,
+                        route.electric,
+                        route.category,
+                        route.items?.let(Item::parse),
+                    )
                 },
                 store::restore,
                 navigator,

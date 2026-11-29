@@ -1,6 +1,16 @@
 package com.acpdk.mycheckcar.reminders
 
 import androidx.compose.foundation.layout.Arrangement
+import dev.acpdk.kit.DkTheme
+import dev.acpdk.kit.DkButton
+import dev.acpdk.kit.BtnKind
+import com.acpdk.mycheckcar.log.EntryRoute
+import com.acpdk.mycheckcar.car.Maintenance
+import com.acpdk.mycheckcar.car.Item
+import com.acpdk.mycheckcar.car.EntryKind
+import androidx.compose.material3.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -63,6 +73,7 @@ internal fun RemindersScreen(model: RemindersModel, navigator: Navigator) {
                         verticalArrangement = Arrangement.spacedBy(DkSpace.s2),
                     ) {
                         item(key = "picker") { VehiclePicker(value.vehicles, value.current, model::select) }
+                        item(key = "service") { ServiceCard(value, m, f, navigator) }
                         if (value.reminders.isEmpty()) {
                             item(key = "empty") { Empty(m.remindersEmptyTitle, m.remindersEmptyText, brand = LocalBrand.current) }
                         }
@@ -103,3 +114,38 @@ private fun ReminderRow(due: DueReminder, m: ProductMessages, f: Formats, onOpen
     }
 
 private val LIST_BOTTOM = 96.dp
+
+@Composable
+private fun ServiceCard(state: RemindersState, m: ProductMessages, f: Formats, navigator: Navigator) {
+    val group = state.service
+    val vehicle = state.current ?: return
+    Panel {
+        Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s3)) {
+            Text(m.serviceNext, style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
+            if (group == null) {
+                Text(m.serviceNothingDue, style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.text)
+            } else {
+                val pkg = Maintenance.suggest(group.items.toSet(), vehicle.fuel)
+                Text(
+                    group.items.joinToString(", ") { m.item(it) },
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = DkTheme.colors.text,
+                )
+                Text(
+                    listOfNotNull(pkg?.let(m::pkg), dueText(group.daysLeft, group.kmLeft, m, f)).joinToString(" · "),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (group.urgency == Urgency.Overdue) DkTheme.colors.danger else DkTheme.colors.textMuted,
+                )
+                DkButton(
+                    m.serviceLog,
+                    {
+                        val items = Item.join(group.items.toSet() + pkg?.required.orEmpty())
+                        navigator.open(EntryRoute(kind = EntryKind.Service.id, category = pkg?.id, items = items))
+                    },
+                    block = true,
+                )
+            }
+            DkButton(m.maintenancePlan, { navigator.open(MaintenanceRoute) }, kind = BtnKind.Secondary, block = true)
+        }
+    }
+}
