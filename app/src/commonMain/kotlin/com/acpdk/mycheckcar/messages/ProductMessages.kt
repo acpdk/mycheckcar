@@ -161,6 +161,13 @@ internal interface ProductMessages {
     val statsSpent: String
     val statsDistance: String
     val statsMonthly: String
+    val statsRangeHalf: String
+    val statsRangeYear: String
+    val statsRangeTwo: String
+    val statsConsumptionTrend: String
+    val statsPriceTrend: String
+    val statsTrendEmpty: String
+    val statsPriceEmpty: String
     val statsByKind: String
     val statsNone: String
 

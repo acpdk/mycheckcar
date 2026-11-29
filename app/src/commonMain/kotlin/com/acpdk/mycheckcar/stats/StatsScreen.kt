@@ -15,11 +15,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.Numbers
+import com.acpdk.mycheckcar.car.Point
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.community.PeerGroup
 import com.acpdk.mycheckcar.community.Peers
@@ -27,6 +29,7 @@ import com.acpdk.mycheckcar.garage.VehicleRoute
 import com.acpdk.mycheckcar.messages.ProductMessages
 import com.acpdk.mycheckcar.messages.productMessages
 import com.acpdk.mycheckcar.ui.Formats
+import com.acpdk.mycheckcar.ui.LineChart
 import com.acpdk.mycheckcar.ui.VehiclePicker
 import dev.acpdk.core.Load
 import dev.acpdk.core.navigation.Navigator
@@ -40,6 +43,7 @@ import dev.acpdk.kit.Group
 import dev.acpdk.kit.Kpi
 import dev.acpdk.kit.Loading
 import dev.acpdk.kit.Panel
+import dev.acpdk.kit.Seg
 import dev.acpdk.kit.infoRow
 
 @Composable
@@ -114,18 +118,7 @@ private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) 
                     }
                 }
             }
-            Panel {
-                Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s3)) {
-                    Text(m.statsMonthly, style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
-                    BarChart(
-                        summary.months.map { it.cents / CENTS },
-                        summary.months.map { f.month(it.monthIndex) },
-                        highlight = summary.months.lastIndex,
-                        format = { f.money((it * CENTS).toLong(), vehicle.currency) },
-                        description = m.statsMonthly,
-                    )
-                }
-            }
+            state.trends?.let { TrendPanels(it, vehicle, m, f, model) }
             state.peers?.let { PeersPanel(it, vehicle, m, f) }
             Group(m.statsByKind) {
                 EntryKind.entries.forEach { kind ->
@@ -134,6 +127,61 @@ private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) 
                         Text(f.money(cents, vehicle.currency), style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.text)
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TrendPanels(trends: Trends, vehicle: Vehicle, m: ProductMessages, f: Formats, model: StatsModel) {
+    Seg(
+        listOf(Range.Half to m.statsRangeHalf, Range.Year to m.statsRangeYear, Range.Two to m.statsRangeTwo),
+        trends.range,
+        model::range,
+        Modifier.fillMaxWidth(),
+    )
+    Panel {
+        Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s3)) {
+            Text(m.statsMonthly, style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
+            val short = trends.months.size > LABELS
+            val step = if (trends.months.size > SPARSE) 2 else 1
+            key(trends.range) {
+                BarChart(
+                    trends.months.map { it.cents / CENTS },
+                    trends.months.mapIndexed { index, month ->
+                        val name = f.month(month.monthIndex)
+                        when {
+                            (trends.months.lastIndex - index) % step != 0 -> ""
+                            short -> name.take(1).uppercase()
+                            else -> name
+                        }
+                    },
+                    highlight = trends.months.lastIndex,
+                    format = { f.money((it * CENTS).toLong(), vehicle.currency) },
+                    description = m.statsMonthly,
+                )
+            }
+        }
+    }
+    TrendPanel(m.statsConsumptionTrend, m.statsTrendEmpty, trends.consumption, f) { f.per100(it, vehicle.fuel) }
+    TrendPanel(m.statsPriceTrend, m.statsPriceEmpty, trends.prices, f) { f.perUnit(it / CENTS, vehicle.currency, vehicle.fuel) }
+}
+
+@Composable
+private fun TrendPanel(title: String, empty: String, points: List<Point>, f: Formats, value: (Double) -> String) {
+    Panel {
+        Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s3)) {
+            Text(title, style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
+            if (points.size < 2) {
+                Text(empty, style = MaterialTheme.typography.bodyMedium, color = DkTheme.colors.text)
+            } else {
+                LineChart(
+                    points,
+                    label = { "${f.date(it.day)} · ${value(it.value)}" },
+                    description = title + ": " + points.joinToString { "${f.date(it.day)} ${value(it.value)}" },
+                    average = points.map { it.value }.average(),
+                    edge = { f.date(it.day) },
+                )
             }
         }
     }
@@ -190,5 +238,7 @@ private fun share(part: Long, total: Long, m: ProductMessages): String? =
     if (total <= 0) null else "${Numbers.decimal(part * PERCENT / total.toDouble(), 0, m.decimal)} %"
 
 private const val CENTS = 100f
+private const val LABELS = 6
+private const val SPARSE = 12
 private const val PERCENT = 100.0
 private val MAX_WIDTH = 720.dp

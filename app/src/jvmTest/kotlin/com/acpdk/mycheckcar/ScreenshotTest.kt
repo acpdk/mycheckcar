@@ -76,7 +76,12 @@ class ScreenshotTest {
                 settle()
                 onRoot().captureRoboImage("screenshots/$name-$file.png")
                 if (file == "stats") {
+                    onNodeWithText(m.statsRangeYear).performScrollTo().performClick()
+                    settle()
                     onNodeWithText(m.statsCommunity).performScrollTo()
+                    settle()
+                    onRoot().captureRoboImage("screenshots/$name-trends.png")
+                    onNodeWithText(m.statsByKind).performScrollTo()
                     settle()
                     onRoot().captureRoboImage("screenshots/$name-community.png")
                 }
@@ -117,6 +122,22 @@ class ScreenshotTest {
         val car = store.save(Vehicle(VehicleId(GarageStore.NEW), "León", "Seat", "Leon", 2016, "1234 KLM", Fuel.Diesel, "EUR", false))
         store.save(Vehicle(VehicleId(GarageStore.NEW), "Moto", "Honda", "CB500F", 2021, "", Fuel.Petrol, "EUR", false))
         store.select(car)
+        val history =
+            listOf(
+                Triple(Day.of(2025, 12, 12), 52_900L, 45_000L) to 152,
+                Triple(Day.of(2026, 1, 20), 53_850L, 54_600L) to 149,
+                Triple(Day.of(2026, 2, 26), 54_750L, 51_300L) to 151,
+                Triple(Day.of(2026, 3, 30), 55_600L, 47_600L) to 158,
+                Triple(Day.of(2026, 5, 4), 56_500L, 47_000L) to 162,
+                Triple(Day.of(2026, 6, 8), 57_450L, 51_000L) to 160,
+                Triple(Day.of(2026, 7, 13), 58_500L, 57_200L) to 156,
+                Triple(Day.of(2026, 8, 20), 59_500L, 56_500L) to 153,
+                Triple(Day.of(2026, 9, 24), 60_450L, 52_000L) to 150,
+            )
+        history.forEach { (fill, price) ->
+            val (day, km, ml) = fill
+            store.save(entry(car, EntryKind.Refuel, day, km, ml * price / 1000, null, ml))
+        }
         val fills = listOf(Triple(18, 61_200L, 40_000L), Triple(24, 61_850L, 36_500L), Triple(28, 62_480L, 35_200L))
         fills.forEachIndexed { n, (day, km, ml) ->
             store.save(entry(car, EntryKind.Refuel, Day.of(2026, if (n == 0) 10 else 11, day), km, ml * 3 / 20, null, ml))
