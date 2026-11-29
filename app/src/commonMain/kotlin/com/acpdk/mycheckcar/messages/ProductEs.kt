@@ -1,14 +1,198 @@
 package com.acpdk.mycheckcar.messages
 
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.ExpenseType
+import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.ServiceType
+
 internal object ProductEs : ProductMessages {
-    override val notes = "Notas"
-    override val notesEmptyTitle = "Aún no hay notas"
-    override val notesEmptyText = "Apunta lo que quieras. Se queda en este dispositivo."
-    override val noteNew = "Nueva nota"
-    override val note = "Nota"
-    override val noteTitle = "Título"
-    override val noteBody = "Nota"
-    override val noteUntitled = "Sin título"
-    override val noteDelete = "Eliminar nota"
-    override val noteDeleted = "Nota eliminada"
+    override val decimal = ','
+    override val months = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sept", "oct", "nov", "dic")
+    override val save = "Guardar"
+
+    override val log = "Registro"
+    override val stats = "Estadísticas"
+    override val reminders = "Recordatorios"
+    override val vehicles = "Vehículos"
+
+    override val vehiclePick = "Vehículo"
+    override val vehicleNew = "Añadir vehículo"
+    override val vehicle = "Vehículo"
+    override val vehiclesEmptyTitle = "Aún no hay vehículos"
+    override val vehiclesEmptyText = "Añade tu coche o tu moto para empezar a llevar sus gastos."
+    override val vehicleCurrent = "En uso"
+    override val vehicleArchived = "Archivado"
+    override val vehicleName = "Nombre"
+    override val vehicleNameHint = "Por ejemplo, El León"
+    override val vehicleNameMissing = "Escribe un nombre, una marca o un modelo."
+    override val vehicleMake = "Marca"
+    override val vehicleModel = "Modelo"
+    override val vehicleYear = "Año"
+    override val vehicleYearInvalid = "Escribe un año como 2016."
+    override val vehiclePlate = "Matrícula"
+    override val vehiclePlateHint = "Solo se guarda en este dispositivo."
+    override val vehicleFuel = "Combustible"
+    override val vehicleCurrency = "Moneda"
+    override val vehicleArchive = "Archivar"
+    override val vehicleArchiveHint = "Lo oculta del selector sin borrar su historial."
+    override val vehicleDelete = "Eliminar vehículo"
+    override val vehicleDeleteTitle = "¿Eliminar este vehículo?"
+    override val vehicleDeleteText = "Se borran también todos sus registros y recordatorios. No se puede deshacer."
+
+    override val logNoVehicleTitle = "Empieza por tu vehículo"
+    override val logNoVehicleText = "Añade un vehículo y apunta repostajes, mantenimientos y gastos."
+    override val logEmptyTitle = "Aún no hay registros"
+    override val logEmptyText = "Apunta tu próximo repostaje con el depósito lleno para calcular el consumo real."
+
+    override val entryNew = "Añadir"
+    override val entryRefuel = "Repostaje"
+    override val entryService = "Mantenimiento"
+    override val entryExpense = "Gasto"
+    override val entryDelete = "Eliminar registro"
+    override val entryDeleted = "Registro eliminado"
+    override val entryDate = "Fecha"
+    override val entryDateHint = "AAAA-MM-DD"
+    override val entryDateInvalid = "Escribe una fecha como 2026-11-29."
+    override val entryOdometer = "Cuentakilómetros"
+    override val entryOdometerInvalid = "Escribe los kilómetros que marca el coche."
+    override val entryVolumeInvalid = "Escribe la cantidad repostada."
+    override val entryServiceType = "Tipo"
+    override val entryExpenseType = "Tipo"
+    override val entryAmountInvalid = "Escribe el importe, por ejemplo 45,30."
+    override val entryFullTank = "Depósito lleno"
+    override val entryFullTankHint = "El consumo se calcula entre dos repostajes con el depósito lleno."
+    override val entryMissed = "Me salté algún repostaje antes de este"
+    override val entryMissedHint = "Así este tramo no cuenta para el consumo."
+    override val entryNote = "Nota"
+
+    override val reminder = "Recordatorio"
+    override val reminderNew = "Nuevo recordatorio"
+    override val reminderDelete = "Eliminar recordatorio"
+    override val reminderOpen = "Ver"
+    override val reminderOverdue = "Vencido"
+    override val reminderSoon = "Pronto"
+    override val reminderLater = "Más adelante"
+    override val reminderService = "Mantenimiento"
+    override val reminderServiceHint = "Al registrar este mantenimiento, el recordatorio se reprograma solo."
+    override val reminderServiceNone = "Ninguno"
+    override val reminderTitle = "Título"
+    override val reminderTitleMissing = "Escribe un título."
+    override val reminderDueMissing = "Pon una fecha, unos kilómetros o los dos."
+    override val reminderDate = "Fecha"
+    override val reminderOdometer = "A los kilómetros"
+    override val reminderEveryMonths = "Repetir cada (meses)"
+    override val reminderEveryKm = "Repetir cada (km)"
+    override val reminderRepeatHint = "Déjalo vacío si no se repite."
+    override val reminderNumberInvalid = "Escribe un número entero."
+    override val remindersEmptyTitle = "Sin recordatorios"
+    override val remindersEmptyText = "Añade la ITV, el seguro o el cambio de aceite y te avisaremos aquí."
+
+    override val statsEmptyTitle = "Aún no hay datos"
+    override val statsEmptyText = "Cuando apuntes repostajes y gastos verás aquí tu consumo y lo que te cuesta cada kilómetro."
+    override val statsConsumption = "Consumo medio"
+    override val statsConsumptionHint = "Necesita dos repostajes con depósito lleno"
+    override val statsCostPerKm = "Coste por km"
+    override val statsSpent = "Gasto total"
+    override val statsDistance = "Distancia"
+    override val statsMonthly = "Gasto de los últimos 6 meses"
+    override val statsByKind = "Por tipo"
+    override val statsNone = "—"
+
+    override val dataTitle = "Tus datos"
+    override val dataHint = "Todo se guarda en este dispositivo y en la copia de seguridad del sistema, cifrada por Android o iCloud."
+    override val dataExport = "Exportar a CSV"
+    override val dataExportHint = "Todos los vehículos y registros, para una hoja de cálculo."
+    override val dataExportFailed = "No se pudo exportar. Inténtalo de nuevo."
+
+    override val supportTitle = "Apoya MyCheckCar"
+    override val supporters = "Mecenas"
+    override val supportersRow = "Las personas que mantienen esta app gratis"
+    override val supportersTitle = "Gratis, sin trampa"
+    override val supportersIntro =
+        "Todas las apps que creo y publico son completamente gratis: sin anuncios, sin pagos, sin cuentas y sin vender datos. " +
+            "Si MyCheckCar te ayuda, puedes apoyarla en Patreon y tu nombre aparecerá aquí, en cada actualización."
+    override val supportPatreon = "Apoyar en Patreon"
+    override val supportersNames = "Mecenas"
+    override val supportersHint = "Los nombres nuevos se añaden en cada actualización."
+    override val supportersEmpty = "Aún no hay nombres. El tuyo puede ser el primero."
+
+    override fun fuel(fuel: Fuel) =
+        when (fuel) {
+            Fuel.Petrol -> "Gasolina"
+            Fuel.Diesel -> "Diésel"
+            Fuel.Hybrid -> "Híbrido"
+            Fuel.PlugInHybrid -> "Híbrido enchufable"
+            Fuel.Electric -> "Eléctrico"
+            Fuel.Lpg -> "GLP"
+            Fuel.Cng -> "GNC"
+        }
+
+    override fun kind(kind: EntryKind) =
+        when (kind) {
+            EntryKind.Refuel -> "Combustible"
+            EntryKind.Service -> "Mantenimiento"
+            EntryKind.Expense -> "Otros gastos"
+        }
+
+    override fun service(type: ServiceType) =
+        when (type) {
+            ServiceType.OilChange -> "Cambio de aceite"
+            ServiceType.AirFilter -> "Filtro de aire"
+            ServiceType.CabinFilter -> "Filtro de habitáculo"
+            ServiceType.FuelFilter -> "Filtro de combustible"
+            ServiceType.SparkPlugs -> "Bujías"
+            ServiceType.BrakePads -> "Pastillas de freno"
+            ServiceType.BrakeDiscs -> "Discos de freno"
+            ServiceType.BrakeFluid -> "Líquido de frenos"
+            ServiceType.Coolant -> "Refrigerante"
+            ServiceType.TimingBelt -> "Correa de distribución"
+            ServiceType.Battery -> "Batería"
+            ServiceType.Tyres -> "Neumáticos"
+            ServiceType.Alignment -> "Alineación"
+            ServiceType.Clutch -> "Embrague"
+            ServiceType.Suspension -> "Suspensión"
+            ServiceType.AirConditioning -> "Aire acondicionado"
+            ServiceType.Inspection -> "ITV"
+            ServiceType.General -> "Revisión general"
+        }
+
+    override fun expense(type: ExpenseType) =
+        when (type) {
+            ExpenseType.Insurance -> "Seguro"
+            ExpenseType.Tax -> "Impuesto de circulación"
+            ExpenseType.Parking -> "Aparcamiento"
+            ExpenseType.Tolls -> "Peajes"
+            ExpenseType.Washing -> "Lavado"
+            ExpenseType.Fine -> "Multa"
+            ExpenseType.Financing -> "Financiación"
+            ExpenseType.Accessories -> "Accesorios"
+            ExpenseType.Other -> "Otro"
+        }
+
+    override fun entryOdometerLast(km: String) = "El último registro marcaba $km."
+
+    override fun entryVolume(unit: String) = if (unit == "kWh") "Energía (kWh)" else "Litros"
+
+    override fun entryAmount(currency: String) = "Importe ($currency)"
+
+    override fun daysLeft(days: Long) =
+        when (days) {
+            0L -> "hoy"
+            1L -> "mañana"
+            else -> "en $days días"
+        }
+
+    override fun daysLate(days: Long) = if (days == 1L) "hace 1 día" else "hace $days días"
+
+    override fun kmLeft(km: String) = "faltan $km"
+
+    override fun kmLate(km: String) = "pasado por $km"
+
+    override fun statsLast(value: String) = "Último tramo: $value"
+
+    override fun statsFuelPerKm(value: String) = "Combustible: $value"
+
+    override fun statsEntries(count: Int) = if (count == 1) "1 registro" else "$count registros"
+
+    override fun tier(tier: Int) = "Nivel $tier"
 }

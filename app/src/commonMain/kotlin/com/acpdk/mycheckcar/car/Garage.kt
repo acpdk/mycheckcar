@@ -1,0 +1,53 @@
+package com.acpdk.mycheckcar.car
+
+import kotlin.jvm.JvmInline
+
+@JvmInline
+public value class VehicleId(public val value: Long)
+
+@JvmInline
+public value class EntryId(public val value: Long)
+
+@JvmInline
+public value class ReminderId(public val value: Long)
+
+public data class Vehicle(
+    val id: VehicleId,
+    val name: String,
+    val make: String,
+    val model: String,
+    val year: Int?,
+    val plate: String,
+    val fuel: Fuel,
+    val currency: String,
+    val archived: Boolean,
+)
+
+public data class Entry(
+    val id: EntryId,
+    val vehicle: VehicleId,
+    val kind: EntryKind,
+    val day: Day,
+    val odometer: Long?,
+    val cents: Long,
+    val category: String?,
+    val note: String,
+    val volume: Long?,
+    val fullTank: Boolean,
+    val missedPrevious: Boolean,
+) {
+    val service: ServiceType? get() = if (kind == EntryKind.Service) ServiceType.of(category) else null
+
+    val expense: ExpenseType? get() = if (kind == EntryKind.Expense) ExpenseType.of(category) else null
+}
+
+public data class Reminder(
+    val id: ReminderId,
+    val vehicle: VehicleId,
+    val title: String,
+    val service: ServiceType?,
+    val dueDay: Day?,
+    val dueOdometer: Long?,
+    val everyMonths: Int?,
+    val everyKm: Long?,
+)

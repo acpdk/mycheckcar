@@ -1,0 +1,274 @@
+package com.acpdk.mycheckcar.garage
+
+import app.cash.sqldelight.coroutines.asFlow
+import app.cash.sqldelight.coroutines.mapToList
+import app.cash.sqldelight.coroutines.mapToOneOrNull
+import com.acpdk.mycheckcar.AppDatabase
+import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.Due
+import com.acpdk.mycheckcar.car.Entry
+import com.acpdk.mycheckcar.car.EntryId
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Reminder
+import com.acpdk.mycheckcar.car.ReminderId
+import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Vehicle
+import com.acpdk.mycheckcar.car.VehicleId
+import dev.acpdk.core.storage.PreferenceKey
+import dev.acpdk.core.storage.Preferences
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.CoroutineContext
+
+public class GarageStore(
+    database: AppDatabase,
+    private val preferences: Preferences,
+    private val io: CoroutineContext,
+    private val now: () -> Long,
+    public val today: () -> Day,
+) {
+    private val vehicles = database.vehicleQueries
+    private val entries = database.entryQueries
+    private val reminders = database.reminderQueries
+
+    public val allVehicles: Flow<List<Vehicle>> = vehicles.all(::vehicle).asFlow().mapToList(io)
+
+    public val allEntries: Flow<List<Entry>> = entries.all(::entry).asFlow().mapToList(io)
+
+    public val current: Flow<Vehicle?> =
+        combine(allVehicles, preferences.value(SELECTED)) { list, selected ->
+            val active = list.filterNot { it.archived }
+            active.firstOrNull { it.id.value == selected } ?: active.firstOrNull() ?: list.firstOrNull()
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    public val currentEntries: Flow<List<Entry>> =
+        current.flatMapLatest { vehicle -> vehicle?.let { entriesOf(it.id) } ?: flowOf(emptyList()) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    public val currentReminders: Flow<List<Reminder>> =
+        current.flatMapLatest { vehicle -> vehicle?.let { remindersOf(it.id) } ?: flowOf(emptyList()) }
+
+    public fun vehicle(id: VehicleId): Flow<Vehicle?> = vehicles.byId(id.value, ::vehicle).asFlow().mapToOneOrNull(io)
+
+    public fun entriesOf(id: VehicleId): Flow<List<Entry>> = entries.forVehicle(id.value, ::entry).asFlow().mapToList(io)
+
+    public fun entry(id: EntryId): Flow<Entry?> = entries.byId(id.value, ::entry).asFlow().mapToOneOrNull(io)
+
+    public fun remindersOf(id: VehicleId): Flow<List<Reminder>> = reminders.forVehicle(id.value, ::reminder).asFlow().mapToList(io)
+
+    public fun reminder(id: ReminderId): Flow<Reminder?> = reminders.byId(id.value, ::reminder).asFlow().mapToOneOrNull(io)
+
+    public suspend fun select(id: VehicleId): Unit = preferences.set(SELECTED, id.value)
+
+    public suspend fun save(vehicle: Vehicle): VehicleId =
+        withContext(io) {
+            vehicles.transactionWithResult {
+                if (vehicle.id.value == NEW) {
+                    vehicles.insert(
+                        vehicle.name,
+                        vehicle.make,
+                        vehicle.model,
+                        vehicle.year?.toLong(),
+                        vehicle.plate,
+                        vehicle.fuel.id,
+                        vehicle.currency,
+                        now(),
+                    )
+                    VehicleId(vehicles.lastId().executeAsOne())
+                } else {
+                    vehicles.update(
+                        vehicle.name,
+                        vehicle.make,
+                        vehicle.model,
+                        vehicle.year?.toLong(),
+                        vehicle.plate,
+                        vehicle.fuel.id,
+                        vehicle.currency,
+                        flag(vehicle.archived),
+                        vehicle.id.value,
+                    )
+                    vehicle.id
+                }
+            }
+        }
+
+    public suspend fun deleteVehicle(id: VehicleId): Unit =
+        withContext(io) {
+            vehicles.transaction {
+                entries.deleteForVehicle(id.value)
+                reminders.deleteForVehicle(id.value)
+                vehicles.delete(id.value)
+            }
+        }
+
+    public suspend fun save(entry: Entry): EntryId =
+        withContext(io) {
+            entries.transactionWithResult {
+                val id =
+                    if (entry.id.value == NEW) {
+                        entries.insert(
+                            entry.vehicle.value,
+                            entry.kind.id,
+                            entry.day.epochDay,
+                            entry.odometer,
+                            entry.cents,
+                            entry.category,
+                            entry.note,
+                            entry.volume,
+                            flag(entry.fullTank),
+                            flag(entry.missedPrevious),
+                        )
+                        EntryId(entries.lastId().executeAsOne())
+                    } else {
+                        entries.update(
+                            entry.kind.id,
+                            entry.day.epochDay,
+                            entry.odometer,
+                            entry.cents,
+                            entry.category,
+                            entry.note,
+                            entry.volume,
+                            flag(entry.fullTank),
+                            flag(entry.missedPrevious),
+                            entry.id.value,
+                        )
+                        entry.id
+                    }
+                entry.service?.let { reschedule(entry, it) }
+                id
+            }
+        }
+
+    public suspend fun delete(id: EntryId): Entry? =
+        withContext(io) {
+            entries.transactionWithResult {
+                entries.byId(id.value, ::entry).executeAsOneOrNull().also { entries.delete(id.value) }
+            }
+        }
+
+    public suspend fun restore(entry: Entry): Unit =
+        withContext(io) {
+            entries.restore(
+                entry.id.value,
+                entry.vehicle.value,
+                entry.kind.id,
+                entry.day.epochDay,
+                entry.odometer,
+                entry.cents,
+                entry.category,
+                entry.note,
+                entry.volume,
+                flag(entry.fullTank),
+                flag(entry.missedPrevious),
+            )
+        }
+
+    public suspend fun save(reminder: Reminder): Unit =
+        withContext(io) {
+            if (reminder.id.value == NEW) {
+                reminders.insert(
+                    reminder.vehicle.value,
+                    reminder.title,
+                    reminder.service?.id,
+                    reminder.dueDay?.epochDay,
+                    reminder.dueOdometer,
+                    reminder.everyMonths?.toLong(),
+                    reminder.everyKm,
+                )
+            } else {
+                reminders.update(
+                    reminder.title,
+                    reminder.service?.id,
+                    reminder.dueDay?.epochDay,
+                    reminder.dueOdometer,
+                    reminder.everyMonths?.toLong(),
+                    reminder.everyKm,
+                    reminder.id.value,
+                )
+            }
+        }
+
+    public suspend fun delete(id: ReminderId): Unit = withContext(io) { reminders.delete(id.value) }
+
+    private fun reschedule(done: Entry, service: ServiceType) {
+        reminders.forService(done.vehicle.value, service.id, ::reminder).executeAsList().forEach { reminder ->
+            val next = Due.next(reminder, done)
+            if (next.dueDay == null && next.dueOdometer == null) {
+                reminders.delete(reminder.id.value)
+            } else {
+                reminders.reschedule(next.dueDay?.epochDay, next.dueOdometer, reminder.id.value)
+            }
+        }
+    }
+
+    private fun flag(value: Boolean) = if (value) 1L else 0L
+
+    private fun vehicle(
+        id: Long,
+        name: String,
+        make: String,
+        model: String,
+        year: Long?,
+        plate: String,
+        fuel: String,
+        currency: String,
+        archived: Long,
+    ) = Vehicle(VehicleId(id), name, make, model, year?.toInt(), plate, Fuel.of(fuel), currency, archived != 0L)
+
+    private fun entry(
+        id: Long,
+        vehicle: Long,
+        kind: String,
+        day: Long,
+        odometer: Long?,
+        cents: Long,
+        category: String?,
+        note: String,
+        volume: Long?,
+        fullTank: Long,
+        missedPrevious: Long,
+    ) = Entry(
+        EntryId(id),
+        VehicleId(vehicle),
+        EntryKind.of(kind),
+        Day(day),
+        odometer,
+        cents,
+        category,
+        note,
+        volume,
+        fullTank != 0L,
+        missedPrevious != 0L,
+    )
+
+    private fun reminder(
+        id: Long,
+        vehicle: Long,
+        title: String,
+        service: String?,
+        dueDay: Long?,
+        dueOdometer: Long?,
+        everyMonths: Long?,
+        everyKm: Long?,
+    ) = Reminder(
+        ReminderId(id),
+        VehicleId(vehicle),
+        title,
+        ServiceType.of(service),
+        dueDay?.let(::Day),
+        dueOdometer,
+        everyMonths?.toInt(),
+        everyKm,
+    )
+
+    public companion object {
+        public const val NEW: Long = 0L
+        private val SELECTED = PreferenceKey("vehicle", 0L, { it.toString() }, { it.toLongOrNull() })
+    }
+}

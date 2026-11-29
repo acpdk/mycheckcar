@@ -3,6 +3,8 @@ package com.acpdk.mycheckcar
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -10,6 +12,18 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
+import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.Entry
+import com.acpdk.mycheckcar.car.EntryId
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.ExpenseType
+import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Reminder
+import com.acpdk.mycheckcar.car.ReminderId
+import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.Vehicle
+import com.acpdk.mycheckcar.car.VehicleId
+import com.acpdk.mycheckcar.garage.GarageStore
 import dev.acpdk.core.i18n.LanguageChoice
 import dev.acpdk.core.shell.ShellPreferences
 import dev.acpdk.kit.Tema
@@ -25,62 +39,10 @@ class ScreenshotTest {
     @Test
     fun spanishDark() = screens("es-dark", LanguageChoice.Spanish, Tema.Oscuro)
 
-    @Test
-    fun signIn() =
-        runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
-            val graph = testGraph(connection = mockBackend())
-            runBlocking { graph.preferences.set(ShellPreferences.language, LanguageChoice.English) }
-            setContent { Resumed { App(graph) } }
-            settle()
-            onRoot().captureRoboImage("screenshots/en-light-sign-in.png")
-        }
-
-    @Test
-    fun signedInSettings() =
-        runSkikoComposeUiTest(Size(WIDTH * SCALE, TALL * SCALE), Density(SCALE)) {
-            val secrets = MemorySecrets()
-            runBlocking { secrets.write("session", "ss_test") }
-            val graph = testGraph(connection = mockBackend(secrets))
-            runBlocking { graph.preferences.set(ShellPreferences.language, LanguageChoice.English) }
-            setContent { Resumed { App(graph) } }
-            settle()
-            onNodeWithContentDescription("Settings").performClick()
-            settle()
-            onRoot().captureRoboImage("screenshots/en-light-settings-signed-in.png")
-        }
-
-    @Test
-    fun accountPagesLight() = accountPages("en-light", Tema.Claro)
-
-    @Test
-    fun accountPagesDark() = accountPages("en-dark", Tema.Oscuro)
-
-    private fun accountPages(name: String, theme: Tema) =
-        runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
-            val secrets = MemorySecrets()
-            runBlocking { secrets.write("session", "ss_test") }
-            val graph = testGraph(connection = mockBackend(secrets))
-            runBlocking {
-                graph.preferences.set(ShellPreferences.language, LanguageChoice.English)
-                graph.preferences.set(ShellPreferences.theme, theme)
-            }
-            setContent { Resumed { App(graph) } }
-            settle()
-            onNodeWithContentDescription("Settings").performClick()
-            settle()
-            PAGES.forEach { (label, file) ->
-                onNodeWithText(label).performScrollTo().performClick()
-                settle()
-                onRoot().captureRoboImage("screenshots/$name-$file.png")
-                onNodeWithContentDescription("Back").performClick()
-                settle()
-            }
-        }
-
     private fun screens(name: String, language: LanguageChoice, theme: Tema) =
         runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
-            val driver = memoryDriver()
-            val graph = testGraph(driver)
+            val graph = testGraph()
+            val words = WORDS.getValue(language)
             runBlocking {
                 graph.preferences.set(ShellPreferences.language, language)
                 graph.preferences.set(ShellPreferences.theme, theme)
@@ -88,25 +50,51 @@ class ScreenshotTest {
             setContent { Resumed { App(graph) } }
             settle()
             onRoot().captureRoboImage("screenshots/$name-empty.png")
-            AppDatabase(driver).noteQueries.run {
-                insert("Groceries", "Milk, bread and coffee", 2)
-                insert("Ideas for the weekend", "Visit the market\nCall Ana", 1)
-                insert("", "A note without a title", 0)
+            runBlocking { fill(graph.store) }
+            settle()
+            onRoot().captureRoboImage("screenshots/$name-log.png")
+            onAllNodesWithText(words.fillUp).onFirst().performClick()
+            settle()
+            onRoot().captureRoboImage("screenshots/$name-entry.png")
+            onNodeWithContentDescription(words.back).performClick()
+            settle()
+            listOf(words.stats to "stats", words.reminders to "reminders", words.vehicles to "vehicles").forEach { (view, file) ->
+                onNodeWithContentDescription(words.menu).performClick()
+                settle()
+                onNodeWithText(view).performClick()
+                settle()
+                onRoot().captureRoboImage("screenshots/$name-$file.png")
             }
-            settle()
-            onRoot().captureRoboImage("screenshots/$name-notes.png")
-            onNodeWithText("Groceries").performClick()
-            settle()
-            onRoot().captureRoboImage("screenshots/$name-note.png")
-            onNodeWithContentDescription(BACK[language] ?: "").performClick()
-            settle()
-            onNodeWithContentDescription(SETTINGS[language] ?: "").performClick()
+            onNodeWithContentDescription(words.settings).performClick()
             settle()
             onRoot().captureRoboImage("screenshots/$name-settings.png")
-            onNodeWithText(ABOUT[language] ?: "").performClick()
+            onNodeWithText(words.supporters).performScrollTo().performClick()
+            settle()
+            onRoot().captureRoboImage("screenshots/$name-supporters.png")
+            onNodeWithContentDescription(words.back).performClick()
+            settle()
+            onNodeWithText(words.about).performScrollTo().performClick()
             settle()
             onRoot().captureRoboImage("screenshots/$name-about.png")
         }
+
+    private suspend fun fill(store: GarageStore) {
+        val car = store.save(Vehicle(VehicleId(GarageStore.NEW), "León", "Seat", "Leon", 2016, "1234 KLM", Fuel.Diesel, "EUR", false))
+        store.save(Vehicle(VehicleId(GarageStore.NEW), "Moto", "Honda", "CB500F", 2021, "", Fuel.Petrol, "EUR", false))
+        store.select(car)
+        val fills = listOf(Triple(18, 61_200L, 40_000L), Triple(24, 61_850L, 36_500L), Triple(28, 62_480L, 35_200L))
+        fills.forEachIndexed { n, (day, km, ml) ->
+            store.save(entry(car, EntryKind.Refuel, Day.of(2026, if (n == 0) 10 else 11, day), km, ml * 3 / 20, null, ml))
+        }
+        store.save(entry(car, EntryKind.Service, Day.of(2026, 9, 14), 60_400, 18_900, ServiceType.OilChange.id, null))
+        store.save(entry(car, EntryKind.Expense, Day.of(2026, 8, 2), null, 41_250, ExpenseType.Insurance.id, null))
+        store.save(entry(car, EntryKind.Expense, Day.of(2026, 11, 26), null, 1_250, ExpenseType.Parking.id, null))
+        store.save(Reminder(ReminderId(GarageStore.NEW), car, "ITV", ServiceType.Inspection, Day.of(2026, 12, 12), null, 24, null))
+        store.save(Reminder(ReminderId(GarageStore.NEW), car, "Aceite", ServiceType.OilChange, Day.of(2027, 9, 14), 75_400, 12, 15_000))
+    }
+
+    private fun entry(vehicle: VehicleId, kind: EntryKind, day: Day, odometer: Long?, cents: Long, category: String?, volume: Long?) =
+        Entry(EntryId(GarageStore.NEW), vehicle, kind, day, odometer, cents, category, "", volume, true, false)
 
     private fun SkikoComposeUiTest.settle() {
         repeat(SETTLE_ROUNDS) {
@@ -115,22 +103,40 @@ class ScreenshotTest {
         }
     }
 
+    private class Words(
+        val fillUp: String,
+        val back: String,
+        val menu: String,
+        val settings: String,
+        val stats: String,
+        val reminders: String,
+        val vehicles: String,
+        val supporters: String,
+        val about: String,
+    )
+
     private companion object {
         const val WIDTH = 390f
         const val HEIGHT = 844f
-        const val TALL = 1400f
         const val SCALE = 2f
         const val SETTLE_ROUNDS = 6
         const val SETTLE_PAUSE = 50L
-        val PAGES =
-            listOf(
-                "Plan" to "plan",
-                "Privacy choices" to "privacy-choices",
-                "Export your data" to "export",
-                "Delete account" to "delete-account",
+        val WORDS =
+            mapOf(
+                LanguageChoice.English to
+                    Words("Fill-up", "Back", "Menu", "Settings", "Statistics", "Reminders", "Vehicles", "Supporters", "About"),
+                LanguageChoice.Spanish to
+                    Words(
+                        "Repostaje",
+                        "Atrás",
+                        "Menú",
+                        "Ajustes",
+                        "Estadísticas",
+                        "Recordatorios",
+                        "Vehículos",
+                        "Mecenas",
+                        "Acerca de",
+                    ),
             )
-        val ABOUT = mapOf(LanguageChoice.English to "About", LanguageChoice.Spanish to "Acerca de")
-        val BACK = mapOf(LanguageChoice.English to "Back", LanguageChoice.Spanish to "Atrás")
-        val SETTINGS = mapOf(LanguageChoice.English to "Settings", LanguageChoice.Spanish to "Ajustes")
     }
 }

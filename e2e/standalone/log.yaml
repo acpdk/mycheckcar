@@ -1,0 +1,23 @@
+appId: com.acpdk.mycheckcar
+---
+- launchApp:
+    clearState: true
+- assertVisible: "Start with your vehicle"
+- tapOn: "Add vehicle"
+- tapOn: "Name"
+- inputText: "Golf"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save"
+- tapOn: "Save"
+- assertVisible: "No entries yet"
+- tapOn: "Add"
+- tapOn: "Fill-up"
+- tapOn: "Odometer"
+- inputText: "12000"
+- tapOn: "Litres"
+- inputText: "40"
+- hideKeyboard
+- scrollUntilVisible:
+    element: "Save"
+- tapOn: "Save"

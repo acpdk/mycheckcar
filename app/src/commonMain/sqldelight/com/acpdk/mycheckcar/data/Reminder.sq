@@ -1,0 +1,36 @@
+CREATE TABLE reminder (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    vehicle_id INTEGER NOT NULL REFERENCES vehicle(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    service TEXT,
+    due_day INTEGER,
+    due_odometer INTEGER,
+    every_months INTEGER,
+    every_km INTEGER
+);
+
+CREATE INDEX reminder_vehicle ON reminder(vehicle_id);
+
+forVehicle:
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder WHERE vehicle_id = ?;
+
+byId:
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder WHERE id = ?;
+
+forService:
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder WHERE vehicle_id = ? AND service = ?;
+
+insert:
+INSERT INTO reminder(vehicle_id, title, service, due_day, due_odometer, every_months, every_km) VALUES (?, ?, ?, ?, ?, ?, ?);
+
+update:
+UPDATE reminder SET title = ?, service = ?, due_day = ?, due_odometer = ?, every_months = ?, every_km = ? WHERE id = ?;
+
+reschedule:
+UPDATE reminder SET due_day = ?, due_odometer = ? WHERE id = ?;
+
+delete:
+DELETE FROM reminder WHERE id = ?;
+
+deleteForVehicle:
+DELETE FROM reminder WHERE vehicle_id = ?;

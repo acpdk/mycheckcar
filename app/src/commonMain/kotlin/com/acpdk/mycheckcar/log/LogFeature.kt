@@ -1,0 +1,37 @@
+package com.acpdk.mycheckcar.log
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import com.acpdk.mycheckcar.car.EntryId
+import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.garage.GarageStore
+import com.acpdk.mycheckcar.messages.productMessages
+import dev.acpdk.core.Feature
+import dev.acpdk.core.View
+import dev.acpdk.core.navigation.Navigator
+import dev.acpdk.kit.DkIcons
+
+public class LogFeature(private val store: GarageStore) : Feature {
+    override val views: List<View> = listOf(View(LogRoute, DkIcons.Archive) { label() })
+
+    override fun NavGraphBuilder.destinations(navigator: Navigator) {
+        composable<LogRoute> {
+            LogScreen(viewModel { LogModel(store) }, navigator)
+        }
+        composable<EntryRoute> { entry ->
+            val route = entry.toRoute<EntryRoute>()
+            val decimal = productMessages().decimal
+            EntryScreen(
+                viewModel { EntryModel(store, route.id?.let(::EntryId), EntryKind.of(route.kind ?: EntryKind.Refuel.id), decimal) },
+                store::restore,
+                navigator,
+            )
+        }
+    }
+
+    @Composable
+    private fun label() = productMessages().log
+}

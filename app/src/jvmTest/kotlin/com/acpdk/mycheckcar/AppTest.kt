@@ -1,19 +1,19 @@
 package com.acpdk.mycheckcar
 
+import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
-import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import androidx.compose.ui.test.ComposeUiTest
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
@@ -32,146 +32,72 @@ class AppTest {
     }
 
     @Test
-    fun writeANoteDeleteItAndUndo() =
+    fun addAVehicleLogAFillUpDeleteItAndUndo() =
         runComposeUiTest {
-            setContent { Resumed { App(testGraph()) } }
-            waitForText("No notes yet")
-            onNodeWithText("New note").performClick()
-            waitFor { onAllNodes(hasSetTextAction()).fetchSemanticsNodes().isNotEmpty() }
-            onAllNodes(hasSetTextAction()).onFirst().performTextInput("Groceries")
-            onNodeWithContentDescription(BACK).performClick()
-            waitForText("Groceries")
-            waitFor {
-                onAllNodesWithContentDescription("Delete note").fetchSemanticsNodes().isNotEmpty().also { opened ->
-                    if (!opened) onAllNodesWithText("Groceries").onFirst().performClick()
-                }
-            }
+            val graph = testGraph()
+            setContent { Resumed { App(graph) } }
+            waitForText("Start with your vehicle")
+            onNodeWithText("Add vehicle").performClick()
+            waitForText("Make")
+            onAllNodes(hasSetTextAction())[0].performTextInput("Golf")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitForText("No entries yet")
+            onNodeWithText("Add").performClick()
+            waitForText("Fill-up")
+            onNodeWithText("Fill-up").performClick()
+            waitForText("Litres")
+            val fields = onAllNodes(hasSetTextAction())
+            fields[1].performTextInput("12000")
+            fields[2].performTextInput("40")
+            fields[3].performTextInput("60.5")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitForText("60.50 €")
+            assertTrue(onAllNodesWithText("29 Nov 2026", substring = true).fetchSemanticsNodes().isNotEmpty())
+            onAllNodesWithText("Fill-up").onFirst().performClick()
+            waitFor { runCatching { onNodeWithContentDescription("Delete entry").assertExists() }.isSuccess }
             mainClock.autoAdvance = false
-            onNodeWithContentDescription("Delete note").performClick()
-            waitForText("Note deleted")
+            onNodeWithContentDescription("Delete entry").performClick()
+            waitForText("Entry deleted")
             onNodeWithText("Undo").performClick()
-            waitForText("Groceries")
+            waitForText("60.50 €")
+            assertTrue(runBlocking { graph.store.allEntries.first() }.size == 1)
         }
 
     @Test
-    fun settingsSwitchTheLanguage() =
+    fun settingsSwitchTheLanguageAndShowTheSupporters() =
         runComposeUiTest {
             setContent { Resumed { App(testGraph()) } }
-            waitForText("No notes yet")
+            waitForText("Start with your vehicle")
             onNodeWithContentDescription("Settings").performClick()
             waitForText("Appearance")
             onNode(hasText("Same as the device")).performClick()
             onNodeWithText("Español").performClick()
             waitForText("Apariencia")
-            onNodeWithText("Acerca de").performClick()
+            onNodeWithText("Mecenas").performScrollTo().performClick()
+            waitForText("Gratis, sin trampa")
+            waitForText("Aún no hay nombres. El tuyo puede ser el primero.")
+            onNodeWithContentDescription(ATRAS).performClick()
+            waitForText("Exportar a CSV")
+            onNodeWithText("Acerca de").performScrollTo().performClick()
             waitForText("Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.")
-            waitForText("Política de privacidad")
-            waitForText("Condiciones de uso")
-            onNodeWithText("Licencias de código abierto").performScrollTo().performClick()
-            waitForText("io.ktor:ktor-client-core")
         }
 
     @Test
-    fun signInThroughTheBackendAndSignOut() =
+    fun exportWritesACsvThroughTheShareSheet() =
         runComposeUiTest {
-            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
-            waitForText("Sign in")
-            val fields = onAllNodes(hasSetTextAction())
-            fields[0].performTextInput("ada@example.com")
-            fields[1].performTextInput("quiet violet harbor lamp")
-            onAllNodesWithText("Sign in")[1].performClick()
-            waitForText("No notes yet")
+            val sharing = SharedFiles()
+            setContent { Resumed { App(testGraph(sharing = sharing)) } }
+            waitForText("Start with your vehicle")
             onNodeWithContentDescription("Settings").performClick()
-            waitForText("Ada's workspace")
-            onNodeWithText("Members").performClick()
-            waitForText("Grace Hopper")
-            onNodeWithContentDescription(BACK).performClick()
-            waitForText("Ada Lovelace")
-            onNodeWithText("Sign out").performClick()
-            waitForText("Use the email and password of your account.")
+            waitForText("Export to CSV")
+            onNodeWithText("Export to CSV").performScrollTo().performClick()
+            waitFor { sharing.files.containsKey("mycheckcar-2026-11-29.csv") }
         }
-
-    @Test
-    fun signUpEndsWaitingForTheEmail() =
-        runComposeUiTest {
-            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
-            waitForText("Create an account")
-            onAllNodesWithText("Create an account").onFirst().performClick()
-            waitForText("Create account")
-            val fields = onAllNodes(hasSetTextAction())
-            fields[0].performTextInput("Ada")
-            fields[1].performTextInput("ada@example.com")
-            fields[2].performTextInput("quiet violet harbor lamp")
-            assertTrue(onAllNodesWithText("terms of use", substring = true).fetchSemanticsNodes().isNotEmpty())
-            onNodeWithText("Create account").performClick()
-            waitForText("Check your email")
-            onNodeWithText("Back to sign in").performClick()
-            waitForText("Use the email and password of your account.")
-        }
-
-    @Test
-    fun exportYourDataAndScheduleTheDeletion() =
-        runComposeUiTest {
-            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
-            signIn()
-            onNodeWithContentDescription("Settings").performClick()
-            waitForText("Your data")
-            onNodeWithText("Export your data").performScrollTo().performClick()
-            waitForText("Ready")
-            onNodeWithText("Download").performClick()
-            waitFor { Shared.files.contains("export-2026-11-27.json") }
-            onNodeWithContentDescription(BACK).performClick()
-            waitForText("Delete account")
-            onNodeWithText("Delete account").performScrollTo().performClick()
-            waitFor { onAllNodesWithText("Delete account").fetchSemanticsNodes().size > 1 }
-            onAllNodesWithText("Delete account")[1].performClick()
-            waitForText("Delete your account?")
-            onAllNodesWithText("Delete account").onLast().performClick()
-            waitForText("Your account will be deleted on 2026-12-27.")
-            onNodeWithText("Keep my account").performClick()
-            waitFor { onAllNodesWithText("Keep my account").fetchSemanticsNodes().isEmpty() }
-        }
-
-    @Test
-    fun planShowsEntitlements() =
-        runComposeUiTest {
-            setContent { Resumed { App(testGraph(connection = mockBackend())) } }
-            signIn()
-            onNodeWithContentDescription("Settings").performClick()
-            waitForText("Plan")
-            onNodeWithText("Plan").performScrollTo().performClick()
-            waitForText("Pro")
-            waitForText("seats")
-            assertTrue(onAllNodesWithText("Active").fetchSemanticsNodes().isEmpty())
-            assertTrue(onAllNodesWithText("Renews on", substring = true).fetchSemanticsNodes().isEmpty())
-        }
-
-
-    @Test
-    fun aNotificationLinkOpensTheExportsAfterSigningIn() =
-        runComposeUiTest {
-            val graph = testGraph(connection = mockBackend())
-            setContent { Resumed { App(graph) } }
-            waitForText("Sign in")
-            graph.openLink("https://app.example.com/settings/privacy")
-            signIn(home = false)
-            waitForText("Export your data")
-            waitForText("Ready")
-        }
-
-    private fun ComposeUiTest.signIn(home: Boolean = true) {
-        waitForText("Sign in")
-        val fields = onAllNodes(hasSetTextAction())
-        fields[0].performTextInput("ada@example.com")
-        fields[1].performTextInput("quiet violet harbor lamp")
-        onAllNodesWithText("Sign in")[1].performClick()
-        if (home) waitForText("No notes yet")
-    }
 
     private companion object {
         const val TIMEOUT = 15_000L
         const val POLL = 50L
         const val FRAME = 16L
-        const val BACK = "Back"
+        const val ATRAS = "Atrás"
     }
 }
