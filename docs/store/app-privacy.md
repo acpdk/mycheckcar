@@ -4,7 +4,9 @@ Answers for App Store Connect → App Privacy. They match `iosApp/PrivacyInfo.xc
 
 ## MyCheckCar
 
-**Data Not Linked to You → Other Data**, used for App Functionality: anonymous vehicle reports (consumption, service and yearly costs, make, model, year, fuel, country, currency), sent only after the user opts in. Not used for tracking. Declare the same type in `PrivacyInfo.xcprivacy` as not linked and not tracking.
+**Data Not Linked to You → Other Data**, used for App Functionality: anonymous vehicle reports (consumption, service and yearly costs, make, model, year, fuel, country, currency), sent only after the user opts in. Not used for tracking. `PrivacyInfo.xcprivacy` declares the same type as not linked and not tracking. The daily download of the community totals carries no user data.
+
+**Age rating:** 4+; not directed at children. No ads, no purchases in v1.0 (the Patreon button is off in store builds).
 
 ## Standalone app
 

@@ -15,6 +15,8 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isOff
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -107,7 +109,7 @@ class AppTest {
         }
 
     @Test
-    fun turningOnNotificationsSchedulesTheDatedReminders() =
+    fun datedRemindersAreScheduledUntilNotificationsAreTurnedOff() =
         runComposeUiTest {
             val notifier = ScheduledNotices()
             val graph = testGraph(notifier = notifier)
@@ -117,14 +119,35 @@ class AppTest {
             }
             setContent { Resumed { App(graph) } }
             waitForText("ITV: in 13 days")
-            onNodeWithContentDescription("Settings").performClick()
-            waitForText("Reminder notifications")
-            onNodeWithText("Reminder notifications").performClick()
             waitFor { notifier.notices.size == 2 }
             assertEquals(listOf("León · due in a week", "León · due today"), notifier.notices.map { it.body })
             assertEquals("Reminders", notifier.channel)
+            assertEquals(0, notifier.asked)
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Reminder notifications")
             onNodeWithText("Reminder notifications").performClick()
             waitFor { notifier.notices.isEmpty() }
+        }
+
+    @Test
+    fun savingADatedReminderAsksForThePermission() =
+        runComposeUiTest {
+            val notifier = ScheduledNotices(allowed = false)
+            val graph = testGraph(notifier = notifier)
+            runBlocking { graph.store.save(Vehicle(VehicleId(0), "León", "Seat", "León", null, "", Fuel.Petrol, "EUR", false)) }
+            setContent { Resumed { App(graph) } }
+            waitForText("No entries yet")
+            onNodeWithContentDescription("Menu").performClick()
+            waitForText("Reminders")
+            onNodeWithText("Reminders").performClick()
+            waitForText("New reminder")
+            onNodeWithText("New reminder").performClick()
+            waitForText("Title")
+            val fields = onAllNodes(hasSetTextAction())
+            fields[0].performTextInput("ITV")
+            fields[1].performTextInput("2026-12-12")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitFor { notifier.asked == 1 }
         }
 
     @Test
@@ -134,6 +157,8 @@ class AppTest {
             waitForText("Start with your vehicle")
             onNodeWithContentDescription("Settings").performClick()
             waitForText("Reminder notifications")
+            onNodeWithText("Reminder notifications").performClick()
+            waitFor { onAllNodes(isToggleable() and isOff()).fetchSemanticsNodes().isNotEmpty() }
             mainClock.autoAdvance = false
             onNodeWithText("Reminder notifications").performClick()
             waitForText("Notifications are blocked for MyCheckCar. Allow them in the system settings.")
@@ -154,10 +179,28 @@ class AppTest {
             onNodeWithContentDescription("Settings").performClick()
             waitForText("Share anonymous data")
             onNodeWithText("Share anonymous data").performScrollTo().performClick()
-            waitForText("Share anonymous data?")
+            waitForText("Help other drivers know what to expect")
             assertTrue(server.batches.isEmpty())
-            onNodeWithText("Share").performClick()
+            onNodeWithText("Share anonymously").performScrollTo().performClick()
             waitFor { server.reports().any { it.string("kind") == "service" } }
+            onNodeWithText("Shared data").performScrollTo().performClick()
+            waitForText("Sharing is on. Reports go out at most once a day.")
+            onNodeWithText("Last batch sent").performScrollTo()
+        }
+
+    @Test
+    fun deletingAllDataNeedsAConfirmation() =
+        runComposeUiTest {
+            val graph = testGraph()
+            runBlocking { graph.store.save(Vehicle(VehicleId(0), "León", "Seat", "Leon", 2016, "", Fuel.Diesel, "EUR", false)) }
+            setContent { Resumed { App(graph) } }
+            waitForText("No entries yet")
+            onNodeWithContentDescription("Settings").performClick()
+            waitForText("Delete all data")
+            onNodeWithText("Delete all data").performScrollTo().performClick()
+            waitForText("Delete all data forever?")
+            onNodeWithText("Delete everything").performClick()
+            waitFor { runBlocking { graph.store.allVehicles.first() }.isEmpty() }
         }
 
     private companion object {

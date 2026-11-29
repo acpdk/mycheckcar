@@ -44,3 +44,6 @@ DELETE FROM entry WHERE id = ?;
 
 deleteForVehicle:
 DELETE FROM entry WHERE vehicle_id = ?;
+
+deleteAll:
+DELETE FROM entry;

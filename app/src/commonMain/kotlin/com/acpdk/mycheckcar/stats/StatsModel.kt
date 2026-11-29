@@ -31,11 +31,10 @@ internal class StatsModel(private val store: GarageStore, private val community:
             store.allVehicles,
             store.current,
             store.currentEntries,
-            community?.enabled ?: flowOf(false),
             community?.knowledge ?: flowOf(null),
-        ) { vehicles, current, entries, sharing, knowledge ->
+        ) { vehicles, current, entries, knowledge ->
             val today = store.today()
-            val peers = if (sharing && current != null) knowledge?.peers(current, today, community?.country?.invoke()) ?: NO_PEERS else null
+            val peers = current?.let { knowledge?.peers(it, today, community?.country?.invoke()) }
             Load.Ready(StatsState(vehicles, current, Stats.summary(entries, today), entries.size, peers))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), Load.Loading)
 
@@ -45,6 +44,5 @@ internal class StatsModel(private val store: GarageStore, private val community:
 
     private companion object {
         const val STOP_TIMEOUT = 5_000L
-        val NO_PEERS = Peers(null, null, null)
     }
 }

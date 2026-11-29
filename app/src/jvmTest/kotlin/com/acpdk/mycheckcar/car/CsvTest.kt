@@ -10,6 +10,7 @@ class CsvTest {
         val csv = Csv.export(listOf(vehicle), listOf(sample(1, 1000, 40_000).copy(note = "=cmd, \"x\"")))
         val lines = csv.split("\r\n")
         assertEquals(Csv.HEADER.joinToString(","), lines[0])
-        assertEquals("León,Seat,Leon,1234ABC,2026-11-01,refuel,,1000,50.00,EUR,40.000,true,false,\"'=cmd, \"\"x\"\"\"", lines[1])
+        val note = "\"'=cmd, \"\"x\"\"\""
+        assertEquals("León,Seat,Leon,1234ABC,2026-11-01,refuel,,1000,50.00,EUR,40.000,true,false,$note,2016,diesel", lines[1])
     }
 }

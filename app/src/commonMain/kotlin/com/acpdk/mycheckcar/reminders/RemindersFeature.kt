@@ -28,6 +28,7 @@ import dev.acpdk.core.storage.Preferences
 import dev.acpdk.kit.DkIcons
 import dev.acpdk.kit.Group
 import dev.acpdk.kit.switchRow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 public class RemindersFeature(
@@ -45,7 +46,7 @@ public class RemindersFeature(
         }
         composable<ReminderRoute> { entry ->
             val id = entry.toRoute<ReminderRoute>().id?.let(::ReminderId)
-            ReminderScreen(viewModel { ReminderModel(store, id) }, navigator)
+            ReminderScreen(viewModel { ReminderModel(store, id, ::askIfNeeded) }, navigator)
         }
     }
 
@@ -85,6 +86,12 @@ public class RemindersFeature(
         }
     }
 
+    public suspend fun reset(): Unit = preferences.set(NOTIFY, true)
+
+    private suspend fun askIfNeeded() {
+        if (preferences.value(NOTIFY).first() && !notifier.allowed()) notifier.allow()
+    }
+
     private fun notice(alert: Alert, m: ProductMessages) =
         Notice(alert.key, alert.day.epochDay, alert.reminder.title, m.alert(alert.kind, alert.vehicle.name))
 
@@ -93,6 +100,6 @@ public class RemindersFeature(
 
     private companion object {
         const val PATH = "/reminders"
-        val NOTIFY = PreferenceKey("notify.reminders", false, { it.toString() }, { it.toBooleanStrictOrNull() })
+        val NOTIFY = PreferenceKey("notify.reminders", true, { it.toString() }, { it.toBooleanStrictOrNull() })
     }
 }

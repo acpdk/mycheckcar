@@ -2,6 +2,7 @@ package com.acpdk.mycheckcar
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.acpdk.mycheckcar.backup.FilePicker
 import com.acpdk.mycheckcar.community.CommunityApi
 import com.acpdk.mycheckcar.reminders.Notice
 import com.acpdk.mycheckcar.reminders.Notifier
@@ -24,13 +25,22 @@ class SharedFiles : Sharing {
 
 const val TODAY = 20_786L
 
+class PickedFile(var bytes: ByteArray? = null) : FilePicker {
+    override suspend fun open(mimeTypes: List<String>): ByteArray? = bytes
+}
+
 class ScheduledNotices(var allowed: Boolean = true) : Notifier {
     var notices: List<Notice> = emptyList()
     var channel: String = ""
 
     override suspend fun allowed(): Boolean = allowed
 
-    override suspend fun allow(): Boolean = allowed
+    var asked = 0
+
+    override suspend fun allow(): Boolean {
+        asked++
+        return allowed
+    }
 
     override fun schedule(channel: String, notices: List<Notice>) {
         this.channel = channel
@@ -43,5 +53,6 @@ fun testGraph(
     sharing: Sharing = SharedFiles(),
     notifier: Notifier = ScheduledNotices(),
     community: CommunityApi? = null,
+    files: FilePicker = PickedFile(),
 ): AppGraph =
-    AppGraph(driver, memoryPreferences(), AppInfo("com.acpdk.mycheckcar", "0.1.0", "Test"), sharing, notifier, community) { TODAY }
+    AppGraph(driver, memoryPreferences(), AppInfo("com.acpdk.mycheckcar", "0.1.0", "Test"), sharing, files, notifier, community) { TODAY }

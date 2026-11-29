@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.acpdk.mycheckcar.ProductConfig
 import com.acpdk.mycheckcar.messages.productMessages
 import dev.acpdk.core.Feature
 import dev.acpdk.core.SettingsSlot
@@ -25,7 +26,7 @@ import kotlinx.serialization.Serializable
 internal data object SupportersRoute : Route
 
 public class SupportFeature(
-    private val patreon: String = Supporters.PATREON,
+    private val patreon: String = ProductConfig.PATREON,
     private val supporters: List<Supporter> = Supporters.names,
 ) : Feature {
     override val views: List<View> = emptyList()
@@ -38,8 +39,10 @@ public class SupportFeature(
     override fun Settings(slot: SettingsSlot, navigator: Navigator) {
         if (slot != SettingsSlot.Own) return
         val m = productMessages()
+        val uri = LocalUriHandler.current
         Group(m.supportTitle) {
             linkRow(m.supporters, small = m.supportersRow, icon = DkIcons.Star) { navigator.open(SupportersRoute) }
+            linkRow(m.supportWeb, small = m.supportWebRow) { runCatching { uri.openUri(WEB) } }
         }
     }
 }
@@ -65,3 +68,5 @@ private fun SupportersScreen(patreon: String, supporters: List<Supporter>, navig
         }
     }
 }
+
+private const val WEB = "https://acpdk.com"
