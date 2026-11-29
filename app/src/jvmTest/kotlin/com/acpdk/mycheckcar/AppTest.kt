@@ -5,6 +5,7 @@ import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.community.FakeServer
+import com.acpdk.mycheckcar.log.QuickAdd
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
@@ -223,6 +224,18 @@ class AppTest {
             onNodeWithText("Save").performScrollTo().performClick()
             waitFor { runBlocking { graph.store.allEntries.first() }.singleOrNull()?.electric == true }
             waitForText("12.00 kWh", substring = true)
+        }
+
+    @Test
+    fun theQuickAddLinkOpensANewFillUpOrCharge() =
+        runComposeUiTest {
+            val graph = testGraph()
+            runBlocking { graph.store.save(Vehicle(VehicleId(0), "Ioniq", "Hyundai", "Ioniq 5", 2023, "", Fuel.Electric, "EUR", false)) }
+            setContent { Resumed { App(graph) } }
+            waitForText("No entries yet")
+            graph.openLink(QuickAdd.refuel(electric = true))
+            waitForText("Energy (kWh)")
+            waitForText("Charged to full")
         }
 
     private companion object {
