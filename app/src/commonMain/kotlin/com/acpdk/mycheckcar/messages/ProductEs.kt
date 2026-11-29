@@ -62,6 +62,14 @@ internal object ProductEs : ProductMessages {
     override val entryExpenseType = "Tipo"
     override val entryAmountInvalid = "Escribe el importe, por ejemplo 45,30."
     override val entryFullTank = "Depósito lleno"
+    override val entryCharge = "Carga"
+    override val entryEnergyFuel = "Combustible"
+    override val entryEnergyElectric = "Electricidad"
+    override val entryFullCharge = "Carga completa"
+    override val entryFullChargeHint = "El consumo se mide entre dos cargas completas."
+    override val entryMissedCharge = "Me salté alguna carga antes de esta"
+    override val statsElectric = "Consumo eléctrico"
+    override val statsChargingHint = "Hacen falta dos cargas completas."
     override val entryFullTankHint = "El consumo se calcula entre dos repostajes con el depósito lleno."
     override val entryMissed = "Me salté algún repostaje antes de este"
     override val entryMissedHint = "Así este tramo no cuenta para el consumo."
@@ -295,6 +303,8 @@ internal object ProductEs : ProductMessages {
     override fun statsLast(value: String) = "Último tramo: $value"
 
     override fun statsFuelPerKm(value: String) = "Combustible: $value"
+
+    override fun statsEnergyPerKm(value: String) = "Energía: $value"
 
     override fun statsEntries(count: Int) = if (count == 1) "1 registro" else "$count registros"
 

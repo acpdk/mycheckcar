@@ -11,6 +11,6 @@ class CsvTest {
         val lines = csv.split("\r\n")
         assertEquals(Csv.HEADER.joinToString(","), lines[0])
         val note = "\"'=cmd, \"\"x\"\"\""
-        assertEquals("León,Seat,Leon,1234ABC,2026-11-01,refuel,,1000,50.00,EUR,40.000,true,false,$note,2016,diesel", lines[1])
+        assertEquals("León,Seat,Leon,1234ABC,2026-11-01,refuel,,1000,50.00,EUR,40.000,true,false,$note,2016,diesel,false", lines[1])
     }
 }

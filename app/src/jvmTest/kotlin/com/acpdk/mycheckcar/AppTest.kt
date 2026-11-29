@@ -33,7 +33,8 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class AppTest {
-    private fun ComposeUiTest.waitForText(text: String) = waitFor { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+    private fun ComposeUiTest.waitForText(text: String, substring: Boolean = false) =
+        waitFor { onAllNodesWithText(text, substring = substring).fetchSemanticsNodes().isNotEmpty() }
 
     private fun ComposeUiTest.waitFor(condition: () -> Boolean) {
         val deadline = System.currentTimeMillis() + TIMEOUT
@@ -201,6 +202,27 @@ class AppTest {
             waitForText("Delete all data forever?")
             onNodeWithText("Delete everything").performClick()
             waitFor { runBlocking { graph.store.allVehicles.first() }.isEmpty() }
+        }
+
+    @Test
+    fun aPlugInHybridLogsFuelAndCharges() =
+        runComposeUiTest {
+            val graph = testGraph()
+            val outlander = Vehicle(VehicleId(0), "Outlander", "Mitsubishi", "Outlander", 2022, "", Fuel.PlugInHybrid, "EUR", false)
+            runBlocking { graph.store.save(outlander) }
+            setContent { Resumed { App(graph) } }
+            waitForText("No entries yet")
+            onNodeWithText("Add").performClick()
+            waitForText("Charge")
+            onNodeWithText("Charge").performClick()
+            waitForText("Energy (kWh)")
+            val fields = onAllNodes(hasSetTextAction())
+            fields[1].performTextInput("1000")
+            fields[2].performTextInput("12")
+            fields[3].performTextInput("3.6")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitFor { runBlocking { graph.store.allEntries.first() }.singleOrNull()?.electric == true }
+            waitForText("12.00 kWh", substring = true)
         }
 
     private companion object {

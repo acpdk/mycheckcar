@@ -62,6 +62,14 @@ internal interface ProductMessages {
     val entryExpenseType: String
     val entryAmountInvalid: String
     val entryFullTank: String
+    val entryCharge: String
+    val entryEnergyFuel: String
+    val entryEnergyElectric: String
+    val entryFullCharge: String
+    val entryFullChargeHint: String
+    val entryMissedCharge: String
+    val statsElectric: String
+    val statsChargingHint: String
     val entryFullTankHint: String
     val entryMissed: String
     val entryMissedHint: String
@@ -212,6 +220,8 @@ internal interface ProductMessages {
     fun statsLast(value: String): String
 
     fun statsFuelPerKm(value: String): String
+
+    fun statsEnergyPerKm(value: String): String
 
     fun statsEntries(count: Int): String
 

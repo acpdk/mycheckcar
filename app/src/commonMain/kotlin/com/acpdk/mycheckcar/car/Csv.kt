@@ -19,6 +19,7 @@ public object Csv {
             "note",
             "year",
             "fuel",
+            "electric",
         )
 
     public fun export(vehicles: List<Vehicle>, entries: List<Entry>): String {
@@ -48,6 +49,7 @@ public object Csv {
             entry.note,
             vehicle.year?.toString().orEmpty(),
             vehicle.fuel.id,
+            if (entry.kind == EntryKind.Refuel) entry.electric.toString() else "",
         )
 
     public fun quote(field: String): String {
@@ -99,6 +101,7 @@ public object Csv {
                 field("volume").ifBlank { null }?.let { need(Numbers.parse(it, VOLUME_PLACES)) }?.takeIf { refuel },
                 !refuel || field("full_tank") != "false",
                 refuel && field("missed_previous") == "true",
+                refuel && (field("electric") == "true" || (field("electric").isBlank() && vehicle.fuel.electric)),
             )
         return Row(vehicle, entry)
     }

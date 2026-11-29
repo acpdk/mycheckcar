@@ -2,7 +2,6 @@ package com.acpdk.mycheckcar.ui
 
 import com.acpdk.mycheckcar.car.Consumption
 import com.acpdk.mycheckcar.car.Day
-import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Numbers
 import com.acpdk.mycheckcar.messages.ProductMessages
 
@@ -17,18 +16,18 @@ internal class Formats(private val m: ProductMessages) {
 
     fun km(value: Long): String = "${Numbers.fixed(value, 0, m.decimal)} km"
 
-    fun volume(value: Long, fuel: Fuel): String = "${Numbers.fixed(value / VOLUME_STEP, 2, m.decimal)} ${unit(fuel)}"
+    fun volume(value: Long, electric: Boolean): String = "${Numbers.fixed(value / VOLUME_STEP, 2, m.decimal)} ${unit(electric)}"
 
-    fun consumption(value: Consumption, fuel: Fuel): String = "${Numbers.decimal(value.per100, 1, m.decimal)} ${unit(fuel)}/100 km"
+    fun consumption(value: Consumption, electric: Boolean): String = per100(value.per100, electric)
 
-    fun per100(value: Double, fuel: Fuel): String = "${Numbers.decimal(value, 1, m.decimal)} ${unit(fuel)}/100 km"
+    fun per100(value: Double, electric: Boolean): String = "${Numbers.decimal(value, 1, m.decimal)} ${unit(electric)}/100 km"
 
     fun perKm(value: Double, currency: String): String = "${Numbers.decimal(value, 3, m.decimal)} ${symbol(currency)}/km"
 
-    fun perUnit(value: Double, currency: String, fuel: Fuel): String =
-        "${Numbers.decimal(value, 3, m.decimal)} ${symbol(currency)}/${unit(fuel)}"
+    fun perUnit(value: Double, currency: String, electric: Boolean): String =
+        "${Numbers.decimal(value, 3, m.decimal)} ${symbol(currency)}/${unit(electric)}"
 
-    fun unit(fuel: Fuel): String = if (fuel.electric) "kWh" else "l"
+    fun unit(electric: Boolean): String = if (electric) "kWh" else "l"
 
     private companion object {
         const val CENTS = 100.0

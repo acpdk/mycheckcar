@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryKind
+import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Urgency
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.car.VehicleId
@@ -72,12 +73,19 @@ internal fun LogScreen(model: LogModel, navigator: Navigator) {
         }
     }
     if (choosing) {
+        val fuel = ready?.current?.fuel
+        val refuel = MenuItem(m.entryRefuel, DkIcons.Plus) { navigator.open(EntryRoute(kind = EntryKind.Refuel.id)) }
+        val charge = MenuItem(m.entryCharge, DkIcons.Plus) { navigator.open(EntryRoute(kind = EntryKind.Refuel.id, electric = true)) }
         MenuSheet(
-            listOf(
-                MenuItem(m.entryRefuel, DkIcons.Plus) { navigator.open(EntryRoute(kind = EntryKind.Refuel.id)) },
-                MenuItem(m.entryService, DkIcons.Gear) { navigator.open(EntryRoute(kind = EntryKind.Service.id)) },
-                MenuItem(m.entryExpense, DkIcons.Archive) { navigator.open(EntryRoute(kind = EntryKind.Expense.id)) },
-            ),
+            when (fuel) {
+                Fuel.Electric -> listOf(charge)
+                Fuel.PlugInHybrid -> listOf(refuel, charge)
+                else -> listOf(refuel)
+            } +
+                listOf(
+                    MenuItem(m.entryService, DkIcons.Gear) { navigator.open(EntryRoute(kind = EntryKind.Service.id)) },
+                    MenuItem(m.entryExpense, DkIcons.Archive) { navigator.open(EntryRoute(kind = EntryKind.Expense.id)) },
+                ),
         ) { choosing = false }
     }
 }
@@ -111,7 +119,7 @@ private fun LogList(
         Panel {
             RowItem(
                 title(entry, m),
-                sub = details(entry, vehicle, f),
+                sub = details(entry, f),
                 meta = f.money(entry.cents, vehicle.currency),
                 onClick = { navigator.open(EntryRoute(id = entry.id.value)) },
             )
@@ -121,16 +129,16 @@ private fun LogList(
 
 internal fun title(entry: Entry, m: ProductMessages): String =
     when (entry.kind) {
-        EntryKind.Refuel -> m.entryRefuel
+        EntryKind.Refuel -> if (entry.electric) m.entryCharge else m.entryRefuel
         EntryKind.Service -> entry.service?.let(m::service) ?: m.entryService
         EntryKind.Expense -> entry.expense?.let(m::expense) ?: m.entryExpense
     }
 
-private fun details(entry: Entry, vehicle: Vehicle, f: Formats): String =
+private fun details(entry: Entry, f: Formats): String =
     listOfNotNull(
         f.date(entry.day),
         entry.odometer?.let(f::km),
-        entry.volume?.let { f.volume(it, vehicle.fuel) },
+        entry.volume?.let { f.volume(it, entry.electric) },
         entry.note.takeIf { it.isNotBlank() },
     ).joinToString(" · ")
 

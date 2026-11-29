@@ -7,4 +7,4 @@ import kotlinx.serialization.Serializable
 internal data object LogRoute : Route
 
 @Serializable
-internal data class EntryRoute(val id: Long? = null, val kind: String? = null) : Route
+internal data class EntryRoute(val id: Long? = null, val kind: String? = null, val electric: Boolean = false) : Route

@@ -26,6 +26,7 @@ internal data class EntryForm(
     val id: EntryId?,
     val vehicle: VehicleId?,
     val fuel: Fuel = Fuel.Petrol,
+    val electric: Boolean = false,
     val currency: String = "EUR",
     val kind: EntryKind = EntryKind.Refuel,
     val date: String = "",
@@ -48,6 +49,7 @@ internal class EntryModel(
     id: EntryId?,
     kind: EntryKind,
     private val decimal: Char,
+    electric: Boolean = false,
 ) : ViewModel() {
     private val current = MutableStateFlow(EntryForm(id, null, kind = kind))
     val state: StateFlow<EntryForm> = current.asStateFlow()
@@ -62,6 +64,12 @@ internal class EntryModel(
                     id = existing?.id,
                     vehicle = vehicle?.id,
                     fuel = vehicle?.fuel ?: Fuel.Petrol,
+                    electric =
+                        when (vehicle?.fuel) {
+                            Fuel.Electric -> true
+                            Fuel.PlugInHybrid -> existing?.electric ?: electric
+                            else -> false
+                        },
                     currency = vehicle?.currency ?: "EUR",
                     kind = existing?.kind ?: kind,
                     date = (existing?.day ?: store.today()).iso(),
@@ -134,6 +142,7 @@ internal class EntryModel(
             volume = volume,
             fullTank = form.kind != EntryKind.Refuel || form.fullTank,
             missedPrevious = form.kind == EntryKind.Refuel && form.missedPrevious,
+            electric = form.kind == EntryKind.Refuel && form.electric,
         )
 
     private fun input(value: Long, places: Int) = Numbers.fixed(value, places, decimal).filter { it.isDigit() || it == decimal }

@@ -49,7 +49,9 @@ internal class StatsModel(private val store: GarageStore, private val community:
             val peers = current?.let { knowledge?.peers(it, today, community?.country?.invoke()) }
             val from = Day.ofMonthIndex(today.monthIndex - range.months + 1)
             val months = Stats.monthly(entries, today, range.months)
-            val trends = Trends(range, months, Stats.consumptionTrend(entries, from), Stats.priceTrend(entries, from))
+            val electric = current?.fuel?.electric == true
+            val trends =
+                Trends(range, months, Stats.consumptionTrend(entries, from, electric), Stats.priceTrend(entries, from, electric))
             Load.Ready(StatsState(vehicles, current, Stats.summary(entries, today), entries.size, peers, trends))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), Load.Loading)
 
