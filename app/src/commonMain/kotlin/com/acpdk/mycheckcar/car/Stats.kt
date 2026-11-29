@@ -21,11 +21,15 @@ public data class Summary(
     val costPerKm: Double?,
     val fuelPerKm: Double?,
     val months: List<MonthTotal>,
-)
+    val income: Long = 0,
+) {
+    val balance: Long get() = income - spent
+}
 
 public object Stats {
     public fun summary(entries: List<Entry>, today: Day, months: Int = DEFAULT_MONTHS): Summary {
-        val spent = entries.sumOf { it.cents }
+        val costs = entries.filterNot { it.kind == EntryKind.Income }
+        val spent = costs.sumOf { it.cents }
         val byKind = EntryKind.entries.associateWith { kind -> entries.filter { it.kind == kind }.sumOf { it.cents } }
         val segments = segments(entries.filterNot { it.electric })
         val charges = segments(entries.filter { it.electric })
@@ -40,7 +44,8 @@ public object Stats {
             distance = distance,
             costPerKm = distance?.takeIf { it > 0 }?.let { spent.toDouble() / it },
             fuelPerKm = distance?.takeIf { it > 0 }?.let { (byKind[EntryKind.Refuel] ?: 0L).toDouble() / it },
-            months = monthly(entries, today, months),
+            months = monthly(costs, today, months),
+            income = byKind[EntryKind.Income] ?: 0L,
         )
     }
 
@@ -87,7 +92,7 @@ public object Stats {
     public fun monthly(entries: List<Entry>, today: Day, months: Int): List<MonthTotal> {
         val last = today.monthIndex
         val first = last - months + 1
-        val totals = entries.filter { it.day.monthIndex in first..last }.groupBy { it.day.monthIndex }
+        val totals = entries.filter { it.kind != EntryKind.Income && it.day.monthIndex in first..last }.groupBy { it.day.monthIndex }
         return (first..last).map { index -> MonthTotal(index, totals[index].orEmpty().sumOf { it.cents }) }
     }
 

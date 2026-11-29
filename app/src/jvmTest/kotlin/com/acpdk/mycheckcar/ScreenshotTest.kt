@@ -17,6 +17,7 @@ import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
+import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
@@ -141,7 +142,12 @@ class ScreenshotTest {
     private suspend fun fill(store: GarageStore) {
         val car = store.save(Vehicle(VehicleId(GarageStore.NEW), "León", "Seat", "Leon", 2016, "1234 KLM", Fuel.Diesel, "EUR", false))
         store.save(Vehicle(VehicleId(GarageStore.NEW), "Moto", "Honda", "CB500F", 2021, "", Fuel.Petrol, "EUR", false))
-        val ioniq = store.save(Vehicle(VehicleId(GarageStore.NEW), "Ioniq", "Hyundai", "Ioniq 5", 2023, "", Fuel.Electric, "EUR", false))
+        val ev = Vehicle(VehicleId(GarageStore.NEW), "Ioniq", "Hyundai", "Ioniq 5", 2023, "", Fuel.Electric, "EUR", false, work = true)
+        val ioniq = store.save(ev)
+        val earnings = listOf(Day.of(2026, 9, 30) to 182_000L, Day.of(2026, 10, 31) to 196_500L, Day.of(2026, 11, 27) to 171_300L)
+        earnings.forEach { (day, cents) ->
+            store.save(entry(ioniq, EntryKind.Income, day, null, cents, IncomeType.Rides.id, null))
+        }
         val charges =
             listOf(
                 Triple(Day.of(2026, 9, 2), 18_200L, 52_000L) to 9,

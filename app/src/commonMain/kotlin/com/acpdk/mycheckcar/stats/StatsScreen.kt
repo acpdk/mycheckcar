@@ -93,6 +93,7 @@ private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) 
         ) {
             VehiclePicker(state.vehicles, vehicle, model::select)
             SummaryPanel(state, vehicle, m, f)
+            if (vehicle.work || summary.income > 0) WorkPanel(summary, vehicle, m, f)
             state.trends?.let { TrendPanels(it, vehicle, m, f, model) }
             state.peers?.let { PeersPanel(it, vehicle, m, f) }
             ByKind(summary, vehicle, m, f)
@@ -146,9 +147,30 @@ private fun ElectricKpi(summary: Summary, m: ProductMessages, f: Formats) =
     )
 
 @Composable
+private fun WorkPanel(summary: Summary, vehicle: Vehicle, m: ProductMessages, f: Formats) {
+    val distance = summary.distance?.takeIf { it > 0 }
+    fun perKm(cents: Long) = distance?.let { f.moneyPerKm(cents.toDouble() / it, vehicle.currency) }
+    Panel {
+        Column(Modifier.padding(DkSpace.s4), Arrangement.spacedBy(DkSpace.s4)) {
+            Text(m.statsWork, style = MaterialTheme.typography.titleSmall, color = DkTheme.colors.textMuted)
+            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(DkSpace.s4)) {
+                Kpi(m.statsIncome, f.money(summary.income, vehicle.currency), Modifier.weight(1f), comparison = perKm(summary.income))
+                Kpi(
+                    m.statsBalance,
+                    f.money(summary.balance, vehicle.currency),
+                    Modifier.weight(1f),
+                    comparison = perKm(summary.balance),
+                    good = summary.balance >= 0,
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun ByKind(summary: Summary, vehicle: Vehicle, m: ProductMessages, f: Formats) {
     Group(m.statsByKind) {
-        EntryKind.entries.forEach { kind ->
+        EntryKind.entries.filterNot { it == EntryKind.Income }.forEach { kind ->
             val cents = summary.byKind[kind] ?: 0L
             val label = if (kind == EntryKind.Refuel && vehicle.fuel.electric) m.entryEnergyElectric else m.kind(kind)
             infoRow(label, small = share(cents, summary.spent, m)) {

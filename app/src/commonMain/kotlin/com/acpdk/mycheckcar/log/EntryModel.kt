@@ -8,6 +8,7 @@ import com.acpdk.mycheckcar.car.EntryId
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.Numbers
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.Stats
@@ -38,6 +39,7 @@ internal data class EntryForm(
     val missedPrevious: Boolean = false,
     val service: ServiceType = ServiceType.OilChange,
     val expense: ExpenseType = ExpenseType.Insurance,
+    val income: IncomeType = IncomeType.Rides,
     val note: String = "",
     val loading: Boolean = true,
     val problems: Set<EntryProblem> = emptySet(),
@@ -81,6 +83,7 @@ internal class EntryModel(
                     missedPrevious = existing?.missedPrevious ?: false,
                     service = existing?.service ?: ServiceType.OilChange,
                     expense = existing?.expense ?: ExpenseType.Insurance,
+                    income = existing?.income ?: IncomeType.Rides,
                     note = existing?.note.orEmpty(),
                     loading = false,
                 )
@@ -137,6 +140,7 @@ internal class EntryModel(
                     EntryKind.Refuel -> null
                     EntryKind.Service -> form.service.id
                     EntryKind.Expense -> form.expense.id
+                    EntryKind.Income -> form.income.id
                 },
             note = form.note.trim(),
             volume = volume,

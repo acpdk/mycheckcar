@@ -66,6 +66,7 @@ internal fun VehicleScreen(model: VehicleModel, navigator: Navigator) {
                     form.currency,
                     { value -> model.edit { it.copy(currency = value) } },
                 )
+                switchRow(m.vehicleWork, form.work, { value -> model.edit { it.copy(work = value) } }, small = m.vehicleWorkHint)
                 if (form.id != null) {
                     switchRow(
                         m.vehicleArchive,

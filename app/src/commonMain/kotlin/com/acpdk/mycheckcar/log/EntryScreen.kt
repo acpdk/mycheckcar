@@ -11,6 +11,7 @@ import com.acpdk.mycheckcar.car.Entry
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.messages.productMessages
 import com.acpdk.mycheckcar.ui.Formats
@@ -43,6 +44,7 @@ internal fun EntryScreen(model: EntryModel, restore: suspend (Entry) -> Unit, na
             EntryKind.Refuel -> if (form.electric) m.entryCharge else m.entryRefuel
             EntryKind.Service -> m.entryService
             EntryKind.Expense -> m.entryExpense
+            EntryKind.Income -> m.entryIncome
         }
     Page(
         title,
@@ -130,6 +132,15 @@ private fun KindField(model: EntryModel, form: EntryForm, numbers: KeyboardOptio
                     ExpenseType.entries.map { it to m.expense(it) },
                     form.expense,
                     { value -> model.edit { it.copy(expense = value) } },
+                )
+            }
+        EntryKind.Income ->
+            Group {
+                selectRow(
+                    m.entryIncomeType,
+                    IncomeType.entries.map { it to m.income(it) },
+                    form.income,
+                    { value -> model.edit { it.copy(income = value) } },
                 )
             }
     }

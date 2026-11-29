@@ -85,6 +85,10 @@ internal fun LogScreen(model: LogModel, navigator: Navigator) {
                 listOf(
                     MenuItem(m.entryService, DkIcons.Gear) { navigator.open(EntryRoute(kind = EntryKind.Service.id)) },
                     MenuItem(m.entryExpense, DkIcons.Archive) { navigator.open(EntryRoute(kind = EntryKind.Expense.id)) },
+                ) +
+                listOfNotNull(
+                    MenuItem(m.entryIncome, DkIcons.Star) { navigator.open(EntryRoute(kind = EntryKind.Income.id)) }
+                        .takeIf { ready?.current?.work == true },
                 ),
         ) { choosing = false }
     }
@@ -120,7 +124,7 @@ private fun LogList(
             RowItem(
                 title(entry, m),
                 sub = details(entry, f),
-                meta = f.money(entry.cents, vehicle.currency),
+                meta = (if (entry.kind == EntryKind.Income) "+" else "") + f.money(entry.cents, vehicle.currency),
                 onClick = { navigator.open(EntryRoute(id = entry.id.value)) },
             )
         }
@@ -132,6 +136,7 @@ internal fun title(entry: Entry, m: ProductMessages): String =
         EntryKind.Refuel -> if (entry.electric) m.entryCharge else m.entryRefuel
         EntryKind.Service -> entry.service?.let(m::service) ?: m.entryService
         EntryKind.Expense -> entry.expense?.let(m::expense) ?: m.entryExpense
+        EntryKind.Income -> entry.income?.let(m::income) ?: m.entryIncome
     }
 
 private fun details(entry: Entry, f: Formats): String =

@@ -109,6 +109,7 @@ public object Reports {
 
     private fun costs(context: Context, entries: List<Entry>, today: Day): List<Draft> =
         entries
+            .filterNot { it.kind == EntryKind.Income }
             .groupBy { it.day.year }
             .filterKeys { it < today.year }
             .mapNotNull { (year, list) ->
