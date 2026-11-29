@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   record:
-    runs-on: [self-hosted, linux, x64, mycheckcar]
+    runs-on: ${{ vars.LINUX_RUNNER == 'vps' && fromJSON('["self-hosted","linux","x64","mycheckcar"]') || 'ubuntu-24.04' }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -25,7 +25,7 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
         with:
-          cache-disabled: true
+          cache-disabled: ${{ vars.LINUX_RUNNER == 'vps' }}
       - run: ./gradlew :app:recordRoborazziJvm
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

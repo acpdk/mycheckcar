@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   android:
-    runs-on: [self-hosted, linux, x64, mycheckcar]
+    runs-on: ${{ vars.LINUX_RUNNER == 'vps' && fromJSON('["self-hosted","linux","x64","mycheckcar"]') || 'ubuntu-24.04' }}
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 120
     steps:
@@ -29,7 +29,7 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
         with:
-          cache-disabled: true
+          cache-disabled: ${{ vars.LINUX_RUNNER == 'vps' }}
       - run: scripts/dk-check.sh
       - run: scripts/api-check.sh
       - run: ./gradlew check verifyRoborazziJvm :androidApp:assembleRelease
@@ -106,7 +106,7 @@ jobs:
           "$HOME/.maestro/bin/maestro" --device "$device" test e2e/standalone
 
   supply-chain:
-    runs-on: [self-hosted, linux, x64, mycheckcar]
+    runs-on: ${{ vars.LINUX_RUNNER == 'vps' && fromJSON('["self-hosted","linux","x64","mycheckcar"]') || 'ubuntu-24.04' }}
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 10
     steps:

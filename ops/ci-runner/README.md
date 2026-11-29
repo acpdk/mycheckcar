@@ -1,6 +1,6 @@
 # Runner de CI en el VPS
 
-Runner autoalojado de GitHub Actions para los jobs Linux de `acpdk/mycheckcar` (`android`, `supply-chain` y el workflow `screenshots`). iOS sigue necesitando macOS, y `e2e-android` necesita KVM: esos jobs solo corren cuando la variable de repositorio `HOSTED_RUNNERS` vale `true`.
+Runner autoalojado de GitHub Actions para los jobs Linux de `acpdk/mycheckcar` (`android`, `supply-chain` y el workflow `screenshots`). Esos jobs van al VPS cuando la variable de repositorio `LINUX_RUNNER` vale `vps` (Settings → Secrets and variables → Actions → Variables); sin ella usan `ubuntu-24.04` de GitHub. iOS sigue necesitando macOS, y `e2e-android` necesita KVM: esos jobs solo corren cuando la variable de repositorio `HOSTED_RUNNERS` vale `true`.
 
 ## Cómo protege el VPS
 
@@ -38,7 +38,7 @@ Las cachés viven fuera del contenedor en `/home/ghrunner/cache` y sobreviven en
    ```
    Te pide el token (no se muestra al pegarlo), construye la imagen (5-10 minutos la primera vez) y arranca el servicio.
 3. Comprueba en <https://github.com/acpdk/mycheckcar/settings/actions/runners> que aparece un runner `vps-…` en **Idle** con las labels `self-hosted, linux, x64, mycheckcar`.
-4. Lanza **Actions → ci → Run workflow** sobre `main`.
+4. Crea la variable de repositorio `LINUX_RUNNER` = `vps` y lanza **Actions → ci → Run workflow** sobre `main`.
 
 ## Operación
 
