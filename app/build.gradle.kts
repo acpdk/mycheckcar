@@ -11,7 +11,7 @@ plugins {
 val generateProduct =
     tasks.register<GenerateProductTask>("generateProduct") {
         properties.set(rootProject.layout.projectDirectory.file("product.properties"))
-        packageName.set("com.example.app")
+        packageName.set("com.acpdk.mycheckcar")
         output.set(layout.buildDirectory.dir("generated/product"))
     }
 
@@ -53,7 +53,7 @@ kotlin {
 sqldelight {
     databases {
         create("AppDatabase") {
-            packageName.set("com.example.app")
+            packageName.set("com.acpdk.mycheckcar")
         }
     }
 }
@@ -67,7 +67,7 @@ tasks.register<JavaExec>("brand") {
     description = "Regenerates the app icons, launch colors and store images from product.properties"
     val test = kotlin.jvm().compilations.getByName("test")
     classpath = files(test.output.allOutputs, test.runtimeDependencyFiles)
-    mainClass.set("com.example.app.brand.BrandAssetsKt")
+    mainClass.set("com.acpdk.mycheckcar.brand.BrandAssetsKt")
     args(rootProject.layout.projectDirectory.asFile.absolutePath)
 }
 
@@ -76,7 +76,7 @@ tasks.register<LicencesTask>("licences") {
     description = "Writes the open-source licences of every Android and iOS dependency into the app"
     this.configurations.add(provider { project(":androidApp").configurations.getByName("releaseRuntimeClasspath") })
     this.configurations.add(provider { project.configurations.getByName("iosArm64CompileKlibraries") })
-    val appPackage = "com.example.app"
+    val appPackage = "com.acpdk.mycheckcar"
     packageName.set(appPackage)
     output.set(layout.projectDirectory.file("src/commonMain/kotlin/${appPackage.replace('.', '/')}/Licences.kt"))
 }

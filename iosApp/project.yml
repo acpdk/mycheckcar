@@ -1,6 +1,6 @@
 name: App
 options:
-  bundleIdPrefix: com.example
+  bundleIdPrefix: com.acpdk
   deploymentTarget:
     iOS: "17.4"
 configFiles:

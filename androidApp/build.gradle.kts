@@ -13,7 +13,7 @@ val uploadKey = secret("APP_UPLOAD_KEYSTORE")
 
 android {
     buildFeatures { resValues = true }
-    namespace = "com.example.app.android"
+    namespace = "com.acpdk.mycheckcar.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
     defaultConfig {
         applicationId = product.getProperty("app.id")

@@ -1,4 +1,4 @@
-appId: com.example.app
+appId: com.acpdk.mycheckcar
 ---
 - launchApp:
     clearState: true
