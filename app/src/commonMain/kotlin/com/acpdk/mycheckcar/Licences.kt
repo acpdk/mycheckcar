@@ -47,18 +47,6 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "androidx.appcompat:appcompat",
-            "1.2.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.appcompat:appcompat-resources",
-            "1.2.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "androidx.arch.core:core-common",
             "2.2.0",
             "The Apache Software License, Version 2.0",
@@ -73,12 +61,6 @@ internal val LICENCES: List<Licence> =
         Licence(
             "androidx.autofill:autofill",
             "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.biometric:biometric",
-            "1.1.0",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -347,32 +329,8 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "androidx.cursoradapter:cursoradapter",
-            "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.customview:customview",
-            "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "androidx.customview:customview-poolingcontainer",
             "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.datastore:datastore",
-            "1.3.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.datastore:datastore-android",
-            "1.3.0",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -413,18 +371,6 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "androidx.datastore:datastore-preferences",
-            "1.3.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.datastore:datastore-preferences-android",
-            "1.3.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "androidx.datastore:datastore-preferences-core",
             "1.3.0",
             "The Apache Software License, Version 2.0",
@@ -455,26 +401,8 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "androidx.documentfile:documentfile",
-            "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.drawerlayout:drawerlayout",
-            "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "androidx.emoji2:emoji2",
             "1.4.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.fragment:fragment",
-            "1.5.7",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -504,12 +432,6 @@ internal val LICENCES: List<Licence> =
         ),
         Licence(
             "androidx.interpolator:interpolator",
-            "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.legacy:legacy-support-core-utils",
             "1.0.0",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
@@ -659,18 +581,6 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "androidx.loader:loader",
-            "1.1.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.localbroadcastmanager:localbroadcastmanager",
-            "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "androidx.navigation:navigation-common",
             "2.10.0",
             "The Apache Software License, Version 2.0",
@@ -755,12 +665,6 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "androidx.print:print",
-            "1.0.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "androidx.profileinstaller:profileinstaller",
             "1.4.0",
             "The Apache Software License, Version 2.0",
@@ -834,7 +738,7 @@ internal val LICENCES: List<Licence> =
         ),
         Licence(
             "androidx.startup:startup-runtime",
-            "1.2.0",
+            "1.1.1",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -851,26 +755,8 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "androidx.vectordrawable:vectordrawable",
-            "1.1.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.vectordrawable:vectordrawable-animated",
-            "1.1.0",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "androidx.versionedparcelable:versionedparcelable",
             "1.1.1",
-            "The Apache Software License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "androidx.viewpager:viewpager",
-            "1.0.0",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -1001,8 +887,14 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
+            "com.google.guava:listenablefuture",
+            "1.0",
+            "The Apache Software License, Version 2.0",
+            "http://www.apache.org/licenses/LICENSE-2.0.txt",
+        ),
+        Licence(
             "com.squareup.okio:okio",
-            "3.18.2",
+            "3.17.0",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -1014,7 +906,7 @@ internal val LICENCES: List<Licence> =
         ),
         Licence(
             "com.squareup.okio:okio-jvm",
-            "3.18.2",
+            "3.17.0",
             "The Apache Software License, Version 2.0",
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -1535,18 +1427,6 @@ internal val LICENCES: List<Licence> =
             "http://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "org.jetbrains.kotlin:kotlin-stdlib-jdk7",
-            "1.9.0",
-            "The Apache License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlin:kotlin-stdlib-jdk8",
-            "1.8.0",
-            "The Apache License, Version 2.0",
-            "http://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "org.jetbrains.kotlinx:atomicfu",
             "0.28.0",
             "Apache-2.0",
@@ -1554,7 +1434,7 @@ internal val LICENCES: List<Licence> =
         ),
         Licence(
             "org.jetbrains.kotlinx:atomicfu-iosarm64",
-            "0.33.0",
+            "0.32.1",
             "Apache-2.0",
             "https://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
@@ -1607,42 +1487,6 @@ internal val LICENCES: List<Licence> =
             "https://www.apache.org/licenses/LICENSE-2.0.txt",
         ),
         Licence(
-            "org.jetbrains.kotlinx:kotlinx-io-bytestring",
-            "0.9.1",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-io-bytestring-iosarm64",
-            "0.9.1",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-io-bytestring-jvm",
-            "0.9.1",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-io-core",
-            "0.9.1",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-io-core-iosarm64",
-            "0.9.1",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-io-core-jvm",
-            "0.9.1",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
             "org.jetbrains.kotlinx:kotlinx-serialization-bom",
             "1.13.0",
             "Apache-2.0",
@@ -1662,24 +1506,6 @@ internal val LICENCES: List<Licence> =
         ),
         Licence(
             "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm",
-            "1.13.0",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-serialization-json",
-            "1.13.0",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-serialization-json-iosarm64",
-            "1.13.0",
-            "Apache-2.0",
-            "https://www.apache.org/licenses/LICENSE-2.0.txt",
-        ),
-        Licence(
-            "org.jetbrains.kotlinx:kotlinx-serialization-json-jvm",
             "1.13.0",
             "Apache-2.0",
             "https://www.apache.org/licenses/LICENSE-2.0.txt",

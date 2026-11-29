@@ -2,10 +2,12 @@ import org.gradle.api.DefaultTask
 import org.gradle.api.artifacts.Configuration
 import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 import org.gradle.api.artifacts.result.ResolvedArtifactResult
+import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.TaskAction
@@ -19,6 +21,9 @@ abstract class LicencesTask : DefaultTask() {
     @get:Internal
     abstract val configurations: ListProperty<Configuration>
 
+    @get:InputFiles
+    abstract val moduleLists: ConfigurableFileCollection
+
     @get:Input
     abstract val packageName: Property<String>
 
@@ -29,15 +34,21 @@ abstract class LicencesTask : DefaultTask() {
         notCompatibleWithConfigurationCache("resolves the POM files of every dependency")
     }
 
+    private data class Module(val group: String, val module: String, val version: String)
+
     private class Entry(val group: String, val name: String, val version: String, val licence: String, val url: String)
 
     @TaskAction
     fun generate() {
-        val modules =
+        val resolved =
             configurations.get()
                 .flatMap { configuration -> configuration.incoming.resolutionResult.allComponents.map { it.id } }
                 .filterIsInstance<ModuleComponentIdentifier>()
-                .distinctBy { "${it.group}:${it.module}" }
+                .map { Module(it.group, it.module, it.version) }
+        val listed =
+            moduleLists.files.flatMap { file -> file.readLines().filter(String::isNotBlank) }
+                .map { line -> line.split(':').let { Module(it[0], it[1], it[2]) } }
+        val modules = (listed + resolved).distinctBy { "${it.group}:${it.module}" }
         val poms = poms(modules)
         val entries =
             modules.map { module ->
@@ -49,10 +60,11 @@ abstract class LicencesTask : DefaultTask() {
         output.get().asFile.apply { parentFile.mkdirs() }.writeText(source(entries))
     }
 
-    private fun poms(modules: List<ModuleComponentIdentifier>): MutableMap<String, File> {
+    private fun poms(modules: List<Module>): MutableMap<String, File> {
         val found = mutableMapOf<String, File>()
-        project.dependencies.createArtifactResolutionQuery()
-            .forComponents(modules)
+        val query = project.dependencies.createArtifactResolutionQuery()
+        modules.forEach { query.forModule(it.group, it.module, it.version) }
+        query
             .withArtifacts(MavenModule::class.java, MavenPomArtifact::class.java)
             .execute()
             .resolvedComponents

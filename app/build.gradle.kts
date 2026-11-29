@@ -69,12 +69,25 @@ tasks.register<JavaExec>("brand") {
     args(rootProject.layout.projectDirectory.asFile.absolutePath)
 }
 
+val androidLicenceModules =
+    project(":androidApp").tasks.register<LicenceModulesTask>("licenceModules") {
+        val android = project
+        this.configurations.add(provider { android.configurations.getByName("releaseRuntimeClasspath") })
+        output.set(android.layout.buildDirectory.file("licences/modules.txt"))
+    }
+
 tasks.register<LicencesTask>("licences") {
     group = "product"
     description = "Writes the open-source licences of every Android and iOS dependency into the app"
-    this.configurations.add(provider { project(":androidApp").configurations.getByName("releaseRuntimeClasspath") })
+    moduleLists.from(androidLicenceModules)
     this.configurations.add(provider { project.configurations.getByName("iosArm64CompileKlibraries") })
     val appPackage = "com.acpdk.mycheckcar"
     packageName.set(appPackage)
     output.set(layout.projectDirectory.file("src/commonMain/kotlin/${appPackage.replace('.', '/')}/Licences.kt"))
+}
+
+tasks.withType<Test>().configureEach {
+    systemProperty("user.language", "en")
+    systemProperty("user.country", "US")
+    systemProperty("user.timezone", "UTC")
 }
