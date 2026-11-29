@@ -83,6 +83,7 @@ public class GarageStore(
                         vehicle.plate,
                         vehicle.fuel.id,
                         vehicle.currency,
+                        flag(vehicle.work),
                         now(),
                     )
                     VehicleId(vehicles.lastId().executeAsOne())
@@ -96,6 +97,7 @@ public class GarageStore(
                         vehicle.fuel.id,
                         vehicle.currency,
                         flag(vehicle.archived),
+                        flag(vehicle.work),
                         vehicle.id.value,
                     )
                     vehicle.id
@@ -120,6 +122,7 @@ public class GarageStore(
             val id =
                 known.firstOrNull { it.name == vehicle.name && it.plate == vehicle.plate }?.id
                     ?: save(vehicle.copy(id = VehicleId(NEW))).also { known += vehicle.copy(id = it) }
+            if (entry.kind == EntryKind.Income) markWork(id, known)
             val imported = entry.copy(id = EntryId(NEW), vehicle = id)
             if (existing.add(fingerprint(imported))) {
                 save(imported)
@@ -138,6 +141,13 @@ public class GarageStore(
             }
             preferences.set(SELECTED, 0L)
         }
+
+    private suspend fun markWork(id: VehicleId, known: MutableList<Vehicle>) {
+        val index = known.indexOfFirst { it.id == id }
+        val vehicle = known.getOrNull(index)?.takeUnless { it.work } ?: return
+        known[index] = vehicle.copy(work = true)
+        save(known[index])
+    }
 
     private fun fingerprint(entry: Entry) =
         listOf(entry.vehicle.value, entry.day.epochDay, entry.kind, entry.odometer, entry.cents, entry.volume)
@@ -257,7 +267,8 @@ public class GarageStore(
         fuel: String,
         currency: String,
         archived: Long,
-    ) = Vehicle(VehicleId(id), name, make, model, year?.toInt(), plate, Fuel.of(fuel), currency, archived != 0L)
+        work: Long,
+    ) = Vehicle(VehicleId(id), name, make, model, year?.toInt(), plate, Fuel.of(fuel), currency, archived != 0L, work != 0L)
 
     private fun entry(
         id: Long,

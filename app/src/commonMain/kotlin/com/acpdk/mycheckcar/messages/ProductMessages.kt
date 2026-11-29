@@ -4,6 +4,7 @@ import com.acpdk.mycheckcar.car.AlertKind
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.ServiceType
 
 @Suppress("TooManyFunctions")
@@ -63,6 +64,13 @@ internal interface ProductMessages {
     val entryAmountInvalid: String
     val entryFullTank: String
     val entryCharge: String
+    val entryIncome: String
+    val entryIncomeType: String
+    val vehicleWork: String
+    val vehicleWorkHint: String
+    val statsWork: String
+    val statsIncome: String
+    val statsBalance: String
     val entryEnergyFuel: String
     val entryEnergyElectric: String
     val entryFullCharge: String
@@ -202,6 +210,8 @@ internal interface ProductMessages {
     fun service(type: ServiceType): String
 
     fun expense(type: ExpenseType): String
+
+    fun income(type: IncomeType): String
 
     fun entryOdometerLast(km: String): String
 

@@ -24,6 +24,7 @@ internal data class VehicleForm(
     val fuel: Fuel = Fuel.Petrol,
     val currency: String = DEFAULT_CURRENCY,
     val archived: Boolean = false,
+    val work: Boolean = false,
     val loading: Boolean = false,
     val problems: Set<VehicleProblem> = emptySet(),
     val saving: Boolean = false,
@@ -56,6 +57,7 @@ internal class VehicleModel(private val store: GarageStore, id: VehicleId?) : Vi
                             vehicle.fuel,
                             vehicle.currency,
                             vehicle.archived,
+                            vehicle.work,
                         )
                     }
             }
@@ -90,6 +92,7 @@ internal class VehicleModel(private val store: GarageStore, id: VehicleId?) : Vi
                     form.fuel,
                     form.currency,
                     form.archived,
+                    form.work,
                 )
             val id = store.save(vehicle)
             if (form.id == null) store.select(id)

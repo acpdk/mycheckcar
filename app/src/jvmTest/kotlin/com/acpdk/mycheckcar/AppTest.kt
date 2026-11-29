@@ -238,6 +238,27 @@ class AppTest {
             waitForText("Charged to full")
         }
 
+    @Test
+    fun aWorkVehicleLogsIncomeAndShowsTheBalance() =
+        runComposeUiTest {
+            val graph = testGraph()
+            val taxi = Vehicle(VehicleId(0), "Taxi", "Toyota", "Corolla", 2022, "", Fuel.Hybrid, "EUR", false, work = true)
+            runBlocking { graph.store.save(taxi) }
+            setContent { Resumed { App(graph) } }
+            waitForText("No entries yet")
+            onNodeWithText("Add").performClick()
+            waitForText("Income")
+            onNodeWithText("Income").performClick()
+            waitForText("Rides")
+            onAllNodes(hasSetTextAction())[2].performTextInput("120")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitForText("+120.00 €")
+            onNodeWithContentDescription("Menu").performClick()
+            waitForText("Statistics")
+            onNodeWithText("Statistics").performClick()
+            waitForText("Balance")
+        }
+
     private companion object {
         const val TIMEOUT = 15_000L
         const val POLL = 50L

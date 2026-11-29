@@ -21,6 +21,7 @@ public enum class EntryKind(public val id: String) {
     Refuel("refuel"),
     Service("service"),
     Expense("expense"),
+    Income("income"),
     ;
 
     public companion object {
@@ -68,5 +69,18 @@ public enum class ExpenseType(public val id: String) {
 
     public companion object {
         public fun of(id: String?): ExpenseType? = entries.firstOrNull { it.id == id }
+    }
+}
+
+public enum class IncomeType(public val id: String) {
+    Rides("rides"),
+    Tips("tips"),
+    Delivery("delivery"),
+    Mileage("mileage"),
+    Other("other"),
+    ;
+
+    public companion object {
+        public fun of(id: String?): IncomeType? = entries.firstOrNull { it.id == id }
     }
 }

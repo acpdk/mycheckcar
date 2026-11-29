@@ -4,6 +4,7 @@ import com.acpdk.mycheckcar.car.AlertKind
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.ServiceType
 
 @Suppress("TooManyFunctions")
@@ -63,6 +64,13 @@ internal object ProductEn : ProductMessages {
     override val entryAmountInvalid = "Enter the amount, for example 45.30."
     override val entryFullTank = "Full tank"
     override val entryCharge = "Charge"
+    override val entryIncome = "Income"
+    override val entryIncomeType = "Type"
+    override val vehicleWork = "I use it for work"
+    override val vehicleWorkHint = "Taxi, ride-hailing or deliveries: log your income and see the balance."
+    override val statsWork = "Work"
+    override val statsIncome = "Income"
+    override val statsBalance = "Balance"
     override val entryEnergyFuel = "Fuel"
     override val entryEnergyElectric = "Electricity"
     override val entryFullCharge = "Charged to full"
@@ -240,6 +248,7 @@ internal object ProductEn : ProductMessages {
             EntryKind.Refuel -> "Fuel"
             EntryKind.Service -> "Servicing"
             EntryKind.Expense -> "Other costs"
+            EntryKind.Income -> "Income"
         }
 
     @Suppress("CyclomaticComplexMethod")
@@ -320,4 +329,14 @@ internal object ProductEn : ProductMessages {
     override fun dataImported(count: Int) = if (count == 1) "1 entry imported" else "$count entries imported"
 
     override fun dataImportLine(line: Int) = "That file is not a MyCheckCar CSV (line $line)."
+
+    override fun income(type: IncomeType) =
+        when (type) {
+            IncomeType.Rides -> "Rides"
+            IncomeType.Tips -> "Tips"
+            IncomeType.Delivery -> "Deliveries"
+            IncomeType.Mileage -> "Mileage paid back"
+            IncomeType.Other -> "Other income"
+        }
+
 }

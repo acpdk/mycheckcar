@@ -21,6 +21,7 @@ public data class Vehicle(
     val fuel: Fuel,
     val currency: String,
     val archived: Boolean,
+    val work: Boolean = false,
 )
 
 public data class Entry(
@@ -40,6 +41,8 @@ public data class Entry(
     val service: ServiceType? get() = if (kind == EntryKind.Service) ServiceType.of(category) else null
 
     val expense: ExpenseType? get() = if (kind == EntryKind.Expense) ExpenseType.of(category) else null
+
+    val income: IncomeType? get() = if (kind == EntryKind.Income) IncomeType.of(category) else null
 }
 
 public data class Reminder(
