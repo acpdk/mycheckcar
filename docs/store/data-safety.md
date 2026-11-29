@@ -2,6 +2,16 @@
 
 Answers for the boilerplate as shipped. Review them when a feature adds data: anything your product sends to the backend is collected data.
 
+## MyCheckCar
+
+**Does your app collect or share any of the required user data types?** Yes, only when the user turns on "Share anonymous data".
+**Is all of the user data collected by your app encrypted in transit?** Yes (HTTPS only).
+**Do you provide a way for users to request that their data is deleted?** The reports carry no identifier, so they cannot be tied to a user; the server deletes them after 24 months.
+
+| Data type | Collected | Shared | Optional | Purposes |
+|---|---|---|---|---|
+| App info and performance → Other app performance data (vehicle consumption, service and yearly costs, make, model, year, fuel, country, currency) | Yes | No | Yes | Analytics (anonymous community statistics shown back in the app) |
+
 ## Standalone app (no `:backend`)
 
 No data collected, no data shared. The app has no network permission.

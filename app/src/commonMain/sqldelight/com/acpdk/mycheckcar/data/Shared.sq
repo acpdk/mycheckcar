@@ -1,0 +1,22 @@
+CREATE TABLE shared_report (
+    key TEXT NOT NULL PRIMARY KEY,
+    id TEXT NOT NULL,
+    payload TEXT NOT NULL,
+    sent INTEGER NOT NULL DEFAULT 0,
+    sent_month INTEGER
+);
+
+all:
+SELECT key, id, payload, sent, sent_month FROM shared_report;
+
+pending:
+SELECT key, id, payload FROM shared_report WHERE sent = 0 ORDER BY key LIMIT ?;
+
+insert:
+INSERT INTO shared_report(key, id, payload, sent) VALUES (?, ?, ?, 0);
+
+change:
+UPDATE shared_report SET payload = ?, sent = 0 WHERE key = ?;
+
+markSent:
+UPDATE shared_report SET sent = 1, sent_month = ? WHERE key = ?;

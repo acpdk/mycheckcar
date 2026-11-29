@@ -94,6 +94,23 @@ internal object ProductEs : ProductMessages {
         "Una semana antes de la fecha y el mismo día, a las 9:00." +
             " Los recordatorios por kilómetros aparecen en el registro al anotar el cuentakilómetros."
     override val notifyBlocked = "Las notificaciones de MyCheckCar están bloqueadas. Actívalas en los ajustes del sistema."
+    override val communityTitle = "Comunidad"
+    override val communityShare = "Compartir datos anónimos"
+    override val communityHint =
+        "Compara tu coche con otros iguales. Desactivado por defecto;" +
+            " nunca la matrícula, las notas ni fechas exactas."
+    override val communityConfirmTitle = "¿Compartir datos anónimos?"
+    override val communityConfirmText =
+        "MyCheckCar enviará, sin cuenta ni identificadores, la marca, el modelo, el año y el combustible de tus vehículos," +
+            " el consumo de cada mes, los precios e intervalos de mantenimiento y el gasto de cada año," +
+            " junto a tu país y tu moneda." +
+            " A cambio verás cómo está tu coche frente a otros. Puedes desactivarlo cuando quieras."
+    override val communityConfirm = "Compartir"
+    override val statsCommunity = "Conductores como tú"
+    override val statsCommunityConsumption = "Consumo habitual"
+    override val statsCommunityCost = "Coste por km habitual"
+    override val statsCommunityFuel = "Precio del combustible"
+    override val statsCommunityEmpty = "Aún no hay suficientes datos de coches como el tuyo."
 
     override val statsEmptyTitle = "Aún no hay datos"
     override val statsEmptyText = "Cuando apuntes repostajes y gastos verás aquí tu consumo y lo que te cuesta cada kilómetro."
@@ -210,4 +227,8 @@ internal object ProductEs : ProductMessages {
             AlertKind.WeekBefore -> "$vehicle · vence en una semana"
             AlertKind.OnTheDay -> "$vehicle · vence hoy"
         }
+
+    override fun communityRange(low: String, high: String) = "La mayoría entre $low y $high"
+
+    override fun communityReports(count: Long) = if (count == 1L) "1 informe" else "$count informes"
 }

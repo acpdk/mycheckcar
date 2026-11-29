@@ -2,7 +2,11 @@ package com.acpdk.mycheckcar
 
 import app.cash.sqldelight.db.SqlDriver
 import com.acpdk.mycheckcar.backup.BackupFeature
+import androidx.compose.ui.text.intl.Locale
 import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.community.Community
+import com.acpdk.mycheckcar.community.CommunityApi
+import com.acpdk.mycheckcar.community.CommunityFeature
 import com.acpdk.mycheckcar.garage.GarageFeature
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.log.LogFeature
@@ -25,21 +29,28 @@ public class AppGraph(
     public val info: AppInfo,
     sharing: Sharing,
     notifier: Notifier,
+    communityApi: CommunityApi?,
     today: () -> Long,
 ) {
     public val links: Links = Links()
     private val brand = ProductConfig.brand
+    private val database = AppDatabase(driver)
     public val store: GarageStore =
-        GarageStore(AppDatabase(driver), preferences, Dispatchers.IO, { Clock.System.now().toEpochMilliseconds() }) { Day(today()) }
+        GarageStore(database, preferences, Dispatchers.IO, { Clock.System.now().toEpochMilliseconds() }) { Day(today()) }
+    public val community: Community? =
+        communityApi?.let { api ->
+            Community(database, store, preferences, api, Dispatchers.IO) { Locale.current.region.takeIf { it.length == 2 } }
+        }
 
     public val product: Product =
         Product(
             brand,
             listOf(
                 LogFeature(store),
-                StatsFeature(store),
+                StatsFeature(store, community),
                 RemindersFeature(store, preferences, notifier),
                 GarageFeature(store),
+            ) + listOfNotNull(community?.let { CommunityFeature(it, store) }) + listOf(
                 SupportFeature(),
                 BackupFeature(store, sharing),
             ),

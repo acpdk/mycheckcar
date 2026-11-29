@@ -2,6 +2,7 @@ package com.acpdk.mycheckcar
 
 import app.cash.sqldelight.db.SqlDriver
 import app.cash.sqldelight.driver.jdbc.sqlite.JdbcSqliteDriver
+import com.acpdk.mycheckcar.community.CommunityApi
 import com.acpdk.mycheckcar.reminders.Notice
 import com.acpdk.mycheckcar.reminders.Notifier
 import dev.acpdk.core.AppInfo
@@ -41,4 +42,6 @@ fun testGraph(
     driver: SqlDriver = memoryDriver(),
     sharing: Sharing = SharedFiles(),
     notifier: Notifier = ScheduledNotices(),
-): AppGraph = AppGraph(driver, memoryPreferences(), AppInfo("com.acpdk.mycheckcar", "0.1.0", "Test"), sharing, notifier) { TODAY }
+    community: CommunityApi? = null,
+): AppGraph =
+    AppGraph(driver, memoryPreferences(), AppInfo("com.acpdk.mycheckcar", "0.1.0", "Test"), sharing, notifier, community) { TODAY }
