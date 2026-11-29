@@ -76,3 +76,7 @@ On Linux the iOS sources compile to klibs (`kotlin.native.enableKlibsCrossCompil
 - Opt-in anonymous sharing with `mycheckcar-server`: real-world consumption and cost per km for the same model, typical service intervals and prices, with k-anonymity and no identifiers.
 - Local notifications for reminders, CSV import, custom categories, miles and gallons.
 - Final legal URLs in `product.properties` and the Patreon URL in `support/Supporters.kt`.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The DK kit in `dk/` and the dependencies listed in About keep their own licences.
