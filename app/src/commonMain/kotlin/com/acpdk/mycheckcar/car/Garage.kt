@@ -22,6 +22,7 @@ public data class Vehicle(
     val currency: String,
     val archived: Boolean,
     val work: Boolean = false,
+    val units: Units = Units.Metric,
 )
 
 public data class Entry(

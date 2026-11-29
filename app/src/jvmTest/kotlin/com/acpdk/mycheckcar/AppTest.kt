@@ -7,6 +7,7 @@ import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.community.FakeServer
 import com.acpdk.mycheckcar.log.QuickAdd
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.Regions
 import com.acpdk.mycheckcar.car.Reminder
 import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.car.ServiceType
@@ -20,6 +21,7 @@ import androidx.compose.ui.test.isOff
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -283,6 +285,37 @@ class AppTest {
             waitForText("2027-09-14")
             waitForText("75400")
             waitForText("15000")
+        }
+
+    @Test
+    fun anAmericanCarLogsGallonsAndMilesAndReadsMpg() =
+        runComposeUiTest {
+            val graph = testGraph()
+            val units = Regions.units("US")
+            runBlocking {
+                val civic = Vehicle(VehicleId(0), "Civic", "Honda", "Civic", 2020, "", Fuel.Petrol, "USD", false, units = units)
+                val car = graph.store.save(civic)
+                graph.store.save(Entry(EntryId(0), car, EntryKind.Refuel, Day(TODAY - 10), 16_093, 4_000, null, "", 37_854, true, false))
+            }
+            setContent { Resumed { App(graph) } }
+            waitForText("10,000 mi", substring = true)
+            onNodeWithText("Add").performClick()
+            waitFor { onAllNodesWithText("Fill-up").fetchSemanticsNodes().size == 2 }
+            onAllNodesWithText("Fill-up").onLast().performClick()
+            waitForText("Gallons")
+            val fields = onAllNodes(hasSetTextAction())
+            fields[1].performTextInput("10300")
+            fields[2].performTextInput("10")
+            fields[3].performTextInput("42")
+            onNodeWithText("Save").performScrollTo().performClick()
+            waitFor { runBlocking { graph.store.allEntries.first() }.size == 2 }
+            val saved = runBlocking { graph.store.allEntries.first() }.maxBy { it.odometer ?: 0 }
+            assertEquals(16_576L, saved.odometer)
+            assertEquals(37_854L, saved.volume)
+            onNodeWithContentDescription("Menu").performClick()
+            waitForText("Statistics")
+            onNodeWithText("Statistics").performClick()
+            waitForText("30.0 mpg")
         }
 
     private companion object {

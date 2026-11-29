@@ -3,6 +3,7 @@ package com.acpdk.mycheckcar.reminders
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.acpdk.mycheckcar.car.Day
+import com.acpdk.mycheckcar.car.DistanceUnit
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Interval
 import com.acpdk.mycheckcar.car.Numbers
@@ -11,6 +12,7 @@ import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.Stats
 import com.acpdk.mycheckcar.car.Templates
+import com.acpdk.mycheckcar.car.Units
 import com.acpdk.mycheckcar.car.VehicleId
 import com.acpdk.mycheckcar.garage.GarageStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.roundToLong
 
 internal enum class ReminderProblem { Title, Date, Odometer, EveryMonths, EveryKm, Due }
 
@@ -28,6 +31,7 @@ internal data class ReminderForm(
     val title: String = "",
     val service: ServiceType? = null,
     val expense: ExpenseType? = null,
+    val units: Units = Units.Metric,
     val autoTitle: String = "",
     val dueDate: String = "",
     val dueOdometer: String = "",
@@ -50,17 +54,20 @@ internal class ReminderModel(
         viewModelScope.launch {
             val existing = id?.let { store.reminder(it).first() }
             val vehicle = existing?.vehicle ?: store.current.first()?.id
+            val units = vehicle?.let { store.vehicle(it).first()?.units } ?: Units.Metric
+            fun shown(km: Long?) = km?.let { units.distance(it).roundToLong().toString() }.orEmpty()
             current.value =
                 ReminderForm(
                     id = existing?.id,
                     vehicle = vehicle,
+                    units = units,
                     title = existing?.title.orEmpty(),
                     service = existing?.service,
                     expense = existing?.expense,
                     dueDate = existing?.dueDay?.iso().orEmpty(),
-                    dueOdometer = existing?.dueOdometer?.toString().orEmpty(),
+                    dueOdometer = shown(existing?.dueOdometer),
                     everyMonths = existing?.everyMonths?.toString().orEmpty(),
-                    everyKm = existing?.everyKm?.toString().orEmpty(),
+                    everyKm = shown(existing?.everyKm),
                     loading = false,
                 )
         }
@@ -83,9 +90,9 @@ internal class ReminderModel(
                     title = if (it.title.isBlank() || it.title == it.autoTitle) title else it.title,
                     autoTitle = title,
                     everyMonths = it.everyMonths.ifBlank { interval.months?.toString().orEmpty() },
-                    everyKm = it.everyKm.ifBlank { interval.km?.toString().orEmpty() },
+                    everyKm = it.everyKm.ifBlank { interval.km?.let { km -> round(it.units, km).toString() }.orEmpty() },
                     dueDate = it.dueDate.ifBlank { interval.months?.let { months -> from.plusMonths(months).iso() }.orEmpty() },
-                    dueOdometer = it.dueOdometer.ifBlank { interval.km?.let { km -> odometer?.plus(km)?.toString() }.orEmpty() },
+                    dueOdometer = it.dueOdometer.ifBlank { next(it.units, odometer, interval.km) },
                 )
             }
         }
@@ -96,9 +103,9 @@ internal class ReminderModel(
         val vehicle = form.vehicle
         if (form.loading || form.saving || vehicle == null) return
         val day = optional(form.dueDate) { Day.parse(it) }
-        val odometer = optional(form.dueOdometer, Numbers::whole)
+        val odometer = optional(form.dueOdometer) { text -> distance(form.units, text) }
         val months = optional(form.everyMonths) { text -> text.trim().toIntOrNull()?.takeIf { it in 1..MAX_MONTHS } }
-        val km = optional(form.everyKm) { text -> Numbers.whole(text)?.takeIf { it > 0 } }
+        val km = optional(form.everyKm) { text -> distance(form.units, text)?.takeIf { it > 0 } }
         val problems =
             buildSet {
                 if (form.title.isBlank()) add(ReminderProblem.Title)
@@ -140,6 +147,16 @@ internal class ReminderModel(
         }
     }
 
+    private fun distance(units: Units, text: String): Long? = Numbers.whole(text)?.let { units.toKm(it.toDouble()) }
+
+    private fun next(units: Units, odometer: Long?, every: Long?): String =
+        if (odometer == null || every == null) "" else (units.distance(odometer).roundToLong() + round(units, every)).toString()
+
+    private fun round(units: Units, km: Long): Long {
+        val shown = units.distance(km).roundToLong()
+        return if (units.distance == DistanceUnit.Km) shown else ((shown + STEP / 2) / STEP * STEP)
+    }
+
     private fun <T : Any> optional(text: String, parse: (String) -> T?): Any? =
         if (text.isBlank()) null else parse(text) ?: Invalid
 
@@ -147,5 +164,6 @@ internal class ReminderModel(
 
     private companion object {
         const val MAX_MONTHS = 240
+        const val STEP = 500L
     }
 }

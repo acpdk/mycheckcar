@@ -80,8 +80,8 @@ internal fun StatsScreen(model: StatsModel, navigator: Navigator) {
 
 @Composable
 private fun StatsBody(state: StatsState, m: ProductMessages, model: StatsModel) {
-    val f = Formats(m)
     val vehicle = state.current ?: return
+    val f = Formats(m, vehicle.units)
     val summary = state.summary
     Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), Alignment.TopCenter) {
         Column(

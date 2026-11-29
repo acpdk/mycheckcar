@@ -12,6 +12,7 @@ import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.Numbers
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.Stats
+import com.acpdk.mycheckcar.car.Units
 import com.acpdk.mycheckcar.car.VehicleId
 import com.acpdk.mycheckcar.garage.GarageStore
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.math.roundToLong
 
 internal enum class EntryProblem { Date, Odometer, Amount, Volume }
 
@@ -27,6 +29,7 @@ internal data class EntryForm(
     val id: EntryId?,
     val vehicle: VehicleId?,
     val fuel: Fuel = Fuel.Petrol,
+    val units: Units = Units.Metric,
     val electric: Boolean = false,
     val currency: String = "EUR",
     val kind: EntryKind = EntryKind.Refuel,
@@ -62,24 +65,27 @@ internal class EntryModel(
             val existing = id?.let { store.entry(it).first() }
             val vehicle = existing?.let { store.vehicle(it.vehicle).first() } ?: store.current.first()
             val history = vehicle?.let { store.entriesOf(it.id).first() }.orEmpty().filter { it.id != existing?.id }
+            val units = vehicle?.units ?: Units.Metric
+            val charged =
+                when (vehicle?.fuel) {
+                    Fuel.Electric -> true
+                    Fuel.PlugInHybrid -> existing?.electric ?: electric
+                    else -> false
+                }
             current.value =
                 EntryForm(
                     id = existing?.id,
                     vehicle = vehicle?.id,
                     fuel = vehicle?.fuel ?: Fuel.Petrol,
-                    electric =
-                        when (vehicle?.fuel) {
-                            Fuel.Electric -> true
-                            Fuel.PlugInHybrid -> existing?.electric ?: electric
-                            else -> false
-                        },
+                    units = units,
+                    electric = charged,
                     currency = vehicle?.currency ?: "EUR",
                     kind = existing?.kind ?: kind,
                     date = (existing?.day ?: store.today()).iso(),
-                    odometer = existing?.odometer?.toString().orEmpty(),
+                    odometer = existing?.odometer?.let { units.distance(it).roundToLong().toString() }.orEmpty(),
                     lastOdometer = Stats.odometer(history),
                     amount = existing?.let { input(it.cents, 2) }.orEmpty(),
-                    volume = existing?.volume?.let { input(it, VOLUME_PLACES) }.orEmpty(),
+                    volume = existing?.volume?.let { input((units.volume(it, charged) * THOUSAND).roundToLong(), VOLUME_PLACES) }.orEmpty(),
                     fullTank = existing?.fullTank ?: true,
                     missedPrevious = existing?.missedPrevious ?: false,
                     service = existing?.service ?: ServiceType.OilChange,
@@ -108,9 +114,10 @@ internal class EntryModel(
         val vehicle = form.vehicle
         if (form.loading || form.saving || vehicle == null) return
         val day = Day.parse(form.date)
-        val odometer = form.odometer.takeIf { it.isNotBlank() }?.let(Numbers::whole)
+        val odometer = form.odometer.takeIf { it.isNotBlank() }?.let(Numbers::whole)?.let { form.units.toKm(it.toDouble()) }
         val cents = Numbers.parse(form.amount, 2)
-        val volume = if (form.kind == EntryKind.Refuel) Numbers.parse(form.volume, VOLUME_PLACES) else null
+        val typed = if (form.kind == EntryKind.Refuel) Numbers.parse(form.volume, VOLUME_PLACES) else null
+        val volume = typed?.let { form.units.toStored(it, form.electric) }
         val problems = problems(form, day, odometer, cents, volume)
         if (problems.isNotEmpty() || day == null || cents == null) {
             current.update { it.copy(problems = problems) }
@@ -164,5 +171,6 @@ internal class EntryModel(
 
     private companion object {
         const val VOLUME_PLACES = 3
+        const val THOUSAND = 1_000.0
     }
 }

@@ -9,23 +9,28 @@ CREATE TABLE vehicle (
     currency TEXT NOT NULL,
     archived INTEGER NOT NULL DEFAULT 0,
     work INTEGER NOT NULL DEFAULT 0,
+    distance_unit TEXT NOT NULL DEFAULT 'km',
+    volume_unit TEXT NOT NULL DEFAULT 'l',
+    economy TEXT NOT NULL DEFAULT 'l100',
     created_at INTEGER NOT NULL
 );
 
 all:
-SELECT id, name, make, model, year, plate, fuel, currency, archived, work FROM vehicle ORDER BY archived, created_at, id;
+SELECT id, name, make, model, year, plate, fuel, currency, archived, work, distance_unit, volume_unit, economy FROM vehicle ORDER BY archived, created_at, id;
 
 byId:
-SELECT id, name, make, model, year, plate, fuel, currency, archived, work FROM vehicle WHERE id = ?;
+SELECT id, name, make, model, year, plate, fuel, currency, archived, work, distance_unit, volume_unit, economy FROM vehicle WHERE id = ?;
 
 insert:
-INSERT INTO vehicle(name, make, model, year, plate, fuel, currency, work, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?);
+INSERT INTO vehicle(name, make, model, year, plate, fuel, currency, work, distance_unit, volume_unit, economy, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);
 
 lastId:
 SELECT last_insert_rowid();
 
 update:
-UPDATE vehicle SET name = ?, make = ?, model = ?, year = ?, plate = ?, fuel = ?, currency = ?, archived = ?, work = ? WHERE id = ?;
+UPDATE vehicle SET name = ?, make = ?, model = ?, year = ?, plate = ?, fuel = ?, currency = ?, archived = ?, work = ?,
+    distance_unit = ?, volume_unit = ?, economy = ? WHERE id = ?;
 
 delete:
 DELETE FROM vehicle WHERE id = ?;

@@ -8,7 +8,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.input.KeyboardType
+import com.acpdk.mycheckcar.car.DistanceUnit
+import com.acpdk.mycheckcar.car.Economy
 import com.acpdk.mycheckcar.car.Fuel
+import com.acpdk.mycheckcar.car.VolumeUnit
 import com.acpdk.mycheckcar.messages.productMessages
 import dev.acpdk.core.navigation.Navigator
 import dev.acpdk.kit.ConfirmSheet
@@ -59,6 +62,24 @@ internal fun VehicleScreen(model: VehicleModel, navigator: Navigator) {
                     Fuel.entries.map { it to m.fuel(it) },
                     form.fuel,
                     { value -> model.edit { it.copy(fuel = value) } },
+                )
+                selectRow(
+                    m.vehicleDistance,
+                    DistanceUnit.entries.map { it to m.distanceUnit(it) },
+                    form.units.distance,
+                    { value -> model.edit { it.copy(units = it.units.copy(distance = value)) } },
+                )
+                selectRow(
+                    m.vehicleVolume,
+                    VolumeUnit.entries.map { it to m.volumeUnit(it) },
+                    form.units.volume,
+                    { value -> model.edit { it.copy(units = it.units.copy(volume = value)) } },
+                )
+                selectRow(
+                    m.vehicleEconomy,
+                    Economy.entries.map { it to m.economy(it) },
+                    form.units.economy,
+                    { value -> model.edit { it.copy(units = it.units.copy(economy = value)) } },
                 )
                 selectRow(
                     m.vehicleCurrency,

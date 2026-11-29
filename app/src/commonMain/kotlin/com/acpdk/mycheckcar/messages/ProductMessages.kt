@@ -1,11 +1,14 @@
 package com.acpdk.mycheckcar.messages
 
 import com.acpdk.mycheckcar.car.AlertKind
+import com.acpdk.mycheckcar.car.DistanceUnit
+import com.acpdk.mycheckcar.car.Economy
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
 import com.acpdk.mycheckcar.car.IncomeType
 import com.acpdk.mycheckcar.car.ServiceType
+import com.acpdk.mycheckcar.car.VolumeUnit
 
 @Suppress("TooManyFunctions")
 internal interface ProductMessages {
@@ -64,6 +67,9 @@ internal interface ProductMessages {
     val entryAmountInvalid: String
     val entryFullTank: String
     val entryCharge: String
+    val vehicleDistance: String
+    val vehicleVolume: String
+    val vehicleEconomy: String
     val categories: String
     val categoriesHint: String
     val categoriesEmpty: String
@@ -106,9 +112,7 @@ internal interface ProductMessages {
     val reminderTitleMissing: String
     val reminderDueMissing: String
     val reminderDate: String
-    val reminderOdometer: String
     val reminderEveryMonths: String
-    val reminderEveryKm: String
     val reminderRepeatHint: String
     val reminderNumberInvalid: String
     val remindersEmptyTitle: String
@@ -219,6 +223,16 @@ internal interface ProductMessages {
     fun service(type: ServiceType): String
 
     fun expense(type: ExpenseType): String
+
+    fun reminderOdometer(unit: String): String
+
+    fun reminderEveryDistance(unit: String): String
+
+    fun distanceUnit(unit: DistanceUnit): String
+
+    fun volumeUnit(unit: VolumeUnit): String
+
+    fun economy(economy: Economy): String
 
     fun income(type: IncomeType): String
 

@@ -65,7 +65,7 @@ internal fun ReminderScreen(model: ReminderModel, navigator: Navigator) {
                 error = if (ReminderProblem.Date in form.problems) m.entryDateInvalid else null,
             )
             Field(
-                m.reminderOdometer,
+                m.reminderOdometer(form.units.distance.label),
                 form.dueOdometer,
                 { value -> model.edit { it.copy(dueOdometer = value) } },
                 error = if (ReminderProblem.Odometer in form.problems) m.entryOdometerInvalid else null,
@@ -80,7 +80,7 @@ internal fun ReminderScreen(model: ReminderModel, navigator: Navigator) {
                 keyboardOptions = number,
             )
             Field(
-                m.reminderEveryKm,
+                m.reminderEveryDistance(form.units.distance.label),
                 form.everyKm,
                 { value -> model.edit { it.copy(everyKm = value) } },
                 error = if (ReminderProblem.EveryKm in form.problems) m.reminderNumberInvalid else null,

@@ -15,6 +15,7 @@ import com.acpdk.mycheckcar.car.DueReminder
 import com.acpdk.mycheckcar.car.Urgency
 import com.acpdk.mycheckcar.garage.VehicleRoute
 import com.acpdk.mycheckcar.messages.ProductMessages
+import com.acpdk.mycheckcar.car.Units
 import com.acpdk.mycheckcar.messages.productMessages
 import com.acpdk.mycheckcar.ui.Formats
 import com.acpdk.mycheckcar.ui.VehiclePicker
@@ -37,9 +38,9 @@ import dev.acpdk.kit.Tone
 @Composable
 internal fun RemindersScreen(model: RemindersModel, navigator: Navigator) {
     val m = productMessages()
-    val f = Formats(m)
     val state by model.state.collectAsState()
     val ready = (state as? Load.Ready)?.value
+    val f = Formats(m, ready?.current?.units ?: Units.Metric)
     val primary = if (ready?.current != null) PrimaryAction(m.reminderNew, DkIcons.Plus) { navigator.open(ReminderRoute()) } else null
     ViewFrame(RemindersRoute, primary = primary) {
         when (val load = state) {
