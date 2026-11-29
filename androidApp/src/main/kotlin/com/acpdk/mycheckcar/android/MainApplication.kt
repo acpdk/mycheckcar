@@ -10,7 +10,7 @@ import java.lang.ref.WeakReference
 class MainApplication : Application() {
     private var foreground = WeakReference<Activity>(null)
 
-    val graph: AppGraph by lazy { androidGraph(this) { foreground.get() } }
+    val graph: AppGraph by lazy { androidGraph(this, { foreground.get() }, AndroidNotifier(this) { foreground.get() }) }
 
     override fun onCreate() {
         super.onCreate()

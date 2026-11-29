@@ -34,3 +34,6 @@ DELETE FROM reminder WHERE id = ?;
 
 deleteForVehicle:
 DELETE FROM reminder WHERE vehicle_id = ?;
+
+all:
+SELECT id, vehicle_id, title, service, due_day, due_odometer, every_months, every_km FROM reminder ORDER BY due_day;

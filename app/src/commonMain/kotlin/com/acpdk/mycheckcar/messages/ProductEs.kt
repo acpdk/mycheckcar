@@ -1,5 +1,6 @@
 package com.acpdk.mycheckcar.messages
 
+import com.acpdk.mycheckcar.car.AlertKind
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
@@ -87,6 +88,12 @@ internal object ProductEs : ProductMessages {
     override val reminderNumberInvalid = "Escribe un número entero."
     override val remindersEmptyTitle = "Sin recordatorios"
     override val remindersEmptyText = "Añade la ITV, el seguro o el cambio de aceite y te avisaremos aquí."
+    override val notifyTitle = "Avisos"
+    override val notifyReminders = "Avisar de los recordatorios"
+    override val notifyHint =
+        "Una semana antes de la fecha y el mismo día, a las 9:00." +
+            " Los recordatorios por kilómetros aparecen en el registro al anotar el cuentakilómetros."
+    override val notifyBlocked = "Las notificaciones de MyCheckCar están bloqueadas. Actívalas en los ajustes del sistema."
 
     override val statsEmptyTitle = "Aún no hay datos"
     override val statsEmptyText = "Cuando apuntes repostajes y gastos verás aquí tu consumo y lo que te cuesta cada kilómetro."
@@ -197,4 +204,10 @@ internal object ProductEs : ProductMessages {
     override fun statsEntries(count: Int) = if (count == 1) "1 registro" else "$count registros"
 
     override fun tier(tier: Int) = "Nivel $tier"
+
+    override fun alert(kind: AlertKind, vehicle: String) =
+        when (kind) {
+            AlertKind.WeekBefore -> "$vehicle · vence en una semana"
+            AlertKind.OnTheDay -> "$vehicle · vence hoy"
+        }
 }

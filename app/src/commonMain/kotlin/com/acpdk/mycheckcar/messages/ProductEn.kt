@@ -1,5 +1,6 @@
 package com.acpdk.mycheckcar.messages
 
+import com.acpdk.mycheckcar.car.AlertKind
 import com.acpdk.mycheckcar.car.EntryKind
 import com.acpdk.mycheckcar.car.ExpenseType
 import com.acpdk.mycheckcar.car.Fuel
@@ -87,6 +88,12 @@ internal object ProductEn : ProductMessages {
     override val reminderNumberInvalid = "Enter a whole number."
     override val remindersEmptyTitle = "No reminders"
     override val remindersEmptyText = "Add the inspection, the insurance or the oil change and they show up here when due."
+    override val notifyTitle = "Notifications"
+    override val notifyReminders = "Reminder notifications"
+    override val notifyHint =
+        "A week before the date and on the day, at 9:00." +
+            " Distance reminders show in the log when you record the odometer."
+    override val notifyBlocked = "Notifications are blocked for MyCheckCar. Allow them in the system settings."
 
     override val statsEmptyTitle = "No data yet"
     override val statsEmptyText = "Once you log fill-ups and costs, your fuel use and cost per kilometre show up here."
@@ -197,4 +204,10 @@ internal object ProductEn : ProductMessages {
     override fun statsEntries(count: Int) = if (count == 1) "1 entry" else "$count entries"
 
     override fun tier(tier: Int) = "Tier $tier"
+
+    override fun alert(kind: AlertKind, vehicle: String) =
+        when (kind) {
+            AlertKind.WeekBefore -> "$vehicle · due in a week"
+            AlertKind.OnTheDay -> "$vehicle · due today"
+        }
 }
