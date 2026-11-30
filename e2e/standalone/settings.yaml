@@ -7,9 +7,6 @@ appId: com.acpdk.mycheckcar
 - tapOn: "Same as the device"
 - tapOn: "Español"
 - assertVisible: "Apariencia"
-- tapOn: "Mecenas"
-- assertVisible: "Gratis, sin trampa"
-- tapOn: "Atrás"
 - scrollUntilVisible:
     element: "Acerca de"
 - tapOn: "Acerca de"

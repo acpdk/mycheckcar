@@ -1,6 +1,6 @@
 # MyCheckCar
 
-Free vehicle expense tracker for Android and iOS: fill-ups, services and every other cost of your cars, with consumption, cost per kilometre and maintenance reminders. No ads, no accounts, no subscriptions and no paid tier. It is funded by its supporters on Patreon, like OBDNex.
+Free vehicle expense tracker for Android and iOS: fill-ups, services and every other cost of your cars, with consumption, cost per kilometre and maintenance reminders. No ads, no accounts, no subscriptions and no paid tier.
 
 Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin Multiplatform, Compose Multiplatform and the DK design system) in its standalone form, with no accounts and no third-party SDKs. The only network use is the opt-in anonymous sharing with [`mycheckcar-server`](https://github.com/acpdk/mycheckcar-server).
 
@@ -12,7 +12,7 @@ Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin M
 - **Reminders.** By date, by odometer or both, optionally repeating every N months or km. Saving a service of the same type reschedules the reminder from that service. Reminders due within 30 days or 1,000 km show on the log. Optional notifications (Settings) arrive a week before a dated reminder and on the day, at 9:00, and open the reminders; they are rescheduled after a reboot or a time change.
 - **Your data.** Everything stays on the phone: the Android cloud backup and device transfer are off. Export every vehicle and entry to CSV (UTF-8, safe against spreadsheet formulas) and import it back on another phone; repeated entries are skipped. "Delete all data" wipes vehicles, entries, reminders, settings and reports waiting to be sent, after a confirmation.
 - **Drivers like you.** Same model as OBDNex. Opt-in in Settings, off by default, after a consent page that says what is sent and what never is; the consent version is stored and a change in what is sent asks again. "Shared data" shows what is sent, why, the legal basis, the contact, how long it is kept (24 months), the reports waiting and the last batch exactly as sent. Turning sharing off deletes what is waiting. The app sends anonymous reports (monthly consumption between full tanks, service prices, intervals between services of the same type, yearly cost and distance) with the make, model, year and fuel, the country and the currency. It never sends the plate, the vehicle's name, notes, exact dates, the exact odometer (rounded to 10,000 km) or the location. Reports go out at most once a day; once a day, shared or not, the app downloads the community totals (only groups of at least 10 reports), which carry none of the user's data. Each report has a random id kept on the device, so a corrected month replaces the old one. In return, Statistics shows the usual consumption for the same model (or make, or fuel), the usual cost per km for its age and the local fuel price. The server is `community.url` in `product.properties` (`https://api.mycheckcar.com`); while it is empty, the feature is hidden.
-- **Supporters.** A page in Settings with the names of the supporters who want to be listed, and a link to acpdk.com. The Patreon button opens `support.patreon` (https://www.patreon.com/acpdk). For the Play and App Store v1.0 builds, empty it, as in OBDNex, because a support button can read as a payment outside the stores' billing.
+- **Made by.** A link in Settings to acpdk.com.
 - English and Spanish, light and dark, decimal comma or point by language.
 
 ## Layout
@@ -22,7 +22,7 @@ Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin M
 | `app/src/commonMain/kotlin/com/acpdk/mycheckcar/car/` | Pure domain logic: dates, kinds, vehicles and entries, statistics, due reminders, number parsing, CSV |
 | `…/garage/` | `GarageStore` (SQLDelight) and the vehicles screens |
 | `…/log/`, `…/stats/`, `…/reminders/` | The three main features |
-| `…/backup/`, `…/support/` | CSV export in Settings and the supporters page |
+| `…/backup/`, `…/maker/` | CSV export in Settings and the acpdk.com link |
 | `…/messages/` | Typed messages, `ProductEn` and `ProductEs` |
 | `app/src/commonMain/sqldelight/` | Schema: `vehicle`, `entry`, `reminder` |
 | `dk/`, `core/` | Boilerplate kit and shell, synced from upstream |
