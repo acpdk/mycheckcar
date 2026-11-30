@@ -230,8 +230,8 @@ internal object ProductEn : ProductMessages {
             "this phone. There is no copy in the cloud, so this can't be undone."
     override val dataDeleteAction = "Delete everything"
     override val dataDeleted = "All data deleted"
-    override val makerWeb = "acpdk.com"
-    override val makerWebRow = "Who makes MyCheckCar"
+    override val supportWeb = "acpdk.com"
+    override val supportWebRow = "Who makes MyCheckCar"
 
     override val statsEmptyTitle = "No data yet"
     override val statsEmptyText = "Once you log fill-ups and costs, your fuel use and cost per kilometre show up here."
@@ -259,7 +259,18 @@ internal object ProductEn : ProductMessages {
     override val dataExportHint = "Every vehicle and entry, for a spreadsheet or to import on another phone."
     override val dataExportFailed = "Couldn't export. Try again."
 
-    override val makerTitle = "Made by"
+    override val supportTitle = "Support MyCheckCar"
+    override val supporters = "Supporters"
+    override val supportersRow = "The people who keep this app free"
+    override val supportersTitle = "Free, no catch"
+    override val supportersIntro =
+        "Every app I make and publish is completely free: no ads, no payments, no accounts and no selling data. " +
+            "If MyCheckCar helps you, you can back it on Patreon and your name shows up here with every update."
+    override val supportPatreon = "Back it on Patreon"
+    override val supportPatreonNote = "Opens Patreon in your browser. Backing it is voluntary and unlocks nothing in the app."
+    override val supportersNames = "Supporters"
+    override val supportersHint = "New names are added with every update."
+    override val supportersEmpty = "No names yet. Yours could be the first."
 
     override fun fuel(fuel: Fuel) =
         when (fuel) {
@@ -345,6 +356,11 @@ internal object ProductEn : ProductMessages {
     override fun statsEnergyPerKm(value: String) = "Energy: $value"
 
     override fun statsEntries(count: Int) = if (count == 1) "1 entry" else "$count entries"
+
+    override fun tier(tier: Int) = "Tier $tier"
+
+    override fun supportersCount(count: Int) =
+        if (count == 1) "1 person keeps this app free" else "$count people keep this app free"
 
     override fun alert(kind: AlertKind, vehicle: String) =
         when (kind) {

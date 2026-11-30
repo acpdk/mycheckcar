@@ -185,6 +185,11 @@ class ScreenshotTest {
         onNodeWithText(m.dataDelete).performScrollTo()
         settle()
         onRoot().captureRoboImage("screenshots/$name-data.png")
+        onNodeWithText(words.supporters).performScrollTo().performClick()
+        settle()
+        onRoot().captureRoboImage("screenshots/$name-supporters.png")
+        onNodeWithContentDescription(words.back).performClick()
+        settle()
         onNodeWithText(words.about).performScrollTo().performClick()
         settle()
         onRoot().captureRoboImage("screenshots/$name-about.png")
@@ -260,6 +265,7 @@ class ScreenshotTest {
         val stats: String,
         val reminders: String,
         val vehicles: String,
+        val supporters: String,
         val about: String,
     )
 
@@ -272,7 +278,7 @@ class ScreenshotTest {
         val WORDS =
             mapOf(
                 LanguageChoice.English to
-                    Words("Fill-up", "Back", "Menu", "Settings", "Statistics", "Reminders", "Vehicles", "About"),
+                    Words("Fill-up", "Back", "Menu", "Settings", "Statistics", "Reminders", "Vehicles", "Supporters", "About"),
                 LanguageChoice.Spanish to
                     Words(
                         "Repostaje",
@@ -282,6 +288,7 @@ class ScreenshotTest {
                         "Estadísticas",
                         "Recordatorios",
                         "Vehículos",
+                        "Mecenas",
                         "Acerca de",
                     ),
             )
