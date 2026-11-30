@@ -83,7 +83,7 @@ class AppTest {
         }
 
     @Test
-    fun settingsSwitchTheLanguageAndShowTheSupporters() =
+    fun settingsSwitchTheLanguageAndShowAbout() =
         runComposeUiTest {
             setContent { Resumed { App(testGraph()) } }
             waitForText("Start with your vehicle")
@@ -92,10 +92,7 @@ class AppTest {
             onNode(hasText("Same as the device")).performClick()
             onNodeWithText("Español").performClick()
             waitForText("Apariencia")
-            onNodeWithText("Mecenas").performScrollTo().performClick()
-            waitForText("Gratis, sin trampa")
-            waitForText("Aún no hay nombres. El tuyo puede ser el primero.")
-            onNodeWithContentDescription(ATRAS).performClick()
+            onNodeWithText("Quién hace MyCheckCar").performScrollTo()
             waitForText("Exportar a CSV")
             onNodeWithText("Acerca de").performScrollTo().performClick()
             waitForText("Tus datos se quedan en tus dispositivos. Sin cuentas, sin nube y sin telemetría.")
@@ -350,6 +347,5 @@ class AppTest {
         const val TIMEOUT = 15_000L
         const val POLL = 50L
         const val FRAME = 16L
-        const val ATRAS = "Atrás"
     }
 }

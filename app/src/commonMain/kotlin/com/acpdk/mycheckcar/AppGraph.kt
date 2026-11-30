@@ -14,7 +14,7 @@ import com.acpdk.mycheckcar.log.LogFeature
 import com.acpdk.mycheckcar.reminders.Notifier
 import com.acpdk.mycheckcar.reminders.RemindersFeature
 import com.acpdk.mycheckcar.stats.StatsFeature
-import com.acpdk.mycheckcar.support.SupportFeature
+import com.acpdk.mycheckcar.maker.MakerFeature
 import dev.acpdk.core.AppInfo
 import dev.acpdk.core.Product
 import dev.acpdk.core.links.Links
@@ -57,7 +57,7 @@ public class AppGraph(
                 GarageFeature(store),
             ) + listOfNotNull(community?.let { CommunityFeature(it, store, ProductConfig.legal.privacyPolicy, ProductConfig.CONTACT) }) +
                 listOf(
-                SupportFeature(),
+                MakerFeature(),
                 BackupFeature(store, sharing, files, ::deleteAll),
             ),
             ProductConfig.legal,
