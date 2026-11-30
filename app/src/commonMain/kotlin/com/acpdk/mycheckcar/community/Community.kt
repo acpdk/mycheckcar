@@ -26,6 +26,7 @@ public class Community(
     private val io: CoroutineContext,
     private val today: () -> Day = store.today,
     public val country: () -> String?,
+    private val app: String? = null,
 ) {
     private val shared = database.sharedQueries
     private val cached = MutableStateFlow<Knowledge?>(null)
@@ -86,7 +87,7 @@ public class Community(
         while (true) {
             val batch = withContext(io) { shared.pending(Reports.BATCH.toLong()).executeAsList() }
             if (batch.isEmpty()) return true
-            val json = Reports.batch(batch.map { it.id to it.payload })
+            val json = Reports.batch(batch.map { it.id to it.payload }, app, CONSENT_VERSION)
             if (api.report(json) != CommunityApi.ACCEPTED) return false
             preferences.set(LAST_BATCH, json)
             withContext(io) { shared.transaction { batch.forEach { shared.markSent(day.monthIndex.toLong(), it.key) } } }
@@ -109,7 +110,8 @@ public class Community(
     }
 
     public companion object {
-        public const val CONSENT_VERSION: Long = 1
+        /** Version of the sharing consent text. 2 adds statistics and anonymous datasets to the community figures. */
+        public const val CONSENT_VERSION: Long = 2
         public const val KEEP_MONTHS: Int = 24
         public const val MIN_REPORTS: Int = 10
         private val ENABLED = PreferenceKey("community.share", false, { it.toString() }, { it.toBooleanStrictOrNull() })

@@ -42,7 +42,15 @@ public class AppGraph(
         GarageStore(database, preferences, Dispatchers.IO, { Clock.System.now().toEpochMilliseconds() }) { Day(today()) }
     public val community: Community? =
         communityApi?.let { api ->
-            Community(database, store, preferences, api, Dispatchers.IO, country = { Locale.current.region.takeIf { it.length == 2 } })
+            Community(
+                database,
+                store,
+                preferences,
+                api,
+                Dispatchers.IO,
+                country = { Locale.current.region.takeIf { it.length == 2 } },
+                app = info.version,
+            )
         }
 
     private val reminders = RemindersFeature(store, preferences, notifier)

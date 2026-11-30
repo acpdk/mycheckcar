@@ -114,9 +114,18 @@ class ReportsTest {
     }
 
     @Test
+    fun aBatchLeavesOutAnAppVersionThatCouldCarryMore() {
+        val batch = Json.parse(Reports.batch(emptyList(), "0.2.0 (Pixel 8)", 2)) as Json.Obj
+        assertEquals(listOf("consent"), batch.obj("client")!!.fields.keys.toList())
+    }
+
+    @Test
     fun aBatchPutsTheIdFirst() {
-        val batch = Json.parse(Reports.batch(listOf("abc" to "{\"kind\":\"cost\"}"))) as Json.Obj
-        assertEquals(1L, batch.long("schema"))
+        val batch = Json.parse(Reports.batch(listOf("abc" to "{\"kind\":\"cost\"}"), "0.2.0", 2)) as Json.Obj
+        assertEquals(2L, batch.long("schema"))
+        assertEquals(listOf("schema", "client", "reports"), batch.fields.keys.toList())
+        assertEquals(2L, batch.obj("client")!!.long("consent"))
+        assertEquals("0.2.0", batch.obj("client")!!.string("app"))
         assertEquals(listOf("id", "kind"), (batch.list("reports").single() as Json.Obj).fields.keys.toList())
     }
 }

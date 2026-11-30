@@ -8,6 +8,7 @@ import com.acpdk.mycheckcar.car.VehicleId
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.memoryDriver
 import com.acpdk.mycheckcar.testGraph
+import dev.acpdk.core.storage.PreferenceKey
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -52,6 +53,7 @@ class CommunityTest {
             assertEquals(setOf("fuel", "service", "interval"), first.map { it.string("kind") }.toSet())
             assertTrue(first.all { it.string("id")!!.matches(Regex("[0-9a-f-]{36}")) })
             assertEquals(server.batches.last(), community.lastBatch.first())
+            assertEquals(Community.CONSENT_VERSION, (Json.parse(server.batches.last()) as Json.Obj).obj("client")?.long("consent"))
 
             graph.store.save(fill(0, Day.of(2026, 10, 30), 11_300, 30, 4500).copy(id = EntryId(GarageStore.NEW), vehicle = car))
             community.sync()
@@ -62,6 +64,20 @@ class CommunityTest {
             val resent = server.reports().drop(first.size)
             val fuelId = first.first { it.string("kind") == "fuel" }.string("id")
             assertEquals(listOf(fuelId), resent.map { it.string("id") })
+        }
+
+    @Test
+    fun anOlderConsentStopsSharingUntilAcceptedAgain() =
+        runBlocking {
+            seed()
+            community.enable(true)
+            graph.preferences.set(PreferenceKey("community.consent", 0L, { it.toString() }, { it.toLongOrNull() }), 1L)
+            community.sync()
+            assertFalse(community.enabled.first())
+            assertTrue(server.batches.isEmpty())
+            community.enable(true)
+            community.sync()
+            assertTrue(server.batches.isNotEmpty())
         }
 
     @Test

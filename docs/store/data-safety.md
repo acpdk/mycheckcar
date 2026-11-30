@@ -10,7 +10,7 @@ Answers for the boilerplate as shipped. Review them when a feature adds data: an
 
 | Data type | Collected | Shared | Optional | Purposes |
 |---|---|---|---|---|
-| App info and performance → Other app performance data (vehicle consumption, service and yearly costs, make, model, year, fuel, country, currency) | Yes | No | Yes | App functionality (community totals shown back in the app) |
+| App info and performance → Other app performance data (vehicle consumption, service and yearly costs, make, model, year, fuel, country, currency) | Yes | No | Yes | App functionality (community totals shown back in the app; the same reports feed statistics and anonymous datasets kept inside the service, which Google counts as neither sharing nor analytics) |
 
 The daily download of the community totals happens whether the user shares or not and carries no user data; it is not collection. Not collected: location, contacts, photos, files, personal info, financial info, app activity, analytics, crash logs. No ads.
 
