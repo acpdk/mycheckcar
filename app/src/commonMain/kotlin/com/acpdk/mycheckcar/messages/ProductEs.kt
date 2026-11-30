@@ -176,8 +176,8 @@ internal object ProductEs : ProductMessages {
         "Tú decides: la app funciona exactamente igual y puedes desactivar el uso compartido en " +
             "cualquier momento en Ajustes."
     override val sharePurposes =
-        "Los informes solo se usan para los totales de la comunidad que muestra la app. Nunca se " +
-            "venden ni se comparten uno a uno."
+        "Los informes se usan para los totales de la comunidad que muestra la app, para " +
+            "estadísticas y para conjuntos de datos anónimos. Nunca se venden ni se comparten uno a uno."
     override val shareDetails = "Leer todos los detalles"
     override val shareAccept = "Compartir de forma anónima"
     override val notNow = "Ahora no"
@@ -198,7 +198,8 @@ internal object ProductEs : ProductMessages {
     override val whyTitle = "Por qué"
     override val whyText =
         "Para saber lo que consume y cuesta de verdad cada modelo y cada cuánto tocan sus " +
-            "mantenimientos, y devolver esas respuestas a todos los que usan la app."
+            "mantenimientos, devolver esas respuestas a todos los que usan la app y estudiarlas como " +
+            "estadísticas anónimas."
     override val detailsTitle = "Los detalles"
     override val legalBasis = "Base jurídica"
     override val legalBasisText =
@@ -208,7 +209,10 @@ internal object ProductEs : ProductMessages {
     override val whereItGoes = "Adónde van"
     override val whereItGoesText = "Solo al servidor propio de la app. No se vende ni se cede nada a terceros."
     override val howItIsUsed = "Cómo se usan"
-    override val howItIsUsedText = "Solo en totales de al menos 10 informes, que se muestran en la app; nunca informe a informe."
+    override val howItIsUsedText =
+        "Dentro del servicio, para los totales de la comunidad, estadísticas y conjuntos de datos " +
+            "anónimos. Lo que se muestra o se publica son totales de al menos 10 informes; nunca " +
+            "informe a informe."
     override val howLong = "Durante cuánto tiempo"
     override val howLongText = "Los informes se eliminan a los 24 meses."
     override val deleting = "Eliminación"

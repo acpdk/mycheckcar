@@ -12,12 +12,13 @@ import com.acpdk.mycheckcar.community.Json.Raw
 public data class Draft(val key: String, val payload: String, val open: Boolean = false)
 
 public object Reports {
-    public const val SCHEMA: Int = 1
+    public const val SCHEMA: Int = 2
     public const val BATCH: Int = 50
     private const val MONTHS = 12
     private const val ODOMETER_STEP = 10_000L
     private const val NAME_LIMIT = 40
     private val YEARS = 1950..2100
+    private val VERSION = Regex("[A-Za-z0-9.+-]{1,24}")
     private val FUEL_KM = 50L..20_000L
     private val COST_KM = 1_000L..200_000L
     private val INTERVAL_KM = 0L..500_000L
@@ -32,8 +33,13 @@ public object Reports {
         }
     }
 
-    public fun batch(reports: List<Pair<String, String>>): String =
-        Json.obj("schema" to SCHEMA, "reports" to Raw(reports.joinToString(",", "[", "]") { (id, payload) -> withId(id, payload) }))
+    /** A batch says which app sent it and which consent text the user accepted, never which install. */
+    public fun batch(reports: List<Pair<String, String>>, app: String?, consent: Long): String =
+        Json.obj(
+            "schema" to SCHEMA,
+            "client" to Raw(Json.obj("app" to app?.takeIf { it.matches(VERSION) }, "consent" to consent)),
+            "reports" to Raw(reports.joinToString(",", "[", "]") { (id, payload) -> withId(id, payload) }),
+        )
 
     private fun withId(id: String, payload: String) = "{\"id\":${Json.quote(id)}," + payload.removePrefix("{")
 

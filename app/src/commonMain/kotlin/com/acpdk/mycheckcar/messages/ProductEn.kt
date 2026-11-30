@@ -173,8 +173,8 @@ internal object ProductEn : ProductMessages {
         "It's up to you: the app works exactly the same, and you can turn sharing off at any time " +
             "in Settings."
     override val sharePurposes =
-        "Reports are only used for the community totals shown in the app. They are never sold or " +
-            "shared one by one."
+        "Reports are used for the community totals shown in the app, for statistics and for " +
+            "anonymous datasets. They are never sold or shared one by one."
     override val shareDetails = "Read all the details"
     override val shareAccept = "Share anonymously"
     override val notNow = "Not now"
@@ -195,7 +195,8 @@ internal object ProductEn : ProductMessages {
     override val whyTitle = "Why"
     override val whyText =
         "To know what each model really consumes and costs, and how often its services come due, " +
-            "and to give those answers back to everyone who uses the app."
+            "to give those answers back to everyone who uses the app, and to study them as anonymous " +
+            "statistics."
     override val detailsTitle = "The details"
     override val legalBasis = "Legal basis"
     override val legalBasisText =
@@ -205,7 +206,9 @@ internal object ProductEn : ProductMessages {
     override val whereItGoes = "Where it goes"
     override val whereItGoesText = "Only to the app's own server. Nothing is sold or passed on to third parties."
     override val howItIsUsed = "How it is used"
-    override val howItIsUsedText = "Only in totals of at least 10 reports, shown in the app; never report by report."
+    override val howItIsUsedText =
+        "Inside the service, for the community totals, statistics and anonymous datasets. Anything " +
+            "shown or published is a total of at least 10 reports; never report by report."
     override val howLong = "How long"
     override val howLongText = "Reports are deleted after 24 months."
     override val deleting = "Deleting"

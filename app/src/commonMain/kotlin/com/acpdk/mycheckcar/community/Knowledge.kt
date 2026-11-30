@@ -60,11 +60,12 @@ public class Knowledge private constructor(private val root: Json.Obj) {
     }
 
     public companion object {
+        public const val SCHEMA: Long = 1
         private val SPACES = Regex("\\s+")
 
         public fun parse(text: String): Knowledge? =
             runCatching { Json.parse(text) as? Json.Obj }.getOrNull()
-                ?.takeIf { it.long("schema") == Reports.SCHEMA.toLong() }
+                ?.takeIf { it.long("schema") == SCHEMA }
                 ?.let(::Knowledge)
 
         public fun normalize(text: String): String = text.trim().lowercase().replace(SPACES, " ")
