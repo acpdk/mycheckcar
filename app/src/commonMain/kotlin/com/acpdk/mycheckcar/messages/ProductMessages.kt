@@ -203,8 +203,8 @@ internal interface ProductMessages {
     val dataDeleteText: String
     val dataDeleteAction: String
     val dataDeleted: String
-    val makerWeb: String
-    val makerWebRow: String
+    val supportWeb: String
+    val supportWebRow: String
 
     val statsEmptyTitle: String
     val statsEmptyText: String
@@ -230,7 +230,15 @@ internal interface ProductMessages {
     val dataExportHint: String
     val dataExportFailed: String
 
-    val makerTitle: String
+    val supportTitle: String
+    val supporters: String
+    val supportersRow: String
+    val supportersTitle: String
+    val supportersIntro: String
+    val supportPatreon: String
+    val supportersNames: String
+    val supportersHint: String
+    val supportersEmpty: String
 
     fun fuel(fuel: Fuel): String
 
@@ -283,6 +291,8 @@ internal interface ProductMessages {
     fun statsEnergyPerKm(value: String): String
 
     fun statsEntries(count: Int): String
+
+    fun tier(tier: Int): String
 
     fun alert(kind: AlertKind, vehicle: String): String
 
