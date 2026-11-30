@@ -236,6 +236,7 @@ internal interface ProductMessages {
     val supportersTitle: String
     val supportersIntro: String
     val supportPatreon: String
+    val supportPatreonNote: String
     val supportersNames: String
     val supportersHint: String
     val supportersEmpty: String
@@ -293,6 +294,8 @@ internal interface ProductMessages {
     fun statsEntries(count: Int): String
 
     fun tier(tier: Int): String
+
+    fun supportersCount(count: Int): String
 
     fun alert(kind: AlertKind, vehicle: String): String
 

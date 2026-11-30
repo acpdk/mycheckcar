@@ -41,7 +41,8 @@ public class SupportFeature(
         val m = productMessages()
         val uri = LocalUriHandler.current
         Group(m.supportTitle) {
-            linkRow(m.supporters, small = m.supportersRow, icon = DkIcons.Star) { navigator.open(SupportersRoute) }
+            val small = if (supporters.isEmpty()) m.supportersRow else m.supportersCount(supporters.size)
+            linkRow(m.supporters, small = small, icon = DkIcons.Star) { navigator.open(SupportersRoute) }
             linkRow(m.supportWeb, small = m.supportWebRow) { runCatching { uri.openUri(WEB) } }
         }
     }
@@ -56,13 +57,15 @@ private fun SupportersScreen(patreon: String, supporters: List<Supporter>, navig
         Text(m.supportersIntro, style = MaterialTheme.typography.bodyLarge, color = DkTheme.colors.textMuted)
         if (patreon.isNotBlank()) {
             DkButton(m.supportPatreon, { runCatching { uri.openUri(patreon) } }, icon = DkIcons.Star, block = true)
+            Text(m.supportPatreonNote, style = MaterialTheme.typography.bodySmall, color = DkTheme.colors.textMuted)
         }
-        Group(m.supportersNames, hint = m.supportersHint) {
-            if (supporters.isEmpty()) {
-                infoRow(m.supportersEmpty)
-            } else {
-                supporters.sortedWith(compareByDescending<Supporter> { it.tier }.thenBy { it.name }).forEach { supporter ->
-                    infoRow(supporter.name, small = m.tier(supporter.tier))
+        if (supporters.isEmpty()) {
+            Group(m.supportersNames, hint = m.supportersHint) { infoRow(m.supportersEmpty) }
+        } else {
+            val tiers = byTier(supporters)
+            tiers.forEachIndexed { index, (tier, names) ->
+                Group(m.tier(tier), hint = m.supportersHint.takeIf { index == tiers.lastIndex }) {
+                    names.forEach { name -> infoRow(name) }
                 }
             }
         }

@@ -272,6 +272,7 @@ internal object ProductEs : ProductMessages {
         "Todas las apps que creo y publico son completamente gratis: sin anuncios, sin pagos, sin cuentas y sin vender datos. " +
             "Si MyCheckCar te ayuda, puedes apoyarla en Patreon y tu nombre aparecerá aquí, en cada actualización."
     override val supportPatreon = "Apoyar en Patreon"
+    override val supportPatreonNote = "Se abre Patreon en el navegador. Apoyar es voluntario y no desbloquea nada en la app."
     override val supportersNames = "Mecenas"
     override val supportersHint = "Los nombres nuevos se añaden en cada actualización."
     override val supportersEmpty = "Aún no hay nombres. El tuyo puede ser el primero."
@@ -362,6 +363,9 @@ internal object ProductEs : ProductMessages {
     override fun statsEntries(count: Int) = if (count == 1) "1 registro" else "$count registros"
 
     override fun tier(tier: Int) = "Nivel $tier"
+
+    override fun supportersCount(count: Int) =
+        if (count == 1) "1 persona mantiene esta app gratis" else "$count personas mantienen esta app gratis"
 
     override fun alert(kind: AlertKind, vehicle: String) =
         when (kind) {

@@ -267,6 +267,7 @@ internal object ProductEn : ProductMessages {
         "Every app I make and publish is completely free: no ads, no payments, no accounts and no selling data. " +
             "If MyCheckCar helps you, you can back it on Patreon and your name shows up here with every update."
     override val supportPatreon = "Back it on Patreon"
+    override val supportPatreonNote = "Opens Patreon in your browser. Backing it is voluntary and unlocks nothing in the app."
     override val supportersNames = "Supporters"
     override val supportersHint = "New names are added with every update."
     override val supportersEmpty = "No names yet. Yours could be the first."
@@ -357,6 +358,9 @@ internal object ProductEn : ProductMessages {
     override fun statsEntries(count: Int) = if (count == 1) "1 entry" else "$count entries"
 
     override fun tier(tier: Int) = "Tier $tier"
+
+    override fun supportersCount(count: Int) =
+        if (count == 1) "1 person keeps this app free" else "$count people keep this app free"
 
     override fun alert(kind: AlertKind, vehicle: String) =
         when (kind) {
