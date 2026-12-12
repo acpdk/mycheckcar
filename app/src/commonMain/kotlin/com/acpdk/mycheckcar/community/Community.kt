@@ -110,7 +110,6 @@ public class Community(
     }
 
     public companion object {
-        /** Version of the sharing consent text. 2 adds statistics and anonymous datasets to the community figures. */
         public const val CONSENT_VERSION: Long = 2
         public const val KEEP_MONTHS: Int = 24
         public const val MIN_REPORTS: Int = 10
