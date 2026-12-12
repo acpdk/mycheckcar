@@ -33,7 +33,6 @@ public object Reports {
         }
     }
 
-    /** A batch says which app sent it and which consent text the user accepted, never which install. */
     public fun batch(reports: List<Pair<String, String>>, app: String?, consent: Long): String =
         Json.obj(
             "schema" to SCHEMA,
