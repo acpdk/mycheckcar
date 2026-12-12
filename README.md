@@ -55,6 +55,7 @@ maestro test e2e/standalone               # end-to-end flows on a debug build
 | `./gradlew brand` | Regenerates the app icons, launch colors and store images from `product.properties` |
 | `./gradlew licences` | Rewrites `Licences.kt` (shown in About) from the POMs of every Android and iOS dependency; CI fails if it is out of date |
 | `scripts/maestro-install.sh` | Installs the pinned Maestro CLI after checking its SHA-256 |
+| `scripts/gitleaks.sh` | Scans the whole git history for secrets with the pinned gitleaks (CI job `secrets`) |
 
 On Linux the iOS sources compile to klibs (`kotlin.native.enableKlibsCrossCompilation`), so `iosMain` type errors show up everywhere; linking the framework and running iOS tests need macOS.
 
