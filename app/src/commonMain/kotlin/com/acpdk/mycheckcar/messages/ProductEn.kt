@@ -149,88 +149,15 @@ internal object ProductEn : ProductMessages {
         "A week before the date and on the day, at 9:00." +
             " Distance reminders show in the log when you record the odometer."
     override val notifyBlocked = "Notifications are blocked for MyCheckCar. Allow them in the system settings."
-    override val communityTitle = "Community"
-    override val communityShare = "Share anonymous data"
-    override val communityHint = "Off unless you turn it on. Never your plate, your location or your identity."
-    override val statsCommunity = "Drivers like you"
-    override val statsCommunityConsumption = "Usual consumption"
-    override val statsCommunityCost = "Usual cost per km"
-    override val statsCommunityFuel = "Fuel price"
-    override val statsCommunityEmpty = "Not enough data from cars like yours yet."
-    override val shareTitle = "Help other drivers know what to expect"
-    override val shareReason =
-        "What a car really consumes and costs is the most useful thing the next owner of the same " +
-            "model can know. Sharing it, anonymously, turns your logbook into their answer."
-    override val shareBenefitYours =
-        "A real comparison for your own car: usual consumption, cost per km and fuel price for the " +
-            "same model."
-    override val shareBenefitOthers = "Others see what a model really costs before buying it, or when something seems off."
-    override val shareBenefitPrivate =
-        "Anonymous by design. Never the plate, the vehicle's name, notes, exact dates, the exact " +
-            "odometer or your location."
-    override val sharePreview = "What would be sent"
-    override val shareWithdraw =
-        "It's up to you: the app works exactly the same, and you can turn sharing off at any time " +
-            "in Settings."
-    override val sharePurposes =
-        "Reports are used for the community totals shown in the app, for statistics and for " +
-            "anonymous datasets. They are never sold or shared one by one."
-    override val shareDetails = "Read all the details"
-    override val shareAccept = "Share anonymously"
-    override val notNow = "Not now"
-    override val sharedData = "Shared data"
-    override val sharedDataRow = "What is sent, why and for how long"
-    override val sharingOn = "Sharing is on. Reports go out at most once a day."
-    override val sharingOff = "Sharing is off. Nothing is sent."
-    override val whatIsSent = "What is sent"
-    override val sentVehicle = "Make, model, year and fuel of each vehicle"
-    override val sentFuel = "Consumption of each closed month, between full tanks"
-    override val sentServices = "Service prices, and the time and distance between services of the same type"
-    override val sentCosts = "Total cost and distance of each closed year"
-    override val sentPlace = "Country (the phone's region) and currency"
-    override val neverSent =
-        "Never sent: the plate, the vehicle's name, notes, exact dates, the exact odometer (it is " +
-            "rounded to 10,000 km) or your location."
-    override val waitingToSend = "Waiting to send"
-    override val whyTitle = "Why"
-    override val whyText =
-        "To know what each model really consumes and costs, and how often its services come due, " +
-            "to give those answers back to everyone who uses the app, and to study them as anonymous " +
-            "statistics."
-    override val detailsTitle = "The details"
-    override val legalBasis = "Legal basis"
-    override val legalBasisText =
-        "Your consent. You can withdraw it at any time; reports already sent stay, because nothing " +
-            "links them to you."
-    override val responsible = "Who is responsible"
-    override val whereItGoes = "Where it goes"
-    override val whereItGoesText = "Only to the app's own server. Nothing is sold or passed on to third parties."
-    override val howItIsUsed = "How it is used"
-    override val howItIsUsedText =
-        "Inside the service, for the community totals, statistics and anonymous datasets. Anything " +
-            "shown or published is a total of at least 10 reports; never report by report."
-    override val howLong = "How long"
-    override val howLongText = "Reports are deleted after 24 months."
     override val deleting = "Deleting"
-    override val deletingText =
-        "Sent reports can't be found again, because nothing identifies them. Turning sharing off " +
-            "deletes what is still waiting on this phone."
-    override val answersDownload = "Downloading the totals"
-    override val answersDownloadText =
-        "Once a day the app downloads the community totals, whether you share or not. The download " +
-            "carries none of your data. Like any connection it shows your IP address; the server only " +
-            "uses it to stop abuse and never stores it."
-    override val privacyPolicy = "Privacy policy"
-    override val lastSent = "Last batch sent"
-    override val nothingSent = "Nothing sent yet."
     override val dataImport = "Import from CSV"
     override val dataImportHint = "Adds the vehicles and entries of a MyCheckCar CSV; repeated entries are skipped."
     override val dataImportFailed = "That file is not a MyCheckCar CSV."
     override val dataDelete = "Delete all data"
     override val dataDeleteTitle = "Delete all data forever?"
     override val dataDeleteText =
-        "Vehicles, entries, reminders, settings and reports waiting to be sent are deleted from " +
-            "this phone. There is no copy in the cloud, so this can't be undone."
+        "Vehicles, entries, reminders and settings are deleted from this phone. There is no copy in " +
+            "the cloud, so this can't be undone."
     override val dataDeleteAction = "Delete everything"
     override val dataDeleted = "All data deleted"
     override val supportWeb = "acpdk.com"
@@ -371,9 +298,7 @@ internal object ProductEn : ProductMessages {
             AlertKind.OnTheDay -> "$vehicle · due today"
         }
 
-    override fun communityRange(low: String, high: String) = "Most between $low and $high"
 
-    override fun communityReports(count: Long) = if (count == 1L) "1 report" else "$count reports"
 
     override fun dataImported(count: Int) = if (count == 1) "1 entry imported" else "$count entries imported"
 

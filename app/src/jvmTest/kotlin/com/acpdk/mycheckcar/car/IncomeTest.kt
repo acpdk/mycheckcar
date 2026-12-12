@@ -1,7 +1,5 @@
 package com.acpdk.mycheckcar.car
 
-import com.acpdk.mycheckcar.community.Json
-import com.acpdk.mycheckcar.community.Reports
 import com.acpdk.mycheckcar.testGraph
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -29,13 +27,6 @@ class IncomeTest {
         assertEquals(43_000L, summary.balance)
         assertEquals(0L, summary.months.last().cents)
         assertEquals(12.0, summary.costPerKm)
-    }
-
-    @Test
-    fun incomeNeverReachesTheCommunityCosts() {
-        val vehicle = Vehicle(VehicleId(1), "Ioniq", "Hyundai", "Ioniq 5", 2023, "", Fuel.Petrol, "EUR", false, work = true)
-        val cost = Reports.build(listOf(vehicle), entries, Day.of(2026, 11, 29), null).single { it.key.startsWith("cost/") }
-        assertEquals(12_000L, (Json.parse(cost.payload) as Json.Obj).obj("body")?.long("cents"))
     }
 
     @Test

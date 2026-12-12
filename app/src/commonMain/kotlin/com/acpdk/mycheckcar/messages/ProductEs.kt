@@ -151,90 +151,15 @@ internal object ProductEs : ProductMessages {
         "Una semana antes de la fecha y el mismo día, a las 9:00." +
             " Los recordatorios por kilómetros aparecen en el registro al anotar el cuentakilómetros."
     override val notifyBlocked = "Las notificaciones de MyCheckCar están bloqueadas. Actívalas en los ajustes del sistema."
-    override val communityTitle = "Comunidad"
-    override val communityShare = "Compartir datos anónimos"
-    override val communityHint = "Desactivado salvo que lo actives. Nunca tu matrícula, tu ubicación ni tu identidad."
-    override val statsCommunity = "Conductores como tú"
-    override val statsCommunityConsumption = "Consumo habitual"
-    override val statsCommunityCost = "Coste por km habitual"
-    override val statsCommunityFuel = "Precio del combustible"
-    override val statsCommunityEmpty = "Aún no hay suficientes datos de coches como el tuyo."
-    override val shareTitle = "Ayuda a otros conductores a saber qué esperar"
-    override val shareReason =
-        "Lo que un coche consume y cuesta de verdad es lo más útil que puede saber el siguiente " +
-            "dueño del mismo modelo. Compartirlo, de forma anónima, convierte tu registro en su " +
-            "respuesta."
-    override val shareBenefitYours =
-        "Una comparación real para tu propio coche: consumo habitual, coste por km y precio del " +
-            "combustible del mismo modelo."
-    override val shareBenefitOthers = "Otros ven lo que cuesta de verdad un modelo antes de comprarlo o cuando algo no cuadra."
-    override val shareBenefitPrivate =
-        "Anónimo por diseño. Nunca la matrícula, el nombre del vehículo, las notas, las fechas " +
-            "exactas, los kilómetros exactos ni tu ubicación."
-    override val sharePreview = "Lo que se enviaría"
-    override val shareWithdraw =
-        "Tú decides: la app funciona exactamente igual y puedes desactivar el uso compartido en " +
-            "cualquier momento en Ajustes."
-    override val sharePurposes =
-        "Los informes se usan para los totales de la comunidad que muestra la app, para " +
-            "estadísticas y para conjuntos de datos anónimos. Nunca se venden ni se comparten uno a uno."
-    override val shareDetails = "Leer todos los detalles"
-    override val shareAccept = "Compartir de forma anónima"
-    override val notNow = "Ahora no"
-    override val sharedData = "Datos compartidos"
-    override val sharedDataRow = "Qué se envía, por qué y durante cuánto tiempo"
-    override val sharingOn = "El uso compartido está activado. Los informes salen como mucho una vez al día."
-    override val sharingOff = "El uso compartido está desactivado. No se envía nada."
-    override val whatIsSent = "Qué se envía"
-    override val sentVehicle = "Marca, modelo, año y combustible de cada vehículo"
-    override val sentFuel = "Consumo de cada mes cerrado, entre depósitos llenos"
-    override val sentServices = "Precios de los mantenimientos y el tiempo y la distancia entre mantenimientos del mismo tipo"
-    override val sentCosts = "Gasto total y distancia de cada año cerrado"
-    override val sentPlace = "País (la región del teléfono) y moneda"
-    override val neverSent =
-        "Nunca se envía: la matrícula, el nombre del vehículo, las notas, las fechas exactas, los " +
-            "kilómetros exactos (se redondean a 10.000 km) ni tu ubicación."
-    override val waitingToSend = "Pendientes de enviar"
-    override val whyTitle = "Por qué"
-    override val whyText =
-        "Para saber lo que consume y cuesta de verdad cada modelo y cada cuánto tocan sus " +
-            "mantenimientos, devolver esas respuestas a todos los que usan la app y estudiarlas como " +
-            "estadísticas anónimas."
-    override val detailsTitle = "Los detalles"
-    override val legalBasis = "Base jurídica"
-    override val legalBasisText =
-        "Tu consentimiento. Puedes retirarlo en cualquier momento; los informes ya enviados " +
-            "permanecen, porque nada los vincula contigo."
-    override val responsible = "Quién es el responsable"
-    override val whereItGoes = "Adónde van"
-    override val whereItGoesText = "Solo al servidor propio de la app. No se vende ni se cede nada a terceros."
-    override val howItIsUsed = "Cómo se usan"
-    override val howItIsUsedText =
-        "Dentro del servicio, para los totales de la comunidad, estadísticas y conjuntos de datos " +
-            "anónimos. Lo que se muestra o se publica son totales de al menos 10 informes; nunca " +
-            "informe a informe."
-    override val howLong = "Durante cuánto tiempo"
-    override val howLongText = "Los informes se eliminan a los 24 meses."
     override val deleting = "Eliminación"
-    override val deletingText =
-        "Los informes enviados no se pueden volver a encontrar, ya que nada los identifica. Al " +
-            "desactivar el uso compartido se elimina lo que aún está pendiente en este teléfono."
-    override val answersDownload = "Descarga de los totales"
-    override val answersDownloadText =
-        "Una vez al día la app descarga los totales de la comunidad, compartas o no. La descarga no " +
-            "lleva ningún dato tuyo. Como cualquier conexión, muestra tu dirección IP; el servidor solo " +
-            "la usa para frenar abusos y nunca la almacena."
-    override val privacyPolicy = "Política de privacidad"
-    override val lastSent = "Último lote enviado"
-    override val nothingSent = "Todavía no se ha enviado nada."
     override val dataImport = "Importar desde CSV"
     override val dataImportHint = "Añade los vehículos y registros de un CSV de MyCheckCar; los registros repetidos se omiten."
     override val dataImportFailed = "Ese archivo no es un CSV de MyCheckCar."
     override val dataDelete = "Borrar todos los datos"
     override val dataDeleteTitle = "¿Borrar todos los datos para siempre?"
     override val dataDeleteText =
-        "Se borran de este teléfono los vehículos, los registros, los recordatorios, los ajustes y " +
-            "los informes pendientes de enviar. No hay copia en la nube, así que no se puede deshacer."
+        "Se borran de este teléfono los vehículos, los registros, los recordatorios y los ajustes. " +
+            "No hay copia en la nube, así que no se puede deshacer."
     override val dataDeleteAction = "Borrar todo"
     override val dataDeleted = "Datos borrados"
     override val supportWeb = "acpdk.com"
@@ -377,9 +302,7 @@ internal object ProductEs : ProductMessages {
             AlertKind.OnTheDay -> "$vehicle · vence hoy"
         }
 
-    override fun communityRange(low: String, high: String) = "La mayoría entre $low y $high"
 
-    override fun communityReports(count: Long) = if (count == 1L) "1 informe" else "$count informes"
 
     override fun dataImported(count: Int) = if (count == 1) "1 registro importado" else "$count registros importados"
 

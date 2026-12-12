@@ -145,56 +145,7 @@ internal interface ProductMessages {
     val notifyReminders: String
     val notifyHint: String
     val notifyBlocked: String
-    val communityTitle: String
-    val communityShare: String
-    val communityHint: String
-    val statsCommunity: String
-    val statsCommunityConsumption: String
-    val statsCommunityCost: String
-    val statsCommunityFuel: String
-    val statsCommunityEmpty: String
-    val shareTitle: String
-    val shareReason: String
-    val shareBenefitYours: String
-    val shareBenefitOthers: String
-    val shareBenefitPrivate: String
-    val sharePreview: String
-    val shareWithdraw: String
-    val sharePurposes: String
-    val shareDetails: String
-    val shareAccept: String
-    val notNow: String
-    val sharedData: String
-    val sharedDataRow: String
-    val sharingOn: String
-    val sharingOff: String
-    val whatIsSent: String
-    val sentVehicle: String
-    val sentFuel: String
-    val sentServices: String
-    val sentCosts: String
-    val sentPlace: String
-    val neverSent: String
-    val waitingToSend: String
-    val whyTitle: String
-    val whyText: String
-    val detailsTitle: String
-    val legalBasis: String
-    val legalBasisText: String
-    val responsible: String
-    val whereItGoes: String
-    val whereItGoesText: String
-    val howItIsUsed: String
-    val howItIsUsedText: String
-    val howLong: String
-    val howLongText: String
     val deleting: String
-    val deletingText: String
-    val answersDownload: String
-    val answersDownloadText: String
-    val privacyPolicy: String
-    val lastSent: String
-    val nothingSent: String
     val dataImport: String
     val dataImportHint: String
     val dataImportFailed: String
@@ -298,10 +249,6 @@ internal interface ProductMessages {
     fun supportersCount(count: Int): String
 
     fun alert(kind: AlertKind, vehicle: String): String
-
-    fun communityRange(low: String, high: String): String
-
-    fun communityReports(count: Long): String
 
     fun dataImported(count: Int): String
 

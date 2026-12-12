@@ -9,15 +9,12 @@ import com.acpdk.mycheckcar.car.Stats
 import com.acpdk.mycheckcar.car.Summary
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.car.VehicleId
-import com.acpdk.mycheckcar.community.Community
-import com.acpdk.mycheckcar.community.Peers
 import com.acpdk.mycheckcar.garage.GarageStore
 import dev.acpdk.core.Load
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -30,11 +27,10 @@ internal data class StatsState(
     val current: Vehicle?,
     val summary: Summary,
     val entries: Int,
-    val peers: Peers? = null,
     val trends: Trends? = null,
 )
 
-internal class StatsModel(private val store: GarageStore, private val community: Community?) : ViewModel() {
+internal class StatsModel(private val store: GarageStore) : ViewModel() {
     private val range = MutableStateFlow(Range.Half)
 
     val state: StateFlow<Load<StatsState>> =
@@ -42,17 +38,15 @@ internal class StatsModel(private val store: GarageStore, private val community:
             store.allVehicles,
             store.current,
             store.currentEntries,
-            community?.knowledge ?: flowOf(null),
             range,
-        ) { vehicles, current, entries, knowledge, range ->
+        ) { vehicles, current, entries, range ->
             val today = store.today()
-            val peers = current?.let { knowledge?.peers(it, today, community?.country?.invoke()) }
             val from = Day.ofMonthIndex(today.monthIndex - range.months + 1)
             val months = Stats.monthly(entries, today, range.months)
             val electric = current?.fuel?.electric == true
             val trends =
                 Trends(range, months, Stats.consumptionTrend(entries, from, electric), Stats.priceTrend(entries, from, electric))
-            Load.Ready(StatsState(vehicles, current, Stats.summary(entries, today), entries.size, peers, trends))
+            Load.Ready(StatsState(vehicles, current, Stats.summary(entries, today), entries.size, trends))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT), Load.Loading)
 
     fun range(value: Range) {
