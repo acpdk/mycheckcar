@@ -26,7 +26,6 @@ Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin M
 | `…/messages/` | Typed messages, `ProductEn` and `ProductEs` |
 | `app/src/commonMain/sqldelight/` | Schema: `vehicle`, `entry`, `reminder` |
 | `dk/`, `core/` | Boilerplate kit and shell, synced from upstream |
-| `net/`, `backend/` | Upstream modules, not linked into the app |
 | `androidApp/`, `iosApp/` | Platform entry points |
 | `e2e/standalone/` | Maestro flows |
 
@@ -50,7 +49,6 @@ maestro test e2e/standalone               # end-to-end flows on a debug build
 | `scripts/dk-sync.sh <diseno-base>` | Copies the DK kit and fonts into `dk/` and rewrites `dk/dk.lock` |
 | `scripts/dk-check.sh` | Fails if `dk/` differs from `dk/dk.lock` |
 | `scripts/ios-config.sh` | Writes the iOS build settings from `product.properties` |
-| `scripts/api-check.sh` | Fails if `openapi.json` differs from `openapi.lock` |
 | `scripts/size-budget.sh` | Fails if the release APK is over its budget |
 | `./gradlew brand` | Regenerates the app icons, launch colors and store images from `product.properties` |
 | `./gradlew licences` | Rewrites `Licences.kt` (shown in About) from the POMs of every Android and iOS dependency; CI fails if it is out of date |

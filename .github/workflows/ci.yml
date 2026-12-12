@@ -28,7 +28,6 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
       - run: scripts/dk-check.sh
-      - run: scripts/api-check.sh
       - run: ./gradlew check verifyRoborazziJvm :androidApp:assembleRelease
       - run: ./gradlew licences && git diff --exit-code -- app/src/commonMain
       - run: scripts/size-budget.sh
@@ -62,7 +61,7 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
-      - run: ./gradlew :androidApp:assembleDebug -Pbackend.origin.debug=
+      - run: ./gradlew :androidApp:assembleDebug
       - run: scripts/maestro-install.sh
       - name: Enable KVM
         run: |
@@ -90,7 +89,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
       - run: brew install xcodegen
       - run: scripts/ios-config.sh && xcodegen --spec iosApp/project.yml
-      - run: xcodebuild -project iosApp/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build/ios ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO BACKEND_ORIGIN= build
+      - run: xcodebuild -project iosApp/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build/ios ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
       - run: scripts/maestro-install.sh
       - name: Boot a simulator and run the standalone flows
         run: |

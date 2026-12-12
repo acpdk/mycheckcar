@@ -11,6 +11,6 @@ A feature is a class that implements `dev.acpdk.core.Feature`. The notes example
 7. **Settings.** Implement `Feature.Settings(slot, navigator)` to add groups to the DK order: `Own`, `Security`, `Devices`, `Data`. Appearance and About belong to the shell.
 8. **Tests.** Store and model tests on the JVM with an in-memory driver; a UI flow in `AppTest`; reference screenshots in `ScreenshotTest`.
 
-A feature can also return a `Gate` (shown before the app's views while it is closed, like the backend sign-in) and run work at launch in `start()`.
+A feature can also return a `Gate` (shown before the app's views while it is closed, like a sign-in screen) and run work at launch in `start()`.
 
 Work that must outlive a screen, such as Undo after the screen closed, runs in `LocalAppScope`. Short confirmations use `LocalToast`.
