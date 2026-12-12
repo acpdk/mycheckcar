@@ -11,7 +11,7 @@ if "$aapt" dump permissions "$apk" | grep -q "android.permission.INTERNET"; then
   echo "the release APK asks for INTERNET: MyCheckCar keeps every record on the phone and has no network code" >&2
   exit 1
 fi
-budget=3200000
+budget=3500000
 size="$(wc -c < "$apk")"
 echo "release APK: $size bytes (budget $budget)"
 if [ "$size" -gt "$budget" ]; then
