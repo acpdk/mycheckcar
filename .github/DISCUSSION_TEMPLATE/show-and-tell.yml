@@ -1,0 +1,13 @@
+title: "[Show] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Built it yourself, tracked a car for a year, found a neat use? Show it here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What you did
+      description: Screenshots or a link are welcome. Leave out plates and other private details.
+    validations:
+      required: true

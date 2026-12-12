@@ -119,3 +119,4 @@ jobs:
         with:
           tool: zizmor
       - run: zizmor --offline .github/workflows
+      - run: node --test .github/scripts/contribution-gate.test.mjs

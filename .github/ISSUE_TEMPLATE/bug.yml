@@ -1,0 +1,34 @@
+name: Bug report
+description: Something crashes, shows a wrong figure or loses data.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: For security issues, do not use this form. Report them privately from the Security tab. Leave out your plates, notes and any other private data.
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Settings → About.
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to reproduce
+      description: The steps, and the entries involved if a figure is wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what you expected
+      description: Screenshots are welcome.
+    validations:
+      required: true

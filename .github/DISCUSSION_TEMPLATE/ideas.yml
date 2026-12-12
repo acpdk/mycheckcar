@@ -1,0 +1,22 @@
+title: "[Idea] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        MyCheckCar keeps everything on the phone, with no accounts or server.
+        Ideas that fit [the plan](https://github.com/acpdk/mycheckcar/blob/main/PLAN.md)
+        are the easiest to take on.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What is missing or hard today.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: What you suggest, and which screen it touches.
+    validations:
+      required: true

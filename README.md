@@ -68,7 +68,7 @@ On Linux the iOS sources compile to klibs (`kotlin.native.enableKlibsCrossCompil
 - Nothing leaves the device: no accounts, no analytics, no crash reporters, no location and no `INTERNET` permission, which CI checks on every release build. The only way data goes out is a CSV export the user shares themselves.
 - Backups and device transfer are off (`allowBackup="false"`, `data_extraction_rules.xml` excludes everything): the data lives only on the phone, and the CSV export is the copy.
 - Release builds use R8 with resource shrinking. The upload key is read from the environment, never from the repository.
-- Dependencies are adopted only after 14 days (60 for majors), through Renovate; GitHub Actions are pinned by commit.
+- Dependencies are adopted only after 14 days (60 for majors), through Dependabot with a cooldown; GitHub Actions are pinned by commit.
 
 ## Next
 
