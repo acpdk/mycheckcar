@@ -73,7 +73,6 @@ On Linux the iOS sources compile to klibs (`kotlin.native.enableKlibsCrossCompil
 ## Next
 
 - CSV import, custom categories, miles and gallons.
-- The website with the privacy policy and terms at `https://mycheckcar.com/en/legal/privacy` and `/terms`, and the server at `https://api.mycheckcar.com`. Contact: mycheckcar@acpdk.com.
 
 ## Licence
 
