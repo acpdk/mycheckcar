@@ -32,8 +32,6 @@ abstract class GenerateProductTask : DefaultTask() {
         val letters = value("brand.letters")
         val color = value("brand.color")
         val family = product.getProperty("brand.family")?.trim().orEmpty()
-        val community = product.getProperty("community.url")?.trim().orEmpty().removeSuffix("/")
-        if (community.isNotEmpty()) url(community)
         val contact = product.getProperty("contact.email")?.trim().orEmpty()
         val patreon = product.getProperty("support.patreon")?.trim().orEmpty()
         if (patreon.isNotEmpty()) url(patreon)
@@ -52,7 +50,6 @@ abstract class GenerateProductTask : DefaultTask() {
             |
             |internal object ProductConfig {
             |    val brand: DkBrand = DkBrand(${quote(name)}, ${quote(letters)}, DkApp.$color.claro, DkApp.$color.oscuro, family = ${if (family.isEmpty()) "null" else quote(family)})
-            |    const val COMMUNITY_URL: String = ${quote(community)}
             |    const val CONTACT: String = ${quote(contact)}
             |    const val PATREON: String = ${quote(patreon)}
             |    const val PRIVACY_POLICY_VERSION: String = ${quote(value("privacy.policy.version"))}

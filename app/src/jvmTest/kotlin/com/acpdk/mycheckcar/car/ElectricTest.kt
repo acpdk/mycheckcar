@@ -1,7 +1,5 @@
 package com.acpdk.mycheckcar.car
 
-import com.acpdk.mycheckcar.community.Json
-import com.acpdk.mycheckcar.community.Reports
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -26,18 +24,6 @@ class ElectricTest {
         assertEquals(Consumption(23_000, 600), summary.charging)
         assertEquals(16.0, Stats.consumptionTrend(plugIn, Day.of(2026, 1, 1), electric = true).first().value)
         assertEquals(100.0, Stats.priceTrend(plugIn, Day.of(2026, 1, 1), electric = true).first().value)
-    }
-
-    @Test
-    fun anElectricCarReportsItsChargesAndAPlugInHybridItsFuel() {
-        val ev = Vehicle(VehicleId(1), "Ioniq", "Hyundai", "Ioniq 5", 2023, "", Fuel.Electric, "EUR", false)
-        val phev = ev.copy(fuel = Fuel.PlugInHybrid)
-        fun fuelVolume(vehicle: Vehicle) =
-            Reports.build(listOf(vehicle), plugIn, Day.of(2026, 11, 29), null)
-                .single { it.key.startsWith("fuel/") }
-                .let { (Json.parse(it.payload) as Json.Obj).obj("body")?.long("volume") }
-        assertEquals(23_000L, fuelVolume(ev))
-        assertEquals(20_000L, fuelVolume(phev))
     }
 
     @Test

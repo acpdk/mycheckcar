@@ -20,7 +20,6 @@ public fun androidGraph(context: Context, activity: () -> Activity?, notifier: N
         AndroidSharing(app, activity),
         AndroidFiles(app, activity),
         notifier,
-        ProductConfig.COMMUNITY_URL.takeIf { it.isNotEmpty() }?.let(::AndroidCommunityApi),
     ) { LocalDate.now().toEpochDay() }
 }
 

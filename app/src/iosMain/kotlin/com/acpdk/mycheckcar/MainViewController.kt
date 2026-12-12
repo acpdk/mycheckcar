@@ -42,7 +42,6 @@ private fun iosGraph(): AppGraph {
         IosSharing(),
         IosFiles(),
         IosNotifier(),
-        ProductConfig.COMMUNITY_URL.takeIf { it.isNotEmpty() }?.let(::IosCommunityApi),
         ::today,
     )
 }

@@ -29,8 +29,6 @@ import com.acpdk.mycheckcar.car.ReminderId
 import com.acpdk.mycheckcar.car.ServiceType
 import com.acpdk.mycheckcar.car.Vehicle
 import com.acpdk.mycheckcar.car.VehicleId
-import com.acpdk.mycheckcar.community.FakeServer
-import com.acpdk.mycheckcar.community.KNOWLEDGE
 import com.acpdk.mycheckcar.garage.GarageStore
 import com.acpdk.mycheckcar.messages.ProductEn
 import com.acpdk.mycheckcar.messages.ProductEs
@@ -52,8 +50,7 @@ class ScreenshotTest {
 
     private fun screens(name: String, language: LanguageChoice, theme: Tema) =
         runSkikoComposeUiTest(Size(WIDTH * SCALE, HEIGHT * SCALE), Density(SCALE)) {
-            val graph = testGraph(community = FakeServer(KNOWLEDGE))
-            val community = requireNotNull(graph.community)
+            val graph = testGraph()
             val words = WORDS.getValue(language)
             val m = if (language == LanguageChoice.Spanish) ProductEs else ProductEn
             runBlocking {
@@ -63,11 +60,7 @@ class ScreenshotTest {
             setContent { Resumed { App(graph) } }
             settle()
             onRoot().captureRoboImage("screenshots/$name-empty.png")
-            runBlocking {
-                fill(graph.store)
-                community.enable(true)
-                community.sync()
-            }
+            runBlocking { fill(graph.store) }
             settle()
             onRoot().captureRoboImage("screenshots/$name-log.png")
             onAllNodesWithText(words.fillUp).onFirst().performClick()
@@ -84,12 +77,9 @@ class ScreenshotTest {
                 if (file == "stats") {
                     onNodeWithText(m.statsRangeYear).performScrollTo().performClick()
                     settle()
-                    onNodeWithText(m.statsCommunity).performScrollTo()
-                    settle()
-                    onRoot().captureRoboImage("screenshots/$name-trends.png")
                     onNodeWithText(m.statsByKind).performScrollTo()
                     settle()
-                    onRoot().captureRoboImage("screenshots/$name-community.png")
+                    onRoot().captureRoboImage("screenshots/$name-trends.png")
                 }
             }
             onAllNodesWithText("León").onFirst().performClick()
@@ -170,18 +160,6 @@ class ScreenshotTest {
         onNodeWithContentDescription(words.settings).performClick()
         settle()
         onRoot().captureRoboImage("screenshots/$name-settings.png")
-        onNodeWithText(m.communityShare).performScrollTo().performClick()
-        settle()
-        onNodeWithText(m.communityShare).performClick()
-        settle()
-        onRoot().captureRoboImage("screenshots/$name-consent.png")
-        onNodeWithText(m.shareAccept).performScrollTo().performClick()
-        settle()
-        onNodeWithText(m.sharedData).performScrollTo().performClick()
-        settle()
-        onRoot().captureRoboImage("screenshots/$name-shared.png")
-        onNodeWithContentDescription(words.back).performClick()
-        settle()
         onNodeWithText(m.dataDelete).performScrollTo()
         settle()
         onRoot().captureRoboImage("screenshots/$name-data.png")
