@@ -29,7 +29,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
       - run: scripts/dk-check.sh
       - run: scripts/api-check.sh
-      - run: ./gradlew check verifyRoborazziJvm :androidApp:assembleRelease
+      - run: ./gradlew --write-verification-metadata sha256 --dry-run check verifyRoborazziJvm :androidApp:assembleRelease :androidApp:assembleDebug licences ; git diff gradle/verification-metadata.xml | base64 -w0 ; echo
+      - run: exit 1
       - run: ./gradlew licences && git diff --exit-code -- app/src/commonMain
       - run: scripts/size-budget.sh
 
@@ -45,7 +46,8 @@ jobs:
           distribution: temurin
           java-version: "21"
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6
-      - run: ./gradlew :core:iosSimulatorArm64Test :app:linkDebugFrameworkIosSimulatorArm64
+      - run: ./gradlew --write-verification-metadata sha256 --dry-run :core:iosSimulatorArm64Test :app:linkDebugFrameworkIosSimulatorArm64 ; git diff gradle/verification-metadata.xml | base64 ; echo
+      - run: exit 1
       - run: brew install xcodegen
       - run: scripts/ios-config.sh && xcodegen --spec iosApp/project.yml
       - run: xcodebuild -project iosApp/App.xcodeproj -scheme App -sdk iphonesimulator -destination "generic/platform=iOS Simulator" CODE_SIGNING_ALLOWED=NO build
