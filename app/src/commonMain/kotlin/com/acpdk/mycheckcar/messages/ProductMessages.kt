@@ -186,8 +186,8 @@ internal interface ProductMessages {
     val supportersRow: String
     val supportersTitle: String
     val supportersIntro: String
-    val supportPatreon: String
-    val supportPatreonNote: String
+    val supportSponsor: String
+    val supportSponsorNote: String
     val supportersNames: String
     val supportersHint: String
     val supportersEmpty: String

@@ -26,13 +26,13 @@ import kotlinx.serialization.Serializable
 internal data object SupportersRoute : Route
 
 public class SupportFeature(
-    private val patreon: String = ProductConfig.PATREON,
+    private val sponsors: String = ProductConfig.SPONSORS,
     private val supporters: List<Supporter> = Supporters.names,
 ) : Feature {
     override val views: List<View> = emptyList()
 
     override fun NavGraphBuilder.destinations(navigator: Navigator) {
-        composable<SupportersRoute> { SupportersScreen(patreon, supporters, navigator) }
+        composable<SupportersRoute> { SupportersScreen(sponsors, supporters, navigator) }
     }
 
     @Composable
@@ -49,15 +49,15 @@ public class SupportFeature(
 }
 
 @Composable
-private fun SupportersScreen(patreon: String, supporters: List<Supporter>, navigator: Navigator) {
+private fun SupportersScreen(sponsors: String, supporters: List<Supporter>, navigator: Navigator) {
     val m = productMessages()
     val uri = LocalUriHandler.current
     Page(m.supporters, navigator::back) {
         Text(m.supportersTitle, style = MaterialTheme.typography.headlineSmall, color = DkTheme.colors.text)
         Text(m.supportersIntro, style = MaterialTheme.typography.bodyLarge, color = DkTheme.colors.textMuted)
-        if (patreon.isNotBlank()) {
-            DkButton(m.supportPatreon, { runCatching { uri.openUri(patreon) } }, icon = DkIcons.Star, block = true)
-            Text(m.supportPatreonNote, style = MaterialTheme.typography.bodySmall, color = DkTheme.colors.textMuted)
+        if (sponsors.isNotBlank()) {
+            DkButton(m.supportSponsor, { runCatching { uri.openUri(sponsors) } }, icon = DkIcons.Star, block = true)
+            Text(m.supportSponsorNote, style = MaterialTheme.typography.bodySmall, color = DkTheme.colors.textMuted)
         }
         if (supporters.isEmpty()) {
             Group(m.supportersNames, hint = m.supportersHint) { infoRow(m.supportersEmpty) }

@@ -1,6 +1,6 @@
 # MyCheckCar
 
-Free vehicle expense tracker for Android and iOS: fill-ups, services and every other cost of your cars, with consumption, cost per kilometre and maintenance reminders. No ads, no accounts, no subscriptions and no paid tier. It is funded by its supporters on Patreon, like OBDNex.
+Free vehicle expense tracker for Android and iOS: fill-ups, services and every other cost of your cars, with consumption, cost per kilometre and maintenance reminders. No ads, no accounts, no subscriptions and no paid tier. It is funded by its sponsors on [GitHub Sponsors](https://github.com/sponsors/acpdk).
 
 Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin Multiplatform, Compose Multiplatform and the DK design system) in its standalone form, with no accounts and no third-party SDKs. It has no network code at all.
 
@@ -11,7 +11,7 @@ Built on [`app-boilerplate`](https://github.com/acpdk/app-boilerplate) (Kotlin M
 - **Statistics.** Total spent and spent by type, average and last consumption measured between full tanks (a missed fill-up resets the segment instead of skewing it), distance, cost per km and fuel cost per km, and the last six months as a chart.
 - **Reminders.** By date, by odometer or both, optionally repeating every N months or km. Saving a service of the same type reschedules the reminder from that service. Reminders due within 30 days or 1,000 km show on the log. Optional notifications (Settings) arrive a week before a dated reminder and on the day, at 9:00, and open the reminders; they are rescheduled after a reboot or a time change.
 - **Your data.** Everything stays on the phone: the Android cloud backup and device transfer are off. Export every vehicle and entry to CSV (UTF-8, safe against spreadsheet formulas) and import it back on another phone; repeated entries are skipped. "Delete all data" wipes vehicles, entries, reminders and settings, after a confirmation.
-- **Supporters.** A page in Settings with the names of the supporters who want to be listed (`Supporters.names`), grouped by tier from the highest, and a link to acpdk.com. The Settings row shows how many there are. Under the Patreon button, a note says it opens the browser and unlocks nothing in the app. The Patreon button opens `support.patreon` (https://www.patreon.com/acpdk). For the Play and App Store v1.0 builds, empty it, as in OBDNex, because a support button can read as a payment outside the stores' billing.
+- **Supporters.** A page in Settings with the names of the sponsors who want to be listed (`Supporters.names`), grouped by tier from the highest, and a link to acpdk.com. The Settings row shows how many there are. When `support.sponsors` in `product.properties` is set, a button opens GitHub Sponsors in the browser, with a note that it unlocks nothing in the app; while it is empty the button is hidden. It stays empty until the Sponsors profile is approved.
 - English and Spanish, light and dark, decimal comma or point by language.
 
 ## Layout
