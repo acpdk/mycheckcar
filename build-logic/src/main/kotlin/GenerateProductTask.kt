@@ -33,8 +33,8 @@ abstract class GenerateProductTask : DefaultTask() {
         val color = value("brand.color")
         val family = product.getProperty("brand.family")?.trim().orEmpty()
         val contact = product.getProperty("contact.email")?.trim().orEmpty()
-        val patreon = product.getProperty("support.patreon")?.trim().orEmpty()
-        if (patreon.isNotEmpty()) url(patreon)
+        val sponsors = product.getProperty("support.sponsors")?.trim().orEmpty()
+        if (sponsors.isNotEmpty()) url(sponsors)
         if (letters.length !in 1..2) throw GradleException("brand.letters must be one or two characters")
         if (!color.matches(Regex("[A-Z][A-Za-z]+"))) throw GradleException("brand.color must name a DkApp entry, such as Notes")
         val directory = output.get().asFile.resolve(packageName.get().replace('.', '/'))
@@ -51,7 +51,7 @@ abstract class GenerateProductTask : DefaultTask() {
             |internal object ProductConfig {
             |    val brand: DkBrand = DkBrand(${quote(name)}, ${quote(letters)}, DkApp.$color.claro, DkApp.$color.oscuro, family = ${if (family.isEmpty()) "null" else quote(family)})
             |    const val CONTACT: String = ${quote(contact)}
-            |    const val PATREON: String = ${quote(patreon)}
+            |    const val SPONSORS: String = ${quote(sponsors)}
             |    const val PRIVACY_POLICY_VERSION: String = ${quote(value("privacy.policy.version"))}
             |    val legal: Legal = Legal(${quote(url(value("legal.privacy.url")))}, ${quote(url(value("legal.terms.url")))})
             |}

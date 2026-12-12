@@ -199,9 +199,9 @@ internal object ProductEs : ProductMessages {
     override val supportersTitle = "Gratis, sin trampa"
     override val supportersIntro =
         "Todas las apps que creo y publico son completamente gratis: sin anuncios, sin pagos, sin cuentas y sin vender datos. " +
-            "Si MyCheckCar te ayuda, puedes apoyarla en Patreon y tu nombre aparecerá aquí, en cada actualización."
-    override val supportPatreon = "Apoyar en Patreon"
-    override val supportPatreonNote = "Se abre Patreon en el navegador. Apoyar es voluntario y no desbloquea nada en la app."
+            "Si MyCheckCar te ayuda, puedes patrocinarla en GitHub y, si quieres, tu nombre aparecerá aquí en cada actualización."
+    override val supportSponsor = "Patrocinar en GitHub"
+    override val supportSponsorNote = "Se abre GitHub Sponsors en el navegador. Patrocinar es voluntario y no desbloquea nada en la app."
     override val supportersNames = "Mecenas"
     override val supportersHint = "Los nombres nuevos se añaden en cada actualización."
     override val supportersEmpty = "Aún no hay nombres. El tuyo puede ser el primero."
