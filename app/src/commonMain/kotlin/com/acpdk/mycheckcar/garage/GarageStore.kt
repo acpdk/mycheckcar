@@ -144,44 +144,42 @@ public class GarageStore(
 
     public suspend fun select(id: VehicleId): Unit = preferences.set(SELECTED, id.value)
 
-    public suspend fun save(vehicle: Vehicle): VehicleId =
-        withContext(io) {
-            vehicles.transactionWithResult {
-                if (vehicle.id.value == NEW) {
-                    vehicles.insert(
-                        vehicle.name,
-                        vehicle.make,
-                        vehicle.model,
-                        vehicle.year?.toLong(),
-                        vehicle.plate,
-                        vehicle.fuel.id,
-                        vehicle.currency,
-                        flag(vehicle.work),
-                        vehicle.units.distance.id,
-                        vehicle.units.volume.id,
-                        vehicle.units.economy.id,
-                        now(),
-                    )
-                    VehicleId(vehicles.lastId().executeAsOne())
-                } else {
-                    vehicles.update(
-                        vehicle.name,
-                        vehicle.make,
-                        vehicle.model,
-                        vehicle.year?.toLong(),
-                        vehicle.plate,
-                        vehicle.fuel.id,
-                        vehicle.currency,
-                        flag(vehicle.archived),
-                        flag(vehicle.work),
-                        vehicle.units.distance.id,
-                        vehicle.units.volume.id,
-                        vehicle.units.economy.id,
-                        vehicle.id.value,
-                    )
-                    vehicle.id
-                }
-            }
+    public suspend fun save(vehicle: Vehicle): VehicleId = withContext(io) { vehicles.transactionWithResult { write(vehicle) } }
+
+    private fun write(vehicle: Vehicle): VehicleId =
+        if (vehicle.id.value == NEW) {
+            vehicles.insert(
+                vehicle.name,
+                vehicle.make,
+                vehicle.model,
+                vehicle.year?.toLong(),
+                vehicle.plate,
+                vehicle.fuel.id,
+                vehicle.currency,
+                flag(vehicle.work),
+                vehicle.units.distance.id,
+                vehicle.units.volume.id,
+                vehicle.units.economy.id,
+                now(),
+            )
+            VehicleId(vehicles.lastId().executeAsOne())
+        } else {
+            vehicles.update(
+                vehicle.name,
+                vehicle.make,
+                vehicle.model,
+                vehicle.year?.toLong(),
+                vehicle.plate,
+                vehicle.fuel.id,
+                vehicle.currency,
+                flag(vehicle.archived),
+                flag(vehicle.work),
+                vehicle.units.distance.id,
+                vehicle.units.volume.id,
+                vehicle.units.economy.id,
+                vehicle.id.value,
+            )
+            vehicle.id
         }
 
     public suspend fun deleteVehicle(id: VehicleId): Unit =
@@ -198,28 +196,32 @@ public class GarageStore(
         val known = allVehicles.first().toMutableList()
         val existing = allEntries.first().map(::fingerprint).toMutableSet()
         val custom = categories.first().toMutableList()
-        var added = 0
-        rows.forEach { (vehicle, entry) ->
-            val id =
-                known.firstOrNull { it.name == vehicle.name && it.plate == vehicle.plate }?.id
-                    ?: save(vehicle.copy(id = VehicleId(NEW))).also { known += vehicle.copy(id = it) }
-            if (entry.kind == EntryKind.Income) markWork(id, known)
-            val imported = entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
-            if (existing.add(fingerprint(imported))) {
-                save(imported)
-                added++
+        return withContext(io) {
+            vehicles.transactionWithResult {
+                var added = 0
+                rows.forEach { (vehicle, entry) ->
+                    val id =
+                        known.firstOrNull { it.name == vehicle.name && it.plate == vehicle.plate }?.id
+                            ?: write(vehicle.copy(id = VehicleId(NEW))).also { known += vehicle.copy(id = it) }
+                    if (entry.kind == EntryKind.Income) markWork(id, known)
+                    val imported = entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
+                    if (existing.add(fingerprint(imported))) {
+                        write(imported)
+                        added++
+                    }
+                }
+                added
             }
         }
-        return added
     }
 
     public suspend fun addCategory(kind: EntryKind, name: String): Category =
-        withContext(io) {
-            categoryQueries.transactionWithResult {
-                categoryQueries.insert(kind.id, name.trim())
-                Category(categoryQueries.lastId().executeAsOne(), kind, name.trim())
-            }
-        }
+        withContext(io) { categoryQueries.transactionWithResult { insertCategory(kind, name) } }
+
+    private fun insertCategory(kind: EntryKind, name: String): Category {
+        categoryQueries.insert(kind.id, name.trim())
+        return Category(categoryQueries.lastId().executeAsOne(), kind, name.trim())
+    }
 
     public suspend fun rename(category: Category, name: String): Unit = withContext(io) { categoryQueries.rename(name.trim(), category.id) }
 
@@ -237,63 +239,62 @@ public class GarageStore(
             preferences.set(SELECTED, 0L)
         }
 
-    private suspend fun resolve(entry: Entry, custom: MutableList<Category>): String? {
+    private fun resolve(entry: Entry, custom: MutableList<Category>): String? {
         val name = entry.category?.takeIf { it.startsWith(Csv.CUSTOM) }?.removePrefix(Csv.CUSTOM)?.trim() ?: return entry.category
         val found = custom.firstOrNull { it.kind == entry.kind && it.name.equals(name, ignoreCase = true) }
-        return (found ?: addCategory(entry.kind, name).also { custom += it }).key
+        return (found ?: insertCategory(entry.kind, name).also { custom += it }).key
     }
 
-    private suspend fun markWork(id: VehicleId, known: MutableList<Vehicle>) {
+    private fun markWork(id: VehicleId, known: MutableList<Vehicle>) {
         val index = known.indexOfFirst { it.id == id }
         val vehicle = known.getOrNull(index)?.takeUnless { it.work } ?: return
         known[index] = vehicle.copy(work = true)
-        save(known[index])
+        write(known[index])
     }
 
     private fun fingerprint(entry: Entry) =
         listOf(entry.vehicle.value, entry.day.epochDay, entry.kind, entry.odometer, entry.cents, entry.volume)
 
-    public suspend fun save(entry: Entry): EntryId =
-        withContext(io) {
-            entries.transactionWithResult {
-                val id =
-                    if (entry.id.value == NEW) {
-                        entries.insert(
-                            entry.vehicle.value,
-                            entry.kind.id,
-                            entry.day.epochDay,
-                            entry.odometer,
-                            entry.cents,
-                            entry.category,
-                            entry.note,
-                            entry.volume,
-                            flag(entry.fullTank),
-                            flag(entry.missedPrevious),
-                            flag(entry.electric),
-                            Item.join(entry.items),
-                        )
-                        EntryId(entries.lastId().executeAsOne())
-                    } else {
-                        entries.update(
-                            entry.kind.id,
-                            entry.day.epochDay,
-                            entry.odometer,
-                            entry.cents,
-                            entry.category,
-                            entry.note,
-                            entry.volume,
-                            flag(entry.fullTank),
-                            flag(entry.missedPrevious),
-                            flag(entry.electric),
-                            Item.join(entry.items),
-                            entry.id.value,
-                        )
-                        entry.id
-                    }
-                reschedule(entry)
-                id
+    public suspend fun save(entry: Entry): EntryId = withContext(io) { entries.transactionWithResult { write(entry) } }
+
+    private fun write(entry: Entry): EntryId {
+        val id =
+            if (entry.id.value == NEW) {
+                entries.insert(
+                    entry.vehicle.value,
+                    entry.kind.id,
+                    entry.day.epochDay,
+                    entry.odometer,
+                    entry.cents,
+                    entry.category,
+                    entry.note,
+                    entry.volume,
+                    flag(entry.fullTank),
+                    flag(entry.missedPrevious),
+                    flag(entry.electric),
+                    Item.join(entry.items),
+                )
+                EntryId(entries.lastId().executeAsOne())
+            } else {
+                entries.update(
+                    entry.kind.id,
+                    entry.day.epochDay,
+                    entry.odometer,
+                    entry.cents,
+                    entry.category,
+                    entry.note,
+                    entry.volume,
+                    flag(entry.fullTank),
+                    flag(entry.missedPrevious),
+                    flag(entry.electric),
+                    Item.join(entry.items),
+                    entry.id.value,
+                )
+                entry.id
             }
-        }
+        reschedule(entry)
+        return id
+    }
 
     public suspend fun delete(id: EntryId): Entry? =
         withContext(io) {
