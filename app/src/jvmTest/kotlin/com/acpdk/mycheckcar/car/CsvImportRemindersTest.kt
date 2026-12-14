@@ -7,7 +7,6 @@ import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** Importing a CSV only adds entries: the reminders already on the phone are not moved or ended by the imported services. */
 class CsvImportRemindersTest {
     private val leon = Vehicle(VehicleId(GarageStore.NEW), "León", "Seat", "Leon", 2016, "1234ABC", Fuel.Diesel, "EUR", false)
 

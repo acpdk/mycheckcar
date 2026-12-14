@@ -12,7 +12,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** An import that fails halfway, as when the process dies or the disk fills up, must leave the phone's data as it was. */
 class CsvImportAtomicTest {
     private val leon = Vehicle(VehicleId(1), "León", "Seat", "Leon", 2016, "1234ABC", Fuel.Diesel, "EUR", false)
     private val golf = leon.copy(name = "Golf", make = "VW", model = "Golf", plate = "9999XYZ")
