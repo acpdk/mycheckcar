@@ -192,7 +192,10 @@ public class GarageStore(
             }
         }
 
-    /** Adds the rows in one transaction: a failure or a killed process leaves the store as it was. */
+    /**
+     * Adds the rows in one transaction: a failure or a killed process leaves the store as it was.
+     * It only adds: reminders stay as they are, so an old or forged service row cannot move or end them.
+     */
     public suspend fun import(rows: List<Csv.Row>): Int {
         val known = allVehicles.first().toMutableList()
         val existing = allEntries.first().map(::fingerprint).toMutableSet()
@@ -207,7 +210,7 @@ public class GarageStore(
                     if (entry.kind == EntryKind.Income) markWork(id, known)
                     val imported = entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
                     if (existing.add(fingerprint(imported))) {
-                        write(imported)
+                        write(imported, reschedule = false)
                         added++
                     }
                 }
@@ -258,7 +261,7 @@ public class GarageStore(
 
     public suspend fun save(entry: Entry): EntryId = withContext(io) { entries.transactionWithResult { write(entry) } }
 
-    private fun write(entry: Entry): EntryId {
+    private fun write(entry: Entry, reschedule: Boolean = true): EntryId {
         val id =
             if (entry.id.value == NEW) {
                 entries.insert(
@@ -293,7 +296,7 @@ public class GarageStore(
                 )
                 entry.id
             }
-        reschedule(entry)
+        if (reschedule) reschedule(entry)
         return id
     }
 
