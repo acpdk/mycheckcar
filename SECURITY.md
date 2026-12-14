@@ -17,6 +17,6 @@ Say what you found, how to reproduce it and the app version. I will answer withi
 
 ## Scope
 
-In scope: the Android and iOS app in this repository, its CSV import and export, its optional anonymous sharing, and its build and release scripts.
+In scope: the Android and iOS app in this repository, its CSV import and export, and its build and release scripts.
 
 Out of scope: rooted or jailbroken devices, and attacks that need the phone already unlocked in the attacker's hands.
