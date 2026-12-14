@@ -206,7 +206,7 @@ public class GarageStore(
                     if (entry.kind == EntryKind.Income) markWork(id, known)
                     val imported = entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
                     if (existing.add(fingerprint(imported))) {
-                        write(imported)
+                        write(imported, reschedule = false)
                         added++
                     }
                 }
@@ -257,7 +257,7 @@ public class GarageStore(
 
     public suspend fun save(entry: Entry): EntryId = withContext(io) { entries.transactionWithResult { write(entry) } }
 
-    private fun write(entry: Entry): EntryId {
+    private fun write(entry: Entry, reschedule: Boolean = true): EntryId {
         val id =
             if (entry.id.value == NEW) {
                 entries.insert(
@@ -292,7 +292,7 @@ public class GarageStore(
                 )
                 entry.id
             }
-        reschedule(entry)
+        if (reschedule) reschedule(entry)
         return id
     }
 
