@@ -192,7 +192,6 @@ public class GarageStore(
             }
         }
 
-    /** Adds the rows in one transaction: a failure or a killed process leaves the store as it was. */
     public suspend fun import(rows: List<Csv.Row>): Int {
         val known = allVehicles.first().toMutableList()
         val existing = allEntries.first().map(::fingerprint).toMutableSet()
