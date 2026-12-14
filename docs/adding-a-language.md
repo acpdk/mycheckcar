@@ -31,7 +31,7 @@ Keep the tone of the existing languages: short, plain sentences, no jargon, and 
 - **Units:** every vehicle has its own distance (km or mi), volume (litres, US or imperial gallons) and fuel economy (l/100 km, km/l, mpg US or UK). Defaults follow the device's country (`Regions.units`). Unit symbols are international.
 - **Currencies:** any ISO 4217 code (`Currencies.all`). The default follows the country (`Regions.currency`), and the symbol falls back to the code.
 - **Dates:** stored as days and shown with the language's month names. Dates are typed as ISO `YYYY-MM-DD`, the same in every country.
-- **Data and server:** everything is stored and sent in km, ml (Wh for electric) and cents, whatever the units on screen, so the CSV and the anonymous reports do not depend on the language or the units.
+- **Data:** everything is stored in km, ml (Wh for electric) and cents, whatever the units on screen, so the database and the CSV do not depend on the language or the units.
 
 ## 4. Check
 
