@@ -11,6 +11,7 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -66,7 +67,7 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo, l
         LocalLegal provides product.legal,
     ) {
         DkTheme(tema = theme, strings = kitStrings()) {
-            Box(Modifier.fillMaxSize().background(DkTheme.colors.bg)) {
+            Box(Modifier.fillMaxSize().background(DkTheme.colors.bg).imePadding()) {
                 val pending = remember { mutableStateOf<Route?>(null) }
                 Gated(product, links, pending) {
                     Main(

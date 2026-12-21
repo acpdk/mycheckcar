@@ -73,7 +73,23 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
-          script: adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk && "$HOME/.maestro/bin/maestro" test e2e/standalone
+          profile: pixel_6
+          cores: 4
+          ram-size: 4096M
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -camera-front none
+          script: scripts/e2e-android.sh
+      - name: Show where a failed flow stopped
+        if: failure()
+        run: |
+          find e2e-debug -name 'commands*.json' -exec python3 scripts/maestro-steps.py {} + || true
+          for f in e2e-debug/screen-*.csv e2e-debug/crash-*.txt e2e-debug/anr-*.txt; do [ -f "$f" ] && { echo "== $f"; cat "$f"; }; done; true
+      # Screenshots and the step log of a failed flow, so a red run says where it stopped.
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-android-debug
+          path: e2e-debug
+          retention-days: 7
 
   e2e-ios:
     runs-on: macos-15

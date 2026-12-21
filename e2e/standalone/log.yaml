@@ -4,20 +4,26 @@ appId: com.acpdk.mycheckcar
     clearState: true
 - assertVisible: "Start with your vehicle"
 - tapOn: "Add vehicle"
-- tapOn: "Name"
+- tapOn:
+    text: "Name"
+    index: 1
 - inputText: "Golf"
-- hideKeyboard
+# index 1 is the field itself; index 0 is its label, which does not focus it.
+# The keyboard stays open on purpose: Save must still scroll into view above it.
 - scrollUntilVisible:
     element: "Save"
 - tapOn: "Save"
 - assertVisible: "No entries yet"
 - tapOn: "Add"
 - tapOn: "Fill-up"
-- tapOn: "Odometer"
+- tapOn:
+    text: "Odometer.*"
+    index: 1
 - inputText: "12000"
-- tapOn: "Litres"
+- tapOn:
+    text: "Litres|Gallons"
+    index: 1
 - inputText: "40"
-- hideKeyboard
 - scrollUntilVisible:
     element: "Save"
 - tapOn: "Save"
