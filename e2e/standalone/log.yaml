@@ -21,7 +21,7 @@ appId: com.acpdk.mycheckcar
     index: 1
 - inputText: "12000"
 - tapOn:
-    text: "Litres"
+    text: "Litres|Gallons"
     index: 1
 - inputText: "40"
 - scrollUntilVisible:
