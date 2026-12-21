@@ -6,18 +6,17 @@ appId: com.acpdk.mycheckcar
 - tapOn: "Add vehicle"
 - tapOn: "Name"
 - inputText: "Golf"
-- hideKeyboard
+# The keyboard stays open on purpose: Save must still scroll into view above it.
 - scrollUntilVisible:
     element: "Save"
 - tapOn: "Save"
 - assertVisible: "No entries yet"
 - tapOn: "Add"
 - tapOn: "Fill-up"
-- tapOn: "Odometer"
+- tapOn: "Odometer.*"
 - inputText: "12000"
 - tapOn: "Litres"
 - inputText: "40"
-- hideKeyboard
 - scrollUntilVisible:
     element: "Save"
 - tapOn: "Save"
