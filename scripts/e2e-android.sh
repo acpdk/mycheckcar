@@ -6,9 +6,9 @@ set -u
 out="$PWD/e2e-debug"
 mkdir -p "$out"
 adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk || exit 1
-# A slow emulator's launcher can raise "isn't responding" over the app; the crash
-# logs below still record MyCheckCar's own crashes, and its ANRs fail the run.
-adb shell settings put global hide_error_dialogs 1
+# On a cold CI emulator the launcher often stops responding and its dialog covers
+# the app. Maestro opens the app directly, so the launcher is switched off.
+adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher || true
 status=0
 for flow in e2e/standalone/*.yaml; do
   name="$(basename "$flow" .yaml)"
