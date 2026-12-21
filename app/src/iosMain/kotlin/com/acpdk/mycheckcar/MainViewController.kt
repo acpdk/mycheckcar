@@ -1,5 +1,6 @@
 package com.acpdk.mycheckcar
 
+import androidx.compose.ui.uikit.OnFocusBehavior
 import androidx.compose.ui.window.ComposeUIViewController
 import app.cash.sqldelight.driver.native.NativeSqliteDriver
 import dev.acpdk.core.AppInfo
@@ -26,7 +27,7 @@ private val taps = NotificationTaps { graph.openLink(it) }
 
 public fun mainViewController(): UIViewController {
     UNUserNotificationCenter.currentNotificationCenter().delegate = taps
-    return ComposeUIViewController { App(graph) }
+    return ComposeUIViewController({ onFocusBehavior = OnFocusBehavior.DoNothing }) { App(graph) }
 }
 
 public fun openLink(uri: String): Boolean = graph.openLink(uri)

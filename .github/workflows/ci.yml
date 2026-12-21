@@ -81,8 +81,8 @@ jobs:
       - name: Show where a failed flow stopped
         if: failure()
         run: |
-          find e2e-debug -name 'commands*.json' -exec python3 scripts/maestro-steps.py {} +
-          for f in e2e-debug/screen-*.csv e2e-debug/crash-*.txt; do [ -f "$f" ] && { echo "== $f"; cat "$f"; }; done; true
+          find e2e-debug -name 'commands*.json' -exec python3 scripts/maestro-steps.py {} + || true
+          for f in e2e-debug/screen-*.csv e2e-debug/crash-*.txt e2e-debug/anr-*.txt; do [ -f "$f" ] && { echo "== $f"; cat "$f"; }; done; true
       # Screenshots and the step log of a failed flow, so a red run says where it stopped.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
