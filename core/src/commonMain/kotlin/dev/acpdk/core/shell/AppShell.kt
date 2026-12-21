@@ -67,8 +67,6 @@ public fun AppShell(product: Product, preferences: Preferences, info: AppInfo, l
         LocalLegal provides product.legal,
     ) {
         DkTheme(tema = theme, strings = kitStrings()) {
-            // Edge to edge, adjustResize no longer shrinks the window: without this the keyboard
-            // covers the bottom of every form, Save included, and it cannot be scrolled into view.
             Box(Modifier.fillMaxSize().background(DkTheme.colors.bg).imePadding()) {
                 val pending = remember { mutableStateOf<Route?>(null) }
                 Gated(product, links, pending) {
