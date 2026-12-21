@@ -6,6 +6,10 @@ set -u
 out="$PWD/e2e-debug"
 mkdir -p "$out"
 adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk || exit 1
+# A slow emulator's launcher can raise "isn't responding" over the app; the crash
+# log below still records any crash or ANR of MyCheckCar itself.
+adb shell settings put global hide_error_dialogs 1
+adb logcat -c -b crash
 status=0
 for flow in e2e/standalone/*.yaml; do
   name="$(basename "$flow" .yaml)"
