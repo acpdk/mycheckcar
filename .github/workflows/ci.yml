@@ -73,7 +73,12 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
-          script: adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk && "$HOME/.maestro/bin/maestro" test --test-output-dir "$PWD/e2e-debug/run" --debug-output "$PWD/e2e-debug/debug" e2e/standalone
+          script: adb install androidApp/build/outputs/apk/debug/androidApp-debug.apk && "$HOME/.maestro/bin/maestro" test --test-output-dir "$PWD/e2e-debug/run" --debug-output "$PWD/e2e-debug/debug" e2e/standalone || { "$HOME/.maestro/bin/maestro" hierarchy --compact > e2e-debug/hierarchy.json; exit 1; }
+      - name: Show where a failed flow stopped
+        if: failure()
+        run: |
+          find e2e-debug -name 'commands*.json' -exec python3 scripts/maestro-steps.py {} +
+          cat e2e-debug/hierarchy.json 2>/dev/null || true
       # Screenshots and the step log of a failed flow, so a red run says where it stopped.
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
