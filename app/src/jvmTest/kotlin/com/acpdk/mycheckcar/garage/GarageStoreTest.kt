@@ -67,6 +67,32 @@ class GarageStoreTest {
         }
 
     @Test
+    fun loggingAnOlderServiceLeavesTheReminderAlone() =
+        runTest(dispatcher) {
+            val car = store.save(vehicle("Car"))
+            store.save(Reminder(ReminderId(GarageStore.NEW), car, "Oil", ServiceType.OilChange, Day.of(2026, 12, 1), 30_000, 12, 15_000))
+            store.save(entry(car, EntryKind.Service, 29_000, ServiceType.OilChange.id))
+            val before = store.remindersOf(car).first()
+            val old = entry(car, EntryKind.Service, 14_000, ServiceType.OilChange.id).copy(day = Day.of(2024, 5, 1))
+            val id = store.save(old)
+            store.save(old.copy(id = id, note = "garage"))
+            assertEquals(before, store.remindersOf(car).first())
+        }
+
+    @Test
+    fun correctingTheDateOfTheLatestServiceMovesTheReminderBack() =
+        runTest(dispatcher) {
+            val car = store.save(vehicle("Car"))
+            store.save(Reminder(ReminderId(GarageStore.NEW), car, "Oil", ServiceType.OilChange, Day.of(2026, 12, 1), null, 12, null))
+            store.save(entry(car, EntryKind.Service, 29_000, ServiceType.OilChange.id))
+            val mistyped = entry(car, EntryKind.Service, 14_000, ServiceType.OilChange.id).copy(day = Day.of(2035, 5, 1))
+            val id = store.save(mistyped)
+            assertEquals(Day.of(2036, 5, 1), store.remindersOf(car).first().single().dueDay)
+            store.save(mistyped.copy(id = id, day = Day.of(2025, 5, 1)))
+            assertEquals(Day.of(2027, 11, 20), store.remindersOf(car).first().single().dueDay)
+        }
+
+    @Test
     fun deletingAVehicleDeletesItsHistory() =
         runTest(dispatcher) {
             val car = store.save(vehicle("Car"))

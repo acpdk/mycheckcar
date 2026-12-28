@@ -258,6 +258,7 @@ public class GarageStore(
     public suspend fun save(entry: Entry): EntryId = withContext(io) { entries.transactionWithResult { write(entry) } }
 
     private fun write(entry: Entry, reschedule: Boolean = true): EntryId {
+        val before = entries.byId(entry.id.value, ::entry).executeAsOneOrNull()
         val id =
             if (entry.id.value == NEW) {
                 entries.insert(
@@ -292,7 +293,7 @@ public class GarageStore(
                 )
                 entry.id
             }
-        if (reschedule) reschedule(entry)
+        if (reschedule) latestOfItsType(entry.copy(id = id), before)?.let(::reschedule)
         return id
     }
 
@@ -350,6 +351,15 @@ public class GarageStore(
         }
 
     public suspend fun delete(id: ReminderId): Unit = withContext(io) { reminders.delete(id.value) }
+
+    private fun latestOfItsType(saved: Entry, before: Entry?): Entry? {
+        val others =
+            entries.forVehicle(saved.vehicle.value, ::entry).executeAsList().filter { it.id != saved.id && sameType(it, saved) }
+        val newest = others.maxByOrNull { it.day }?.takeIf { it.day > saved.day } ?: return saved
+        return newest.takeIf { before != null && sameType(before, saved) && before.day >= it.day }
+    }
+
+    private fun sameType(one: Entry, other: Entry) = one.service == other.service && one.expense == other.expense
 
     private fun reschedule(done: Entry) {
         val due =
