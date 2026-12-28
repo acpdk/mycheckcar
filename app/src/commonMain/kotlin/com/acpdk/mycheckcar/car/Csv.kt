@@ -68,7 +68,8 @@ public object Csv {
         val records = Records(text.removePrefix("\uFEFF")).all()
         val header = records.firstOrNull()?.map { it.trim() }.orEmpty()
         if (!header.containsAll(REQUIRED)) throw Invalid(1)
-        val cutShort = text.last() !in LINE_ENDS && records.last().size < header.size
+        val last = records.last()
+        val cutShort = text.last() !in LINE_ENDS && last.size < header.size && last.any { it.isNotBlank() }
         if (cutShort) throw Invalid(records.size)
         val at = header.withIndex().associate { (index, name) -> name to index }
         return records.drop(1).withIndex().filterNot { (_, fields) -> fields.all { it.isBlank() } }.map { (index, fields) ->
@@ -81,6 +82,7 @@ public object Csv {
         fun <T> need(value: T?): T = value ?: throw Invalid(line)
         val kind = need(EntryKind.entries.firstOrNull { it.id == field("kind") })
         val refuel = kind == EntryKind.Refuel
+        fun flag(name: String) = field(name).takeIf { refuel && it.isNotBlank() }?.let { need(it.lowercase().toBooleanStrictOrNull()) }
         val vehicle =
             Vehicle(
                 VehicleId(0),
@@ -104,9 +106,9 @@ public object Csv {
                 field("category").ifBlank { null }?.takeUnless { refuel },
                 field("note"),
                 field("volume").ifBlank { null }?.let { need(Numbers.parse(it, VOLUME_PLACES)) }?.takeIf { refuel },
-                !refuel || field("full_tank") != "false",
-                refuel && field("missed_previous") == "true",
-                refuel && (field("electric") == "true" || (field("electric").isBlank() && vehicle.fuel.electric)),
+                flag("full_tank") ?: true,
+                flag("missed_previous") ?: false,
+                flag("electric") ?: (refuel && vehicle.fuel.electric),
             )
         return Row(vehicle, entry)
     }
@@ -134,14 +136,17 @@ public object Csv {
         private fun inQuotes(char: Char) {
             when {
                 char == '"' && text.getOrNull(index + 1) == '"' -> field.append('"').also { index++ }
-                char == '"' -> quoted = false
+                char == '"' -> {
+                    quoted = false
+                    if (index + 1 < text.length && text[index + 1] !in FIELD_ENDS) throw Invalid(records.size + 1)
+                }
                 else -> field.append(char)
             }
         }
 
         private fun outside(char: Char) {
             when (char) {
-                '"' -> quoted = true
+                '"' -> if (field.isEmpty()) quoted = true else field.append(char)
                 ',' -> fields += field.toString().also { field.clear() }
                 '\r' -> {
                     if (text.getOrNull(index + 1) == '\n') index++
@@ -164,5 +169,6 @@ public object Csv {
     private val REQUIRED = listOf("vehicle", "date", "kind", "amount")
     private val FORMULA = setOf('=', '+', '-', '@', '\t', '\r')
     private val LINE_ENDS = setOf('\n', '\r')
+    private val FIELD_ENDS = setOf(',', '\n', '\r')
     private val QUOTED = setOf(',', '"', '\n', '\r')
 }

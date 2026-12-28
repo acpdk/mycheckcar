@@ -194,7 +194,9 @@ public class GarageStore(
 
     public suspend fun import(rows: List<Csv.Row>): Int {
         val known = allVehicles.first().toMutableList()
-        val stored = allEntries.first().groupByTo(mutableMapOf<List<Any?>, MutableList<Entry>>(), ::fingerprint)
+        val stored = allEntries.first()
+        val identical = stored.groupingBy(::identity).eachCount().toMutableMap()
+        val similar = stored.groupingBy(::fingerprint).eachCount().toMutableMap()
         val custom = categories.first().toMutableList()
         return withContext(io) {
             vehicles.transactionWithResult {
@@ -205,7 +207,10 @@ public class GarageStore(
                     if (entry.kind == EntryKind.Income) markWork(id, known)
                     entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
                 }
-                val missing = resolved.filterNot { take(stored, it, ::identical) }.filterNot { take(stored, it) { _, _ -> true } }
+                val missing =
+                    resolved
+                        .filterNot { row -> identical.take(identity(row)).also { if (it) similar.take(fingerprint(row)) } }
+                        .filterNot { similar.take(fingerprint(it)) }
                 missing.forEach { write(it, reschedule = false) }
                 missing.size
             }
@@ -249,14 +254,14 @@ public class GarageStore(
         write(known[index])
     }
 
-    private fun take(stored: Map<List<Any?>, MutableList<Entry>>, row: Entry, matches: (Entry, Entry) -> Boolean): Boolean {
-        val candidates = stored[fingerprint(row)] ?: return false
-        val index = candidates.indexOfFirst { matches(it, row) }
-        if (index >= 0) candidates.removeAt(index)
-        return index >= 0
+    private fun <K> MutableMap<K, Int>.take(key: K): Boolean {
+        val left = this[key] ?: 0
+        if (left > 0) this[key] = left - 1
+        return left > 0
     }
 
-    private fun identical(stored: Entry, row: Entry) = stored.category == row.category && stored.note == row.note
+    private fun identity(entry: Entry): List<Any?> =
+        fingerprint(entry) + listOf(entry.category, entry.note, entry.fullTank, entry.missedPrevious, entry.electric)
 
     private fun fingerprint(entry: Entry): List<Any?> =
         listOf(entry.vehicle.value, entry.day.epochDay, entry.kind, entry.odometer, entry.cents, entry.volume)

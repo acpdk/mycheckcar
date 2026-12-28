@@ -90,6 +90,33 @@ class CsvImportTest {
     }
 
     @Test
+    fun quotesInsideAHandWrittenNoteKeepEveryRow() {
+        val rows = "vehicle,date,kind,amount,note\nLeón,2026-01-02,expense,1,17\" tyre\nLeón,2026-01-03,expense,2,18\" tyre\n  "
+        assertEquals(listOf("17\" tyre", "18\" tyre"), Csv.import(rows).map { it.entry.note })
+        val broken = "vehicle,date,kind,amount,note\nLeón,2026-01-02,expense,1,\"5 a\nLeón,2026-01-03,expense,2,\"6 b\n"
+        assertEquals(2, assertFailsWith<Csv.Invalid> { Csv.import(broken) }.line)
+    }
+
+    @Test
+    fun flagsAreReadInAnyCaseAndACutOneIsRejected() {
+        val csv = Csv.export(listOf(leon), listOf(sample(1, 1000, 40_000, full = false).copy(electric = true)))
+        val shouted = Csv.import(csv.replace("true", "TRUE").replace("false", "FALSE")).single().entry
+        assertEquals(listOf(false, false, true), listOf(shouted.fullTank, shouted.missedPrevious, shouted.electric))
+        assertEquals(2, assertFailsWith<Csv.Invalid> { Csv.import(csv.trimEnd().dropLast(1)) }.line)
+    }
+
+    @Test
+    fun entriesThatDifferOnlyInTheFullTankMatchTheirOwnRow() =
+        runBlocking {
+            val full = sample(1, 1000, 40_000)
+            val graph = testGraph()
+            graph.store.import(Csv.import(Csv.export(listOf(leon), listOf(full))))
+            val both = Csv.export(listOf(leon), listOf(full.copy(fullTank = false), full.copy(id = EntryId(2))))
+            assertEquals(1, graph.store.import(Csv.import(both)))
+            assertEquals(listOf(false, true), graph.store.allEntries.first().map { it.fullTank }.sorted())
+        }
+
+    @Test
     fun aBrokenRowNamesItsLine() {
         val csv = Csv.HEADER.joinToString(",") + "\r\nLeón,,,,2026-13-40,refuel,,,1,EUR,,,,,,\r\n"
         assertEquals(2, assertFailsWith<Csv.Invalid> { Csv.import(csv) }.line)
