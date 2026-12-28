@@ -68,6 +68,8 @@ public object Csv {
         val records = Records(text.removePrefix("\uFEFF")).all()
         val header = records.firstOrNull()?.map { it.trim() }.orEmpty()
         if (!header.containsAll(REQUIRED)) throw Invalid(1)
+        val cutShort = text.last() !in LINE_ENDS && records.last().size < header.size
+        if (cutShort) throw Invalid(records.size)
         val at = header.withIndex().associate { (index, name) -> name to index }
         return records.drop(1).withIndex().filterNot { (_, fields) -> fields.all { it.isBlank() } }.map { (index, fields) ->
             val line = index + 2
@@ -124,6 +126,7 @@ public object Csv {
                 if (quoted) inQuotes(text[index]) else outside(text[index])
                 index++
             }
+            if (quoted) throw Invalid(records.size + 1)
             if (field.isNotEmpty() || fields.isNotEmpty()) end()
             return records
         }
@@ -160,5 +163,6 @@ public object Csv {
     private const val VOLUME_PLACES = 3
     private val REQUIRED = listOf("vehicle", "date", "kind", "amount")
     private val FORMULA = setOf('=', '+', '-', '@', '\t', '\r')
+    private val LINE_ENDS = setOf('\n', '\r')
     private val QUOTED = setOf(',', '"', '\n', '\r')
 }

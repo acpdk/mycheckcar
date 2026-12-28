@@ -194,23 +194,20 @@ public class GarageStore(
 
     public suspend fun import(rows: List<Csv.Row>): Int {
         val known = allVehicles.first().toMutableList()
-        val existing = allEntries.first().map(::fingerprint).toMutableSet()
+        val stored = allEntries.first().groupByTo(mutableMapOf<List<Any?>, MutableList<Entry>>(), ::fingerprint)
         val custom = categories.first().toMutableList()
         return withContext(io) {
             vehicles.transactionWithResult {
-                var added = 0
-                rows.forEach { (vehicle, entry) ->
+                val resolved = rows.map { (vehicle, entry) ->
                     val id =
                         known.firstOrNull { it.name == vehicle.name && it.plate == vehicle.plate }?.id
                             ?: write(vehicle.copy(id = VehicleId(NEW))).also { known += vehicle.copy(id = it) }
                     if (entry.kind == EntryKind.Income) markWork(id, known)
-                    val imported = entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
-                    if (existing.add(fingerprint(imported))) {
-                        write(imported, reschedule = false)
-                        added++
-                    }
+                    entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
                 }
-                added
+                val missing = resolved.filterNot { take(stored, it, ::identical) }.filterNot { take(stored, it) { _, _ -> true } }
+                missing.forEach { write(it, reschedule = false) }
+                missing.size
             }
         }
     }
@@ -252,7 +249,16 @@ public class GarageStore(
         write(known[index])
     }
 
-    private fun fingerprint(entry: Entry) =
+    private fun take(stored: Map<List<Any?>, MutableList<Entry>>, row: Entry, matches: (Entry, Entry) -> Boolean): Boolean {
+        val candidates = stored[fingerprint(row)] ?: return false
+        val index = candidates.indexOfFirst { matches(it, row) }
+        if (index >= 0) candidates.removeAt(index)
+        return index >= 0
+    }
+
+    private fun identical(stored: Entry, row: Entry) = stored.category == row.category && stored.note == row.note
+
+    private fun fingerprint(entry: Entry): List<Any?> =
         listOf(entry.vehicle.value, entry.day.epochDay, entry.kind, entry.odometer, entry.cents, entry.volume)
 
     public suspend fun save(entry: Entry): EntryId = withContext(io) { entries.transactionWithResult { write(entry) } }
