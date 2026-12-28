@@ -194,23 +194,25 @@ public class GarageStore(
 
     public suspend fun import(rows: List<Csv.Row>): Int {
         val known = allVehicles.first().toMutableList()
-        val existing = allEntries.first().map(::fingerprint).toMutableSet()
+        val stored = allEntries.first()
+        val identical = stored.groupingBy(::identity).eachCount().toMutableMap()
+        val similar = stored.groupingBy(::fingerprint).eachCount().toMutableMap()
         val custom = categories.first().toMutableList()
         return withContext(io) {
             vehicles.transactionWithResult {
-                var added = 0
-                rows.forEach { (vehicle, entry) ->
+                val resolved = rows.map { (vehicle, entry) ->
                     val id =
                         known.firstOrNull { it.name == vehicle.name && it.plate == vehicle.plate }?.id
                             ?: write(vehicle.copy(id = VehicleId(NEW))).also { known += vehicle.copy(id = it) }
                     if (entry.kind == EntryKind.Income) markWork(id, known)
-                    val imported = entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
-                    if (existing.add(fingerprint(imported))) {
-                        write(imported, reschedule = false)
-                        added++
-                    }
+                    entry.copy(id = EntryId(NEW), vehicle = id, category = resolve(entry, custom))
                 }
-                added
+                val missing =
+                    resolved
+                        .filterNot { row -> identical.take(identity(row)).also { if (it) similar.take(fingerprint(row)) } }
+                        .filterNot { similar.take(fingerprint(it)) }
+                missing.forEach { write(it, reschedule = false) }
+                missing.size
             }
         }
     }
@@ -252,7 +254,16 @@ public class GarageStore(
         write(known[index])
     }
 
-    private fun fingerprint(entry: Entry) =
+    private fun <K> MutableMap<K, Int>.take(key: K): Boolean {
+        val left = this[key] ?: 0
+        if (left > 0) this[key] = left - 1
+        return left > 0
+    }
+
+    private fun identity(entry: Entry): List<Any?> =
+        fingerprint(entry) + listOf(entry.category, entry.note, entry.fullTank, entry.missedPrevious, entry.electric)
+
+    private fun fingerprint(entry: Entry): List<Any?> =
         listOf(entry.vehicle.value, entry.day.epochDay, entry.kind, entry.odometer, entry.cents, entry.volume)
 
     public suspend fun save(entry: Entry): EntryId = withContext(io) { entries.transactionWithResult { write(entry) } }
