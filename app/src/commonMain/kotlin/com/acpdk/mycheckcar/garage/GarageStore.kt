@@ -258,7 +258,7 @@ public class GarageStore(
     public suspend fun save(entry: Entry): EntryId = withContext(io) { entries.transactionWithResult { write(entry) } }
 
     private fun write(entry: Entry, reschedule: Boolean = true): EntryId {
-        val before = entries.byId(entry.id.value, ::entry).executeAsOneOrNull()
+        val before = if (reschedule) entries.byId(entry.id.value, ::entry).executeAsOneOrNull() else null
         val id =
             if (entry.id.value == NEW) {
                 entries.insert(
@@ -293,7 +293,7 @@ public class GarageStore(
                 )
                 entry.id
             }
-        if (reschedule) latestOfItsType(entry.copy(id = id), before)?.let(::reschedule)
+        if (reschedule) reschedule(entry, before)
         return id
     }
 
@@ -352,20 +352,26 @@ public class GarageStore(
 
     public suspend fun delete(id: ReminderId): Unit = withContext(io) { reminders.delete(id.value) }
 
-    private fun latestOfItsType(saved: Entry, before: Entry?): Entry? {
-        val others =
-            entries.forVehicle(saved.vehicle.value, ::entry).executeAsList().filter { it.id != saved.id && sameType(it, saved) }
-        val newest = others.maxByOrNull { it.day }?.takeIf { it.day > saved.day } ?: return saved
-        return newest.takeIf { before != null && sameType(before, saved) && before.day >= it.day }
+    private fun reschedule(saved: Entry, before: Entry?) {
+        if (remindersFor(saved).isEmpty()) return
+        val byAge = compareBy<Entry>({ it.day }, { it.odometer ?: 0L })
+        val newest =
+            entries.forVehicle(saved.vehicle.value, ::entry).executeAsList().filter { sameType(it, saved) }.maxWithOrNull(byAge) ?: saved
+        val wasNewest = before != null && sameType(before, saved) && byAge.compare(before, newest) >= 0
+        when {
+            byAge.compare(saved, newest) >= 0 -> reschedule(saved)
+            wasNewest -> listOf(saved, newest).forEach(::reschedule)
+        }
     }
 
     private fun sameType(one: Entry, other: Entry) = one.service == other.service && one.expense == other.expense
 
+    private fun remindersFor(done: Entry): List<Reminder> =
+        done.service?.let { reminders.forService(done.vehicle.value, it.id, ::reminder).executeAsList() }
+            ?: done.expense?.let { reminders.forExpense(done.vehicle.value, it.id, ::reminder).executeAsList() }.orEmpty()
+
     private fun reschedule(done: Entry) {
-        val due =
-            done.service?.let { reminders.forService(done.vehicle.value, it.id, ::reminder).executeAsList() }
-                ?: done.expense?.let { reminders.forExpense(done.vehicle.value, it.id, ::reminder).executeAsList() }
-        due.orEmpty().forEach { reminder ->
+        remindersFor(done).forEach { reminder ->
             val next = Due.next(reminder, done)
             if (next.dueDay == null && next.dueOdometer == null) {
                 reminders.delete(reminder.id.value)
